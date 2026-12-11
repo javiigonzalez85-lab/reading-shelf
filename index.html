@@ -26,6 +26,7 @@ body{background:var(--wall);color:var(--ink);font:16px/1.5 Inter,system-ui,-appl
       <div><div id="st-owned" style="font-family:Fraunces,Georgia,serif;font-size:28px;line-height:1">0</div><div id="st-owned-l" style="font-size:13px;color:var(--muted)">books owned</div></div>
       <div><div id="st-tbr" style="font-family:Fraunces,Georgia,serif;font-size:28px;line-height:1">0</div><div style="font-size:13px;color:var(--muted)">on my TBR</div></div>
     </div>
+    <div id="goalbox" style="margin-top:14px;max-width:460px"></div>
   </div>
 </header>
 
@@ -40,6 +41,7 @@ nav .new{margin-left:auto;background:var(--accent);color:#fff}
 <nav><div class="in" id="tabs">
   <button data-tab="case" class="on">Bookcase</button>
   <button data-tab="library">Physical &amp; digital</button>
+  <button data-tab="year">My year</button>
   <button class="new" data-add="tbr">+ Add book</button>
 </div></nav>
 
@@ -79,6 +81,32 @@ main{max-width:1000px;margin:0 auto;padding:10px 16px 0}
 #cv .cvc span{padding:6px}
 #cv .cvt b{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 #cv .cvt small{color:var(--cardmuted)}
+.gbar{height:12px;border-radius:999px;background:rgba(0,0,0,.1);overflow:hidden;margin-top:6px}
+.gbar i{display:block;height:100%;background:linear-gradient(90deg,#b8475d,#e0a526);border-radius:999px;transition:width .6s}
+.glbl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px}
+.glbl button{font:500 13px Inter,system-ui,sans-serif;color:var(--ink);background:rgba(0,0,0,.07);border:0;border-radius:999px;padding:6px 12px;cursor:pointer}
+.pg{position:absolute;z-index:2;left:-2px;right:-2px;height:3px;background:#e0a526;box-shadow:0 0 0 1px rgba(0,0,0,.55)}
+.pg::after{content:"";position:absolute;right:-1px;top:3px;width:5px;height:9px;background:#e0a526;clip-path:polygon(0 0,100% 0,100% 100%,50% 70%,0 100%)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;background:#1d1a17;color:#fff;padding:12px 18px;border-radius:14px;font:500 15px Inter,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);transition:all .3s;z-index:60;pointer-events:none;max-width:calc(100vw - 32px);text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:59}
+#v-year{padding:6px 0 18px}
+.yr-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.yr-top h2{margin:0;font-family:Fraunces,Georgia,serif;font-size:28px}
+.yr-top select{font:500 15px Inter,system-ui,sans-serif;padding:8px 10px;border-radius:10px;border:1px solid rgba(0,0,0,.18);background:var(--field);color:var(--ink)}
+.yr-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.yr-stats div{background:rgba(0,0,0,.05);border-radius:14px;padding:12px}
+.yr-stats b{display:block;font:700 26px/1.1 Fraunces,Georgia,serif}
+.yr-stats span{font-size:13px;color:var(--muted)}
+.yr-sec{margin:16px 0 8px;font:600 16px Fraunces,Georgia,serif}
+.months{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:120px;background:rgba(0,0,0,.04);border-radius:14px;padding:10px 10px 0}
+.months div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--muted)}
+.months i{display:block;width:100%;max-width:22px;background:#b8475d;border-radius:4px 4px 0 0;min-height:2px}
+.months small{padding:3px 0 6px}
+.yr-covers{display:flex;flex-wrap:wrap;gap:8px}
+.yr-covers button{all:unset;cursor:pointer;width:64px;aspect-ratio:2/3;border-radius:3px;overflow:hidden;box-shadow:0 3px 8px rgba(0,0,0,.25);background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font:600 10px/1.2 Fraunces,Georgia,serif;position:relative}
+.yr-covers img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.yr-covers span{padding:4px}
 .sp:focus-visible{outline:none}.sp:focus-visible .bk{outline:2px solid #fff;outline-offset:1px}
 @media (prefers-reduced-motion:reduce){.bk{transition:none}}
 .bk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left center}
@@ -125,8 +153,18 @@ main{max-width:1000px;margin:0 auto;padding:10px 16px 0}
     <input type="search" id="lib-search" placeholder="Search title, author or collection">
     <div class="case"><div class="grid" id="lib-grid"></div></div>
   </div>
+  <div class="view" id="v-year"></div>
   <div class="floor"></div>
 </main>
+<div id="toast" role="status" aria-live="polite"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<dialog id="goal-dlg">
+  <form id="goal-form" style="padding:18px;display:flex;flex-direction:column;gap:12px">
+    <h2 style="margin:0" id="goal-h">Reading goal</h2>
+    <label class="f">How many books this year?<input type="number" name="n" min="1" max="999" inputmode="numeric" required></label>
+    <div class="dacts"><button type="button" class="b" id="goal-rm">Remove goal</button><span style="display:flex;gap:8px;margin-left:auto"><button type="button" class="b" id="goal-cancel">Cancel</button><button class="b p">Save</button></span></div>
+  </form>
+</dialog>
 <div class="foot">
   <span id="sync" style="flex:1;min-width:220px">Saved on this phone. Download a backup now and then.</span>
   <button data-add="coll">+ New collection cubby</button>
@@ -209,6 +247,10 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       <label class="f">Book #<input type="number" name="seriesNo" min="0" step="0.5" inputmode="decimal"></label>
     </div>
     <datalist id="coll-names"></datalist>
+    <div class="row21" style="grid-template-columns:1fr 1fr">
+      <label class="f">Page I'm on<input type="number" name="page" min="0" inputmode="numeric"></label>
+      <label class="f">Total pages<input type="number" name="pages" min="0" inputmode="numeric" placeholder="I'll look it up"></label>
+    </div>
     <label class="f">Shelf
       <select name="status">
         <option value="reading">Reading now</option>
@@ -303,6 +345,9 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
 {
   const KEY = 'readingShelf.v1';
   let mem = null;
+  let goals = {};
+  try { goals = JSON.parse(localStorage.getItem(KEY + '.goals')) || {}; } catch (e) { goals = {}; }
+  const saveGoals = () => { try { localStorage.setItem(KEY + '.goals', JSON.stringify(goals)); } catch (e) {} };
   const readStore = () => { try { return localStorage.getItem(KEY); } catch (e) { return mem; } };
   const writeStore = v => { try { localStorage.setItem(KEY, v); } catch (e) { mem = v; const el = document.getElementById('sync'); if (el) el.textContent = 'Your phone is out of room for this shelf. Download a backup now.'; } };
   let books = [];
@@ -353,6 +398,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       inner += '<span class="st">' + esc(b.title) + '</span>';
     }
     if (fmt) inner += '<span class="bm">' + fmt + '</span>';
+    if (b.status === 'reading' && b.pages > 0 && b.page > 0) inner += '<span class="pg" style="bottom:' + Math.min(97, Math.round(b.page / b.pages * 100)) + '%"></span>';
     if (opt.num) inner += '<span class="bn">' + esc(opt.num) + '</span>';
     if (opt.readDot && b.status === 'read') inner += '<span class="rd"></span>';
     const label = esc(b.title) + (b.author ? ' by ' + esc(b.author) : '') + (b.rating ? ', ' + b.rating + ' stars' : '');
@@ -396,10 +442,15 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     $('st-owned').textContent = owned.length;
     $('st-owned-l').textContent = 'owned · ' + owned.filter(b => b.physical).length + ' physical, ' + owned.filter(b => b.digital).length + ' digital';
     $('st-tbr').textContent = tbr.length;
+    const g = goals[year];
+    $('goalbox').innerHTML = g
+      ? '<div class="glbl"><span><b>' + readYear + ' of ' + g + '</b> books in ' + year + (readYear >= g ? ' · goal reached!' : '') + '</span><button type="button" id="goal-btn">Change goal</button></div><div class="gbar" role="progressbar" aria-valuemin="0" aria-valuemax="' + g + '" aria-valuenow="' + readYear + '"><i style="width:' + Math.min(100, readYear / g * 100) + '%"></i></div>'
+      : '<div class="glbl"><span style="color:var(--muted)">How many books will you read in ' + year + '?</span><button type="button" id="goal-btn">Set a reading goal</button></div>';
+    renderYear();
 
     const cols = collections();
     $('coll-names').innerHTML = cols.map(c => '<option value="' + esc(c.name) + '">').join('');
-    let html = cubby('Reading now', reading.length || '', reading, {add: 'reading', empty: 'Nothing on the go'});
+    let html = cubby('Reading now', reading.length || '', reading, {add: 'reading', empty: 'Nothing on the go', spine: b => ({num: b.pages > 0 && b.page > 0 ? Math.min(100, Math.round(b.page / b.pages * 100)) + '%' : ''})});
     html += cubby('TBR', tbr.length || '', tbr, {add: 'tbr', empty: 'Add what you want to read next', spine: (b, i) => ({num: i + 1})});
     html += cubby('Want to read', want.length || '', want, {add: 'want', empty: 'Books to get someday'});
     html += cubby('Read', read.length ? readYear + ' this year' : '', read, {add: 'read', empty: 'Finished books go here'});
@@ -469,6 +520,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     f.author.value = b ? (b.author || '') : '';
     f.collection.value = b ? (b.collection || '') : (coll || '');
     f.seriesNo.value = b && b.seriesNo ? b.seriesNo : '';
+    f.page.value = b && b.page ? b.page : '';
+    f.pages.value = b && b.pages ? b.pages : '';
     f.status.value = b ? b.status : (preset === 'coll' ? 'none' : (preset || 'tbr'));
     f.physical.checked = b ? !!b.physical : false;
     f.digital.checked = b ? !!b.digital : false;
@@ -708,6 +761,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     if (match) coll = match.name;
     b.collection = coll;
     b.seriesNo = f.seriesNo.value ? +f.seriesNo.value : 0;
+    b.page = f.page.value ? Math.max(0, Math.round(+f.page.value)) : 0;
+    b.pages = f.pages.value ? Math.max(0, Math.round(+f.pages.value)) : 0;
     b.status = f.status.value;
     b.physical = f.physical.checked;
     b.digital = f.digital.checked;
@@ -730,6 +785,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     $('dlg').close();
     save([b]);
     if (!b.coverData && !b.coverUrl) autoCover(b);
+    if (!b.pages) fillPages(b);
+    if (b.status === 'read' && prev !== 'read') celebrate(b);
   });
   $('cancel').addEventListener('click', () => $('dlg').close());
   $('del').addEventListener('click', () => {
@@ -745,7 +802,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const b = editing && find(editing);
     if (!q || !b) return;
     const a = q.getAttribute('data-q');
-    if (a === 'finish') { b.status = 'read'; b.finishedOn = today(); save([b]); openForm(b); $('cov-msg').textContent = 'Nice! Add a rating if you like, then Save.'; return; }
+    if (a === 'finish') { b.status = 'read'; b.finishedOn = today(); if (b.pages) b.page = b.pages; save([b]); celebrate(b); openForm(b); $('cov-msg').textContent = 'Nice! Add a rating if you like, then Save.'; return; }
     if (a === 'start') { b.status = 'reading'; save([b]); $('dlg').close(); return; }
     if (a === 'dnf') { b.status = 'dnf'; if (!b.finishedOn) b.finishedOn = today(); save([b]); openForm(b); $('cov-msg').textContent = 'Moved to DNF. Add a review of why, if you like.'; return; }
     if (a === 'totbr') { b.status = 'tbr'; b.tbrOrder = nextTbr(); save([b]); $('dlg').close(); return; }
@@ -806,6 +863,100 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   document.addEventListener('pointerup', () => { if (brushing && brushing.moved) { brushMoved = true; setTimeout(() => { brushMoved = false; }, 400); } brushing = null; });
   document.addEventListener('pointercancel', () => { brushing = null; });
   document.addEventListener('animationend', e => { const sp = e.target.closest && e.target.closest('.sp'); if (sp) sp.classList.remove('brush'); });
+
+  // ---- reading goal ----
+  function goalBtn() {
+    const y = String(new Date().getFullYear());
+    $('goal-h').textContent = 'Reading goal for ' + y;
+    $('goal-form').n.value = goals[y] || '';
+    $('goal-rm').hidden = !goals[y];
+    $('goal-dlg').showModal();
+  }
+  document.addEventListener('click', e => { if (e.target.closest('#goal-btn')) goalBtn(); });
+  $('goal-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const n = Math.round(+e.target.n.value);
+    if (n > 0) { goals[String(new Date().getFullYear())] = n; saveGoals(); }
+    $('goal-dlg').close(); render();
+  });
+  $('goal-cancel').addEventListener('click', () => $('goal-dlg').close());
+  $('goal-rm').addEventListener('click', () => { delete goals[String(new Date().getFullYear())]; saveGoals(); $('goal-dlg').close(); render(); });
+
+  // ---- celebration ----
+  let toastT = 0;
+  function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3200); }
+  function confetti() {
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const c = $('confetti'), ctx = c.getContext('2d');
+    const W = c.width = innerWidth, H = c.height = innerHeight;
+    const cols = ['#b8475d', '#e0a526', '#6fd08c', '#3e5c76', '#e8c9c4', '#f2d9a0'];
+    const ps = Array.from({length: 140}, () => ({x: W / 2 + (Math.random() - .5) * 80, y: H * .45, vx: (Math.random() - .5) * 14, vy: -Math.random() * 14 - 4, r: Math.random() * 6 + 4, a: Math.random() * 6, va: (Math.random() - .5) * .4, c: cols[Math.floor(Math.random() * cols.length)]}));
+    const t0 = performance.now();
+    (function step(t) {
+      ctx.clearRect(0, 0, W, H);
+      ps.forEach(p => { p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); ctx.restore(); });
+      if (t - t0 < 2600) requestAnimationFrame(step); else ctx.clearRect(0, 0, W, H);
+    })(t0);
+  }
+  function celebrate(b) {
+    const y = String(new Date().getFullYear());
+    const n = books.filter(x => x.status === 'read' && (x.finishedOn || '').slice(0, 4) === y).length;
+    const g = goals[y];
+    confetti();
+    if (g && n === g) toast('Goal reached! ' + n + ' books in ' + y + '!');
+    else toast('Finished ' + b.title + '! That\'s book ' + n + ' this year' + (g && n < g ? ', ' + (g - n) + ' to go.' : '.'));
+  }
+
+  // ---- page count lookup ----
+  async function fillPages(b) {
+    if (!b.title || b.pages) return;
+    const d = await olJson(OL + '/search.json?title=' + enc(b.title) + (b.author ? '&author=' + enc(b.author) : '') + '&fields=number_of_pages_median&limit=3');
+    const doc = d && d.docs && d.docs.find(x => x.number_of_pages_median > 0);
+    const cur = find(b.id);
+    if (!doc || !cur || cur.pages) return;
+    cur.pages = doc.number_of_pages_median;
+    save([cur]);
+  }
+
+  // ---- year in review ----
+  var reviewYear = String(new Date().getFullYear());
+  function renderYear() {
+    const el = $('v-year'); if (!el) return;
+    const now = String(new Date().getFullYear());
+    const years = [...new Set(books.map(b => (b.finishedOn || '').slice(0, 4)).filter(y => /^\d{4}$/.test(y)).concat(now))].sort().reverse();
+    if (years.indexOf(reviewYear) < 0) reviewYear = now;
+    const yb = books.filter(b => (b.finishedOn || '').slice(0, 4) === reviewYear);
+    const read = yb.filter(b => b.status === 'read').sort((a, b) => a.finishedOn.localeCompare(b.finishedOn));
+    const dnf = yb.filter(b => b.status === 'dnf');
+    const pages = read.reduce((s, b) => s + (+b.pages || 0), 0);
+    const rated = read.filter(b => b.rating > 0);
+    const avg = rated.length ? (rated.reduce((s, b) => s + +b.rating, 0) / rated.length).toFixed(1) : '';
+    const g = goals[reviewYear];
+    const months = Array(12).fill(0); read.forEach(b => { months[+b.finishedOn.slice(5, 7) - 1]++; });
+    const mx = Math.max(1, ...months);
+    const top = rated.slice().sort((a, b) => b.rating - a.rating);
+    const best = top.length ? top.filter(b => b.rating === top[0].rating) : [];
+    const series = collections().filter(c => c.books.length > 1 && c.books.every(b => b.status === 'read') && c.books.some(b => (b.finishedOn || '').slice(0, 4) === reviewYear)).sort((a, b) => b.books.length - a.books.length);
+    const phys = read.filter(b => b.physical).length, dig = read.filter(b => b.digital).length;
+    const covers = list => '<div class="yr-covers">' + list.map(b => { const src = coverSrc(coverOf(b)); const pal = SPINES[hash(b.id + b.title) % SPINES.length]; return '<button type="button" data-yb="' + esc(b.id) + '" style="--c:' + pal[0] + '" title="' + esc(b.title) + '">' + (src ? '<img alt="' + esc(b.title) + '" loading="lazy" src="' + esc(src) + '">' : '<span>' + esc(b.title) + '</span>') + '</button>'; }).join('') + '</div>';
+    const ML = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+    let h = '<div class="yr-top"><h2>My year in books</h2><select id="yr-sel" aria-label="Year">' + years.map(y => '<option' + (y === reviewYear ? ' selected' : '') + '>' + y + '</option>').join('') + '</select></div>';
+    if (!read.length && !dnf.length) { el.innerHTML = h + '<p class="hint">No finished books in ' + reviewYear + ' yet. Tap "Finished it!" on a book and it shows up here.</p>'; return; }
+    h += '<div class="yr-stats">'
+      + '<div><b>' + read.length + (g ? '<small style="font-size:15px;color:var(--muted)"> / ' + g + '</small>' : '') + '</b><span>books read</span></div>'
+      + (pages ? '<div><b>' + pages.toLocaleString() + '</b><span>pages read</span></div>' : '')
+      + (avg ? '<div><b>' + avg + '★</b><span>average rating</span></div>' : '')
+      + '<div><b>' + phys + ' · ' + dig + '</b><span>physical · digital</span></div>'
+      + (dnf.length ? '<div><b>' + dnf.length + '</b><span>did not finish</span></div>' : '')
+      + '</div>';
+    h += '<div class="yr-sec">Books each month</div><div class="months">' + months.map((n, i) => '<div><i style="height:' + (n / mx * 80) + '%" title="' + n + '"></i><small>' + ML[i] + '</small></div>').join('') + '</div>';
+    if (best.length) h += '<div class="yr-sec">Favorite' + (best.length > 1 ? 's' : '') + ' (' + best[0].rating + '★)</div>' + covers(best);
+    if (series.length) h += '<div class="yr-sec">Longest series finished</div><p style="margin:0">' + esc(series[0].name) + ', all ' + series[0].books.length + ' books</p>';
+    h += '<div class="yr-sec">Everything I read, in order</div>' + covers(read);
+    el.innerHTML = h;
+  }
+  document.addEventListener('change', e => { if (e.target.id === 'yr-sel') { reviewYear = e.target.value; renderYear(); } });
+  document.addEventListener('click', e => { const yb = e.target.closest('[data-yb]'); if (yb) { const b = find(yb.getAttribute('data-yb')); if (b) openForm(b); } });
 
   const tabBtns = document.querySelectorAll('#tabs button[data-tab]');
   function showTab(name) {
