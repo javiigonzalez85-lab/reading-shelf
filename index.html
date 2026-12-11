@@ -147,6 +147,16 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
 #cov-results:empty{display:none}
 #cov-results button{padding:0;border:3px solid transparent;border-radius:4px;background:none;cursor:pointer;width:58px;height:86px;overflow:hidden}
 #cov-results button.on{border-color:#b8475d}
+#cov-results{max-height:200px;overflow-y:auto}
+#ser-box:empty{display:none}
+#ser-box{margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:13px}
+#ser-box .sh{color:var(--cardmuted);margin-bottom:6px}
+#ser-list{max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+#ser-list label{display:flex;align-items:center;gap:8px;cursor:pointer}
+#ser-list img,#ser-list .ph{width:30px;height:45px;object-fit:cover;border-radius:2px;background:#cfc7bd;flex:none}
+#ser-list .yr{color:var(--cardmuted)}
+#ser-box .sr{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+#ser-box .sr input[type=text],#ser-box .sr select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;min-width:0;flex:1}
 #cov-results img{width:100%;height:100%;object-fit:cover;display:block}
 .stars{display:flex;align-items:center;gap:2px;margin:2px 0}
 .stars [data-s]{--p:0%;font-size:34px;line-height:1;width:40px;height:44px;padding:0;border:0;cursor:pointer;background:linear-gradient(90deg,#e0a526 var(--p),#cfc7bd var(--p));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -161,6 +171,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
           <button type="button" class="b p" id="cov-find">Find cover online</button>
           <label class="b">Add cover photo<input type="file" id="cov-file" accept="image/*" hidden></label>
           <button type="button" class="b" id="cov-clear">Remove cover</button>
+          <button type="button" class="b" id="ser-find">Find the rest of the series</button>
         </div>
         <div class="covbtns" style="align-items:center">
           <span id="d-spine" style="display:none;width:22px;height:60px;border-radius:2px;overflow:hidden;box-shadow:0 2px 5px rgba(0,0,0,.35)"></span>
@@ -168,6 +179,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
           <button type="button" class="b" id="sp-clear">Remove spine</button>
         </div>
         <div id="cov-results"></div>
+        <div id="ser-box"></div>
         <div id="cov-msg">Snap the cover, and the spine for the bookcase.</div>
       </div>
     </div>
@@ -440,6 +452,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     draftSpine = b ? spineOf(b) : null;
     $('cov-msg').textContent = 'Snap the cover or use a saved image.';
     $('del').hidden = !b;
+    $('cov-results').innerHTML = '';
+    $('ser-box').innerHTML = '';
     quickButtons(b);
     paintDialogCover();
     $('dlg').showModal();
@@ -773,17 +787,30 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   render();
 
   // ---- online covers ----
+  const OL = 'https://openlibrary.org';
+  const enc = encodeURIComponent;
+  const olCover = (id, sz) => 'https://covers.openlibrary.org/b/id/' + id + '-' + (sz || 'L') + '.jpg';
+  async function olJson(u) { try { const r = await fetch(u); return r.ok ? await r.json() : null; } catch (e) { return null; } }
+  async function olWorks(title, author) {
+    const f = '&fields=key,title,author_name,cover_i,first_publish_year&limit=10';
+    let d = author ? await olJson(OL + '/search.json?title=' + enc(title) + '&author=' + enc(author) + f) : null;
+    if (!d || !d.docs || !d.docs.length) d = await olJson(OL + '/search.json?q=' + enc(title + (author ? ' ' + author : '')) + f);
+    if (!d || !d.docs || !d.docs.length) d = await olJson(OL + '/search.json?title=' + enc(title) + f);
+    return d && d.docs ? d.docs : [];
+  }
   async function findCovers(title, author) {
     const out = [];
     const seen = new Set();
     const add = u => { if (u && !seen.has(u)) { seen.add(u); out.push(u); } };
+    const works = await olWorks(title, author);
+    const top = works[0];
+    if (top && top.cover_i) add(olCover(top.cover_i));
+    if (top && top.key) {
+      const ed = await olJson(OL + top.key + '/editions.json?limit=80');
+      ((ed && ed.entries) || []).forEach(e => (e.covers || []).forEach(c => { if (c > 0) add(olCover(c)); }));
+    }
     try {
-      const q = 'https://openlibrary.org/search.json?limit=8&fields=cover_i&title=' + encodeURIComponent(title) + (author ? '&author=' + encodeURIComponent(author) : '');
-      const r = await fetch(q);
-      if (r.ok) (await r.json()).docs.forEach(d => { if (d.cover_i) add('https://covers.openlibrary.org/b/id/' + d.cover_i + '-L.jpg'); });
-    } catch (e) {}
-    try {
-      const q = 'https://www.googleapis.com/books/v1/volumes?maxResults=8&q=' + encodeURIComponent('intitle:' + title + (author ? ' inauthor:' + author : ''));
+      const q = 'https://www.googleapis.com/books/v1/volumes?maxResults=10&q=' + enc('intitle:' + title + (author ? ' inauthor:' + author : ''));
       const r = await fetch(q);
       if (r.ok) ((await r.json()).items || []).forEach(it => {
         const l = it.volumeInfo && it.volumeInfo.imageLinks;
@@ -793,6 +820,79 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     } catch (e) {}
     return out.filter(u => coverSrc({url: u}));
   }
+  const normT = s => (s || '').toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
+  const junkT = /box ?set|boxed set|coloring|colouring|journal|summary|study guide|calendar|\bbundle\b|books? \d+ ?- ?\d+/i;
+  async function findSeries(title, author, coll) {
+    const works = await olWorks(title, author);
+    const top = works[0];
+    const name = (top && top.author_name && top.author_name[0]) || author;
+    if (!name) return null;
+    const d = await olJson(OL + '/search.json?author=' + enc(name) + '&fields=key,title,cover_i,first_publish_year&sort=old&limit=100');
+    const all = [];
+    const seenT = new Set();
+    ((d && d.docs) || []).forEach(w => {
+      const k = normT(w.title);
+      if (!k || seenT.has(k) || junkT.test(w.title)) return;
+      seenT.add(k); all.push(w);
+    });
+    const words = normT((top && top.title) || title).split(' ');
+    const prefix = words.slice(0, Math.min(3, Math.max(1, words.length - 1))).join(' ');
+    const picks = prefix.length >= 4 ? all.filter(w => normT(w.title).indexOf(prefix) === 0) : [];
+    const ck = normT(coll);
+    if (ck.length >= 3) all.forEach(w => { if (normT(w.title).indexOf(ck) >= 0 && picks.indexOf(w) < 0) picks.push(w); });
+    picks.sort((x, y) => (x.first_publish_year || 9999) - (y.first_publish_year || 9999));
+    const series = picks.length > 1;
+    return {author: name, series, list: series ? picks : all};
+  }
+  let serFound = null;
+  $('ser-find').addEventListener('click', async () => {
+    const f = $('bookform');
+    const title = f.title.value.trim();
+    if (!title) { $('cov-msg').textContent = 'Type the title first.'; return; }
+    $('cov-msg').textContent = 'Looking for the rest of the series...';
+    $('ser-box').innerHTML = '';
+    const r = await findSeries(title, f.author.value.trim(), f.collection.value.trim());
+    if (!r || !r.list.length) { $('cov-msg').textContent = "I couldn't find that author's other books. Check the spelling of the title."; return; }
+    serFound = r;
+    const have = new Set(books.map(b => normT(b.title)));
+    const me = normT(title);
+    const coll = f.collection.value.trim() || title;
+    $('cov-msg').textContent = '';
+    $('ser-box').innerHTML = '<div class="sh">' + (r.series ? 'Books in this series by ' + esc(r.author) + '. Untick any she doesn\'t want.' : "I couldn't spot the series on its own, so here are " + esc(r.author) + "'s books. Tick the ones in the series.") + '</div>' +
+      '<div id="ser-list">' + r.list.map((w, i) => {
+        const k = normT(w.title);
+        const own = k === me ? ' (this book)' : have.has(k) ? ' (already on her shelf)' : '';
+        const img = w.cover_i ? '<img alt="" loading="lazy" src="' + esc(olCover(w.cover_i, 'M')) + '">' : '<span class="ph"></span>';
+        return '<label><input type="checkbox" data-i="' + i + '"' + (own ? ' disabled' : (r.series ? ' checked' : '')) + '>' + img + '<span>' + (r.series ? (i + 1) + '. ' : '') + esc(w.title) + ' <span class="yr">' + (w.first_publish_year || '') + esc(own) + '</span></span></label>';
+      }).join('') + '</div>' +
+      '<div class="sr"><input type="text" id="ser-coll" value="' + esc(coll) + '" aria-label="Collection name"><select id="ser-status" aria-label="Shelf"><option value="want">Want to read</option><option value="tbr">TBR</option><option value="read">Read</option><option value="none">Just owned</option></select><button type="button" class="b p" id="ser-add">Add ticked books</button></div>';
+    if (r.series && !f.collection.value.trim()) f.collection.value = coll;
+    if (r.series && !f.seriesNo.value) { const i = r.list.findIndex(w => normT(w.title) === me); if (i >= 0) f.seriesNo.value = i + 1; }
+  });
+  $('ser-box').addEventListener('click', e => {
+    if (!e.target.closest('#ser-add') || !serFound) return;
+    let coll = $('ser-coll').value.trim();
+    const match = collections().find(c => collKey(c.name) === collKey(coll));
+    if (match) coll = match.name;
+    const status = $('ser-status').value;
+    const added = [];
+    $('ser-list').querySelectorAll('input:checked:not(:disabled)').forEach(cb => {
+      const i = +cb.getAttribute('data-i');
+      const w = serFound.list[i];
+      if (!w) return;
+      const nb = {id: uid(), title: w.title, author: serFound.author, collection: coll, seriesNo: serFound.series ? i + 1 : 0, status, physical: false, digital: false, rating: 0, review: '', finishedOn: status === 'read' ? today() : '', notes: ''};
+      if (w.cover_i) nb.coverUrl = olCover(w.cover_i);
+      if (status === 'tbr') nb.tbrOrder = nextTbr() + added.length;
+      added.push(nb);
+    });
+    if (!added.length) { $('cov-msg').textContent = 'Tick at least one book first.'; return; }
+    added.forEach(b => books.push(b));
+    save(added);
+    $('bookform').collection.value = coll;
+    $('ser-box').innerHTML = '';
+    serFound = null;
+    $('cov-msg').textContent = 'Added ' + added.length + ' book' + (added.length > 1 ? 's' : '') + ' to ' + coll + '. Save this book to put it there too.';
+  });
   async function autoCover(b) {
     const list = await findCovers(b.title, b.author);
     const cur = find(b.id);
@@ -807,10 +907,11 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     if (!title) { $('cov-msg').textContent = 'Type the title first.'; return; }
     $('cov-msg').textContent = 'Looking for covers...';
     $('cov-results').innerHTML = '';
+    $('ser-box').innerHTML = '';
     const list = await findCovers(title, f.author.value.trim());
     if (!list.length) { $('cov-msg').textContent = "I couldn't find a cover for that title. Check the spelling, or add a photo."; return; }
     $('cov-msg').textContent = 'Tap the cover that matches her edition, then Save.';
-    $('cov-results').innerHTML = list.slice(0, 9).map(u => '<button type="button" data-url="' + esc(u) + '"><img alt="" loading="lazy" src="' + esc(u) + '"></button>').join('');
+    $('cov-results').innerHTML = list.slice(0, 30).map(u => '<button type="button" data-url="' + esc(u) + '"><img alt="" loading="lazy" src="' + esc(u) + '"></button>').join('');
   });
   $('cov-results').addEventListener('click', e => {
     const bt = e.target.closest('[data-url]'); if (!bt) return;
