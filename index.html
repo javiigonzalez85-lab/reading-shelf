@@ -351,15 +351,13 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     } else {
       inner = src ? '<img alt="" src="' + esc(src) + '">' : '';
       inner += '<span class="st">' + esc(b.title) + '</span>';
-      const last = (b.author || '').trim().split(/\s+/).pop();
-      if (src && last) inner += '<span class="sa">' + esc(last) + '</span>';
     }
     if (fmt) inner += '<span class="bm">' + fmt + '</span>';
     if (opt.num) inner += '<span class="bn">' + esc(opt.num) + '</span>';
     if (opt.readDot && b.status === 'read') inner += '<span class="rd"></span>';
     const label = esc(b.title) + (b.author ? ' by ' + esc(b.author) : '') + (b.rating ? ', ' + b.rating + ' stars' : '');
     if (b.rating && !opt.num) inner += '<span class="bn" style="background:#1d1a17;color:#ffd27a">' + (+b.rating) + '★</span>';
-    return '<button class="sp" data-id="' + esc(b.id) + '" title="' + label + '" aria-label="' + label + '"><span class="bk' + (src && !sSrc ? ' ph gen' : '') + '" style="--w:' + w + 'px;--h:' + ht + '%;--c:' + pal[0] + ';--t:' + pal[1] + '">' + inner + '</span></button>';
+    return '<button class="sp" data-id="' + esc(b.id) + '" title="' + label + '" aria-label="' + label + '"><span class="bk' + (src && !sSrc ? ' ph' : '') + '" style="--w:' + w + 'px;--h:' + ht + '%;--c:' + pal[0] + ';--t:' + pal[1] + '">' + inner + '</span></button>';
   }
   const PLANT = '<svg width="30" height="44" viewBox="0 0 34 46" aria-hidden="true"><path d="M17 26 C8 20 4 10 9 4 C14 10 16 18 17 26 Z" fill="#5f8a55"/><path d="M17 26 C24 18 30 12 28 4 C22 8 18 16 17 26 Z" fill="#7aa86b"/><path d="M8 26 H26 L23 46 H11 Z" fill="#c9773e"/></svg>';
   let cubLists = [];
