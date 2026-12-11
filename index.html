@@ -61,6 +61,24 @@ main{max-width:1000px;margin:0 auto;padding:10px 16px 0}
 .sp{height:calc(var(--rh) + var(--bd));padding:0 0 var(--bd);display:flex;align-items:flex-end;background:none;border:0;cursor:pointer;font:inherit}
 .bk{position:relative;display:block;width:var(--w);height:var(--h);background:var(--c);border-radius:2px 2px 1px 1px;overflow:hidden;box-shadow:inset -2px 0 0 rgba(0,0,0,.25),inset 2px 0 0 rgba(255,255,255,.12),0 0 2px rgba(0,0,0,.5);transition:transform .15s}
 .sp:hover .bk,.sp:focus-visible .bk{transform:translateY(-5px)}
+.rows{touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.sp .bk{transform-origin:50% 100%}
+.sp.brush .bk{animation:brush .5s ease-out}
+@keyframes brush{0%{transform:none}30%{transform:translateY(-10px) rotate(-4deg)}60%{transform:translateY(-3px) rotate(2deg)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.sp.brush .bk{animation:none}}
+.bk.gen img{filter:blur(6px) saturate(1.35) brightness(.8);transform:scale(3);object-position:center}
+.bk.gen::before{content:"";position:absolute;z-index:1;left:0;right:0;top:6px;height:2px;background:rgba(255,255,255,.6);box-shadow:0 4px 0 rgba(255,255,255,.35)}
+.bk.gen .st{top:15px;bottom:44px;font:600 11px/1 Fraunces,Georgia,serif}
+.sa{position:absolute;z-index:1;bottom:15px;left:0;right:0;height:26px;writing-mode:vertical-rl;text-align:center;font:700 7.5px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;opacity:.9;overflow:hidden;white-space:nowrap;margin:0 auto}
+.cl button.cn{all:unset;cursor:pointer;min-width:0;display:flex}
+.cl button.cn:focus-visible b{outline:2px solid #fff}
+#cv .cvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px;padding:4px 0 8px}
+#cv .cvg button{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:1.25;color:var(--cardink)}
+#cv .cvc{position:relative;aspect-ratio:2/3;border-radius:3px;overflow:hidden;box-shadow:0 3px 8px rgba(0,0,0,.3);background:var(--c);display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font:600 12px/1.2 Fraunces,Georgia,serif}
+#cv .cvc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cv .cvc span{padding:6px}
+#cv .cvt b{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#cv .cvt small{color:var(--cardmuted)}
 .sp:focus-visible{outline:none}.sp:focus-visible .bk{outline:2px solid #fff;outline-offset:1px}
 @media (prefers-reduced-motion:reduce){.bk{transition:none}}
 .bk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left center}
@@ -247,6 +265,12 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
 #cb i[data-h=w],#cb i[data-h=e]{top:calc(50% - 13px);width:12px;height:26px;border-radius:6px}
 #cb i[data-h=w]{left:-7px;cursor:ew-resize}#cb i[data-h=e]{right:-7px;cursor:ew-resize}
 </style>
+<dialog id="cv">
+  <div style="padding:18px 18px 14px">
+    <div class="dacts" style="margin-bottom:10px"><h2 id="cv-title" style="margin:0"></h2><button type="button" class="b" id="cv-close">Close</button></div>
+    <div class="cvg" id="cv-grid"></div>
+  </div>
+</dialog>
 <dialog id="share">
   <div class="pad" style="padding:16px;display:flex;flex-direction:column;gap:10px">
     <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-size:21px">Share my shelf</h2>
@@ -327,21 +351,26 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     } else {
       inner = src ? '<img alt="" src="' + esc(src) + '">' : '';
       inner += '<span class="st">' + esc(b.title) + '</span>';
+      const last = (b.author || '').trim().split(/\s+/).pop();
+      if (src && last) inner += '<span class="sa">' + esc(last) + '</span>';
     }
     if (fmt) inner += '<span class="bm">' + fmt + '</span>';
     if (opt.num) inner += '<span class="bn">' + esc(opt.num) + '</span>';
     if (opt.readDot && b.status === 'read') inner += '<span class="rd"></span>';
     const label = esc(b.title) + (b.author ? ' by ' + esc(b.author) : '') + (b.rating ? ', ' + b.rating + ' stars' : '');
     if (b.rating && !opt.num) inner += '<span class="bn" style="background:#1d1a17;color:#ffd27a">' + (+b.rating) + '★</span>';
-    return '<button class="sp" data-id="' + esc(b.id) + '" title="' + label + '" aria-label="' + label + '"><span class="bk' + (src && !sSrc ? ' ph' : '') + '" style="--w:' + w + 'px;--h:' + ht + '%;--c:' + pal[0] + ';--t:' + pal[1] + '">' + inner + '</span></button>';
+    return '<button class="sp" data-id="' + esc(b.id) + '" title="' + label + '" aria-label="' + label + '"><span class="bk' + (src && !sSrc ? ' ph gen' : '') + '" style="--w:' + w + 'px;--h:' + ht + '%;--c:' + pal[0] + ';--t:' + pal[1] + '">' + inner + '</span></button>';
   }
   const PLANT = '<svg width="30" height="44" viewBox="0 0 34 46" aria-hidden="true"><path d="M17 26 C8 20 4 10 9 4 C14 10 16 18 17 26 Z" fill="#5f8a55"/><path d="M17 26 C24 18 30 12 28 4 C22 8 18 16 17 26 Z" fill="#7aa86b"/><path d="M8 26 H26 L23 46 H11 Z" fill="#c9773e"/></svg>';
+  let cubLists = [];
   function cubby(name, count, list, opts) {
     opts = opts || {};
     let rows = list.map((b, i) => spine(b, opts.spine ? opts.spine(b, i) : null)).join('');
     if (opts.add) rows += '<button class="sp addsp" data-add="' + opts.add + '"' + (opts.coll ? ' data-coll="' + esc(opts.coll) + '"' : '') + ' aria-label="Add a book to ' + esc(name) + '"><span class="bk">+</span></button>';
     if (!list.length) rows += '<div class="decor">' + PLANT + '<span>' + esc(opts.empty || 'Empty for now') + '</span></div>';
-    return '<section class="cub"><div class="cl"><b>' + esc(name) + '</b><small>' + esc(count) + '</small></div><div class="rows">' + rows + '</div></section>';
+    const ci = cubLists.push({name, list}) - 1;
+    const label = list.length ? '<button type="button" class="cn" data-cub="' + ci + '" aria-label="See every book in ' + esc(name) + '"><b>' + esc(name) + '</b></button>' : '<b>' + esc(name) + '</b>';
+    return '<section class="cub"><div class="cl">' + label + '<small>' + esc(count) + '</small></div><div class="rows">' + rows + '</div></section>';
   }
 
   function collections() {
@@ -356,6 +385,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   }
 
   function render() {
+    cubLists = [];
     const year = String(new Date().getFullYear());
     const reading = books.filter(b => b.status === 'reading');
     const read = books.filter(b => b.status === 'read').sort((a, b) => (b.finishedOn || '').localeCompare(a.finishedOn || ''));
@@ -732,11 +762,52 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   });
 
   document.addEventListener('click', e => {
+    if (brushMoved && e.target.closest('.rows')) { brushMoved = false; e.preventDefault(); return; }
+    const cb = e.target.closest('[data-cub]');
+    if (cb) { openCubby(+cb.getAttribute('data-cub')); return; }
+    const cvb = e.target.closest('#cv-grid [data-bid]');
+    if (cvb) { const b = find(cvb.getAttribute('data-bid')); $('cv').close(); if (b) openForm(b); return; }
     const add = e.target.closest('[data-add]');
     if (add) { openForm(null, add.getAttribute('data-add'), add.getAttribute('data-coll') || ''); return; }
     const bk = e.target.closest('.sp[data-id]');
     if (bk) { const b = find(bk.getAttribute('data-id')); if (b) openForm(b); }
   });
+
+  function openCubby(i) {
+    const c = cubLists[i];
+    if (!c) return;
+    $('cv-title').textContent = c.name + ' (' + c.list.length + ')';
+    $('cv-grid').innerHTML = c.list.map(b => {
+      const src = coverSrc(coverOf(b));
+      const pal = SPINES[hash(b.id + b.title) % SPINES.length];
+      const stars = b.rating ? ' · ' + (+b.rating) + '★' : '';
+      return '<button type="button" data-bid="' + esc(b.id) + '"><span class="cvc" style="--c:' + pal[0] + '">' + (src ? '<img alt="" loading="lazy" src="' + esc(src) + '">' : '<span>' + esc(b.title) + '</span>') + '</span><span class="cvt"><b>' + (b.seriesNo ? '#' + esc(String(b.seriesNo)) + ' ' : '') + esc(b.title) + '</b><small>' + esc(b.author || '') + stars + '</small></span></button>';
+    }).join('');
+    $('cv').showModal();
+  }
+  $('cv-close').addEventListener('click', () => $('cv').close());
+
+  // brush a finger along the shelves
+  let brushing = null, brushMoved = false;
+  document.addEventListener('pointerdown', e => {
+    if (!e.target.closest('.rows')) return;
+    brushing = {x: e.clientX, y: e.clientY, last: null, moved: false, touch: e.pointerType !== 'mouse'};
+    brushMoved = false;
+  });
+  document.addEventListener('pointermove', e => {
+    if (!brushing) return;
+    if (!brushing.moved && Math.hypot(e.clientX - brushing.x, e.clientY - brushing.y) < 8) return;
+    brushing.moved = true;
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const sp = el && el.closest && el.closest('.sp[data-id]');
+    if (!sp || sp === brushing.last) return;
+    brushing.last = sp;
+    sp.classList.remove('brush'); void sp.offsetWidth; sp.classList.add('brush');
+    if (brushing.touch && navigator.vibrate) { try { navigator.vibrate(4); } catch (err) {} }
+  });
+  document.addEventListener('pointerup', () => { if (brushing && brushing.moved) { brushMoved = true; setTimeout(() => { brushMoved = false; }, 400); } brushing = null; });
+  document.addEventListener('pointercancel', () => { brushing = null; });
+  document.addEventListener('animationend', e => { const sp = e.target.closest && e.target.closest('.sp'); if (sp) sp.classList.remove('brush'); });
 
   const tabBtns = document.querySelectorAll('#tabs button[data-tab]');
   function showTab(name) {
