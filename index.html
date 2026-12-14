@@ -197,6 +197,7 @@ main{max-width:1000px;margin:0 auto;padding:10px 16px 0}
   <button id="fill-covers">Find missing covers</button>
   <button id="export">Download backup</button>
   <label>Restore backup<input type="file" id="import" accept=".json,application/json" hidden></label>
+  <button id="wipe" style="color:#b8475d">Start over</button>
 </div>
 
 <style>
@@ -1113,6 +1114,12 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   });
   $('lib-search').addEventListener('input', render);
 
+  $('wipe').addEventListener('click', () => {
+    if (!confirm('Erase every book, your reading goal and your decorations on this phone? This can\'t be undone. Download a backup first if you want to keep anything.')) return;
+    if (!confirm('Are you sure? Your shelf will be empty.')) return;
+    [KEY, KEY + '.goals', KEY + '.decor'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    location.reload();
+  });
   $('export').addEventListener('click', () => {
     const text = JSON.stringify(books, null, 2), name = 'reading-shelf-backup-' + today() + '.json';
     const url = URL.createObjectURL(new Blob([text], {type: 'application/json'}));
