@@ -49,7 +49,8 @@ nav .new{margin-left:auto;background:var(--accent);color:#fff}
 <style>
 main{max-width:1000px;margin:0 auto;padding:10px 16px 0}
 .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;height:64px;padding:0 20px;cursor:pointer;position:relative}
-.top .dec svg{height:56px;width:auto;display:block}
+.top .dec{min-width:0;flex:0 1 auto}
+.top .dec svg{height:56px;width:auto;max-width:100%;display:block}
 .top .deco-hint{position:absolute;right:8px;top:0;font-size:12px;color:var(--muted);background:rgba(255,255,255,.6);border-radius:999px;padding:2px 9px}
 .cdec svg{height:58px;width:auto;display:block}
 .cdec{height:calc(var(--rh) + var(--bd));padding-bottom:var(--bd);display:flex;align-items:flex-end;margin-left:4px}
@@ -64,7 +65,8 @@ main{max-width:1000px;margin:0 auto;padding:10px 16px 0}
 #deco .crow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;font-size:14px}
 #deco .dprev{position:sticky;top:-18px;z-index:2;background:var(--card);padding:6px 0 4px}
 #deco .dprev-top{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;height:62px;padding:0 14px}
-#deco .dprev-top svg{height:54px;width:auto;display:block}
+#deco .dprev-top button{all:unset;cursor:pointer;min-width:0;flex:0 1 auto}
+#deco .dprev-top svg{height:54px;width:auto;max-width:100%;display:block}
 #deco .dprev-top .empty{font-size:12px;color:var(--cardmuted);align-self:center;margin:auto}
 #deco .dprev-plank{height:12px;background:var(--case);border-radius:3px 3px 0 0;box-shadow:0 4px 8px rgba(0,0,0,.2)}
 #deco .cprev{width:34px;height:40px;display:flex;align-items:flex-end;justify-content:center;flex:none}
@@ -339,7 +341,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     <div class="dacts"><h2 style="margin:0">Decorate</h2><span style="display:flex;gap:8px;margin-left:auto"><button type="button" class="b" id="deco-cancel">Cancel</button><button type="button" class="b p" id="deco-done">Save</button></span></div>
     <div style="font-size:13px;color:var(--cardmuted)">Preview. Nothing changes on your shelf until you tap Save.</div>
     <div class="dprev"><div class="dprev-top" id="deco-prev"></div><div class="dprev-plank"></div></div>
-    <div style="font-size:13px;color:var(--cardmuted)">On top of the bookcase: tap up to 6, in the order you want them, left to right.</div>
+    <div style="font-size:13px;color:var(--cardmuted)">On top of the bookcase: tap to add, up to 8, left to right. Tap the same one again to add another, like more fairy lights. Tap one in the preview to take it off.</div>
     <div class="dgrid" id="deco-top"></div>
     <div style="font-size:13px;color:var(--cardmuted);margin-top:6px">Inside the cubbies: pick a plant or decoration for any cubby.</div>
     <div id="deco-cubs"></div>
@@ -414,7 +416,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   };
   const DEF_TOP = ['plant', 'books', 'clock', 'vase'];
   let deco = {top: DEF_TOP.slice(), cub: {}};
-  try { const d = JSON.parse(localStorage.getItem(KEY + '.decor')); if (d && Array.isArray(d.top)) deco = {top: d.top.filter(k => DECOR[k]).slice(0, 6), cub: d.cub || {}}; } catch (e) {}
+  try { const d = JSON.parse(localStorage.getItem(KEY + '.decor')); if (d && Array.isArray(d.top)) deco = {top: d.top.filter(k => DECOR[k]).slice(0, 8), cub: d.cub || {}}; } catch (e) {}
   const saveDeco = () => { try { localStorage.setItem(KEY + '.decor', JSON.stringify(deco)); } catch (e) {} };
   const decSvg = k => DECOR[k] ? DECOR[k][1] : '';
   const saveGoals = () => { try { localStorage.setItem(KEY + '.goals', JSON.stringify(goals)); } catch (e) {} };
@@ -1035,7 +1037,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
 
   // ---- decorating ----
   function paintDeco() {
-    $('deco-top').innerHTML = Object.keys(DECOR).map(k => { const i = deco.top.indexOf(k); return '<button type="button" data-dk="' + k + '"' + (i >= 0 ? ' class="on"' : '') + '>' + (i >= 0 ? '<span class="ord">' + (i + 1) + '</span>' : '') + DECOR[k][1] + '<span>' + DECOR[k][0] + '</span></button>'; }).join('');
+    $('deco-top').innerHTML = Object.keys(DECOR).map(k => { const n = deco.top.filter(x => x === k).length; return '<button type="button" data-dk="' + k + '"' + (n ? ' class="on"' : '') + '>' + (n ? '<span class="ord">' + (n > 1 ? '×' + n : '✓') + '</span>' : '') + DECOR[k][1] + '<span>' + DECOR[k][0] + '</span></button>'; }).join('');
     const names = [...new Set(cubLists.map(c => c.name))].filter(n => n !== 'Physical copies' && n !== 'Digital copies');
     const opts = '<option value="">Plant if empty</option><option value="none">Nothing</option>' + Object.keys(DECOR).map(k => '<option value="' + k + '">' + DECOR[k][0] + '</option>').join('');
     $('deco-cubs').innerHTML = names.map(n => '<div class="crow"><span class="cl"><span class="cprev" data-cp="' + esc(n) + '"></span><span>' + esc(n) + '</span></span><select data-cn="' + esc(n) + '">' + opts + '</select></div>').join('');
@@ -1043,7 +1045,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     paintPrev();
   }
   function paintPrev() {
-    $('deco-prev').innerHTML = deco.top.length ? deco.top.map(k => '<span aria-hidden="true">' + decSvg(k) + '</span>').join('') : '<span class="empty">Nothing on top</span>';
+    $('deco-prev').innerHTML = deco.top.length ? deco.top.map((k, i) => '<button type="button" data-pi="' + i + '" aria-label="Take off ' + esc(DECOR[k][0]) + '">' + decSvg(k) + '</button>').join('') : '<span class="empty">Nothing on top</span>';
     $('deco-cubs').querySelectorAll('[data-cp]').forEach(el => { const k = deco.cub[el.getAttribute('data-cp')]; el.innerHTML = k && k !== 'none' && DECOR[k] ? decSvg(k) : ''; });
   }
   let decoSaved = null;
@@ -1069,10 +1071,14 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('top').addEventListener('click', openDeco);
   $('deco-top').addEventListener('click', e => {
     const bt = e.target.closest('[data-dk]'); if (!bt) return;
-    const k = bt.getAttribute('data-dk'), i = deco.top.indexOf(k);
-    if (i >= 0) deco.top.splice(i, 1);
-    else if (deco.top.length < 6) deco.top.push(k);
-    else { deco.top.shift(); deco.top.push(k); }
+    const k = bt.getAttribute('data-dk');
+    if (deco.top.length >= 8) deco.top.shift();
+    deco.top.push(k);
+    paintDeco();
+  });
+  $('deco-prev').addEventListener('click', e => {
+    const pb = e.target.closest('[data-pi]'); if (!pb) return;
+    deco.top.splice(+pb.getAttribute('data-pi'), 1);
     paintDeco();
   });
   $('deco-cubs').addEventListener('change', e => {
