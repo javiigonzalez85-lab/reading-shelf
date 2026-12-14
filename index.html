@@ -65,7 +65,9 @@ main{max-width:1000px;margin:0 auto;padding:10px 16px 0}
 #deco .crow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;font-size:14px}
 #deco .dprev{position:sticky;top:-18px;z-index:2;background:var(--card);padding:6px 0 4px}
 #deco .dprev-top{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;height:62px;padding:0 14px}
-#deco .dprev-top button{all:unset;cursor:pointer;min-width:0;flex:0 1 auto}
+#deco .dprev-top button{all:unset;cursor:pointer;min-width:0;flex:0 1 auto;position:relative}
+#deco .dprev-top .x{position:absolute;top:-4px;right:-4px;width:18px;height:18px;border-radius:50%;background:#b8475d;color:#fff;font:700 13px/18px Inter,system-ui,sans-serif;text-align:center}
+#deco .dgrid .rm{position:absolute;top:3px;left:5px;width:22px;height:22px;border-radius:50%;background:#b8475d;color:#fff;font:700 16px/21px Inter,system-ui,sans-serif;text-align:center}
 #deco .dprev-top svg{height:54px;width:auto;max-width:100%;display:block}
 #deco .dprev-top .empty{font-size:12px;color:var(--cardmuted);align-self:center;margin:auto}
 #deco .dprev-plank{height:12px;background:var(--case);border-radius:3px 3px 0 0;box-shadow:0 4px 8px rgba(0,0,0,.2)}
@@ -341,11 +343,11 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     <div class="dacts"><h2 style="margin:0">Decorate</h2><span style="display:flex;gap:8px;margin-left:auto"><button type="button" class="b" id="deco-cancel">Cancel</button><button type="button" class="b p" id="deco-done">Save</button></span></div>
     <div style="font-size:13px;color:var(--cardmuted)">Preview. Nothing changes on your shelf until you tap Save.</div>
     <div class="dprev"><div class="dprev-top" id="deco-prev"></div><div class="dprev-plank"></div></div>
-    <div style="font-size:13px;color:var(--cardmuted)">On top of the bookcase: tap to add, up to 8, left to right. Tap the same one again to add another, like more fairy lights. Tap one in the preview to take it off.</div>
+    <div style="font-size:13px;color:var(--cardmuted)">On top of the bookcase: tap to add, up to 8, left to right. Tap the same one again to add another, like more fairy lights. To take one off, tap its × in the preview or the − on its tile.</div>
     <div class="dgrid" id="deco-top"></div>
     <div style="font-size:13px;color:var(--cardmuted);margin-top:6px">Inside the cubbies: pick a plant or decoration for any cubby.</div>
     <div id="deco-cubs"></div>
-    <button type="button" class="b" id="deco-reset" style="align-self:flex-start">Back to the original look</button>
+    <span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="b" id="deco-clear">Clear everything</button><button type="button" class="b" id="deco-reset">Back to the original look</button></span>
   </div>
 </dialog>
 <dialog id="share">
@@ -1037,7 +1039,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
 
   // ---- decorating ----
   function paintDeco() {
-    $('deco-top').innerHTML = Object.keys(DECOR).map(k => { const n = deco.top.filter(x => x === k).length; return '<button type="button" data-dk="' + k + '"' + (n ? ' class="on"' : '') + '>' + (n ? '<span class="ord">' + (n > 1 ? '×' + n : '✓') + '</span>' : '') + DECOR[k][1] + '<span>' + DECOR[k][0] + '</span></button>'; }).join('');
+    $('deco-top').innerHTML = Object.keys(DECOR).map(k => { const n = deco.top.filter(x => x === k).length; return '<button type="button" data-dk="' + k + '"' + (n ? ' class="on"' : '') + '>' + (n ? '<span class="ord">' + (n > 1 ? '×' + n : '✓') + '</span><span class="rm" data-rm="' + k + '" role="button" aria-label="Remove one">−</span>' : '') + DECOR[k][1] + '<span>' + DECOR[k][0] + '</span></button>'; }).join('');
     const names = [...new Set(cubLists.map(c => c.name))].filter(n => n !== 'Physical copies' && n !== 'Digital copies');
     const opts = '<option value="">Plant if empty</option><option value="none">Nothing</option>' + Object.keys(DECOR).map(k => '<option value="' + k + '">' + DECOR[k][0] + '</option>').join('');
     $('deco-cubs').innerHTML = names.map(n => '<div class="crow"><span class="cl"><span class="cprev" data-cp="' + esc(n) + '"></span><span>' + esc(n) + '</span></span><select data-cn="' + esc(n) + '">' + opts + '</select></div>').join('');
@@ -1045,7 +1047,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     paintPrev();
   }
   function paintPrev() {
-    $('deco-prev').innerHTML = deco.top.length ? deco.top.map((k, i) => '<button type="button" data-pi="' + i + '" aria-label="Take off ' + esc(DECOR[k][0]) + '">' + decSvg(k) + '</button>').join('') : '<span class="empty">Nothing on top</span>';
+    $('deco-prev').innerHTML = deco.top.length ? deco.top.map((k, i) => '<button type="button" data-pi="' + i + '" aria-label="Take off ' + esc(DECOR[k][0]) + '">' + decSvg(k) + '<span class="x">×</span></button>').join('') : '<span class="empty">Nothing on top</span>';
     $('deco-cubs').querySelectorAll('[data-cp]').forEach(el => { const k = deco.cub[el.getAttribute('data-cp')]; el.innerHTML = k && k !== 'none' && DECOR[k] ? decSvg(k) : ''; });
   }
   let decoSaved = null;
@@ -1070,6 +1072,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   document.querySelectorAll('[data-app]').forEach(btn => btn.addEventListener('click', () => openApp(btn.getAttribute('data-app'))));
   $('top').addEventListener('click', openDeco);
   $('deco-top').addEventListener('click', e => {
+    const rm = e.target.closest('[data-rm]');
+    if (rm) { const i = deco.top.lastIndexOf(rm.getAttribute('data-rm')); if (i >= 0) deco.top.splice(i, 1); paintDeco(); return; }
     const bt = e.target.closest('[data-dk]'); if (!bt) return;
     const k = bt.getAttribute('data-dk');
     if (deco.top.length >= 8) deco.top.shift();
@@ -1090,6 +1094,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('deco-reset').addEventListener('click', () => { deco = {top: DEF_TOP.slice(), cub: {}}; paintDeco(); });
   $('deco-done').addEventListener('click', () => { decoSaved = null; saveDeco(); render(); $('deco').close(); });
   $('deco-cancel').addEventListener('click', cancelDeco);
+  $('deco-clear').addEventListener('click', () => { const c = {}; Object.keys(deco.cub).forEach(n => { c[n] = 'none'; }); cubLists.forEach(x => { c[x.name] = 'none'; }); deco = {top: [], cub: c}; paintDeco(); });
   $('deco').addEventListener('cancel', e => { e.preventDefault(); cancelDeco(); });
 
   const tabBtns = document.querySelectorAll('#tabs button[data-tab]');
