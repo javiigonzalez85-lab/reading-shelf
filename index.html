@@ -17,17 +17,58 @@ body{background:var(--wall);color:var(--ink);font:16px/1.5 Inter,system-ui,-appl
 </style>
 </head>
 <body>
-<header>
-  <div style="max-width:1000px;margin:0 auto;padding:26px 16px 6px">
-    <h1 style="margin:0;font-family:Fraunces,Georgia,serif;font-weight:700;font-size:40px;line-height:1.05">My Reading Shelf</h1>
-    <div style="display:flex;flex-wrap:wrap;gap:20px;margin-top:14px">
-      <div><div id="st-reading" style="font-family:Fraunces,Georgia,serif;font-size:28px;line-height:1">0</div><div style="font-size:13px;color:var(--muted)">reading now</div></div>
-      <div><div id="st-year" style="font-family:Fraunces,Georgia,serif;font-size:28px;line-height:1">0</div><div style="font-size:13px;color:var(--muted)">read this year</div></div>
-      <div><div id="st-owned" style="font-family:Fraunces,Georgia,serif;font-size:28px;line-height:1">0</div><div id="st-owned-l" style="font-size:13px;color:var(--muted)">books owned</div></div>
-      <div><div id="st-tbr" style="font-family:Fraunces,Georgia,serif;font-size:28px;line-height:1">0</div><div style="font-size:13px;color:var(--muted)">on my TBR</div></div>
+<style>
+.hero{max-width:1000px;margin:0 auto;padding:18px 16px 8px}
+.hero .panel{position:relative;overflow:hidden;border-radius:24px;padding:20px 18px 18px;background:linear-gradient(140deg,color-mix(in srgb,var(--accent) 26%,var(--card)) 0%,var(--card) 62%);box-shadow:0 10px 28px rgba(0,0,0,.18)}
+@supports not (background:color-mix(in srgb,red 50%,blue)){.hero .panel{background:var(--card)}.now,.stat,.side #goalbox{background:rgba(127,127,127,.12)!important}}
+.hero .panel::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,#e0a526 30%,transparent),transparent 70%);pointer-events:none}
+.hero .hello{font-size:14px;color:var(--cardmuted);letter-spacing:.02em}
+.hero h1{margin:2px 0 16px;font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(30px,7vw,44px);line-height:1.05;color:var(--cardink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.hero h1 .pen{font:400 14px Inter,system-ui,sans-serif;color:var(--cardmuted);opacity:.7}
+.hgrid{display:grid;grid-template-columns:1fr;gap:14px;position:relative;z-index:1}
+@media (min-width:760px){.hgrid{grid-template-columns:1.15fr 1fr}}
+.now{background:color-mix(in srgb,var(--cardink) 6%,transparent);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.now .nb{display:flex;gap:14px;align-items:flex-start;color:var(--cardink)}
+.now .ncov{flex:none;width:86px;aspect-ratio:2/3;border-radius:4px;overflow:hidden;position:relative;box-shadow:0 8px 16px rgba(0,0,0,.35);background:var(--c,#7d5a8c);display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font:600 11px/1.2 Fraunces,Georgia,serif;cursor:pointer;border:0;padding:0}
+.now .ncov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.now .ncov span{padding:5px}
+.now .nlab{font:600 11px Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+.now .nt{font:700 19px/1.2 Fraunces,Georgia,serif;margin:3px 0 2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.now .na{font-size:13px;color:var(--cardmuted)}
+.now .np{margin-top:8px;font-size:12px;color:var(--cardmuted)}
+.now .np .gbar{height:8px;margin:4px 0 0}
+.now .nmore{font-size:12px;color:var(--cardmuted);margin-top:6px}
+.now .nlink{all:unset;cursor:pointer;font-size:13px;font-weight:600;color:var(--accent);margin-top:8px;display:inline-block}
+.side{display:flex;flex-direction:column;gap:12px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stat{background:color-mix(in srgb,var(--cardink) 6%,transparent);border-radius:14px;padding:10px 12px;color:var(--cardink)}
+.stat .si{font-size:15px;line-height:1}
+.stat b{display:block;font:700 26px/1.1 Fraunces,Georgia,serif;margin-top:4px}
+.stat small{display:block;font-size:12px;line-height:1.3;color:var(--cardmuted)}
+.side #goalbox{background:color-mix(in srgb,var(--cardink) 6%,transparent);border-radius:14px;padding:10px 12px;color:var(--cardink)}
+.side .glbl button{color:var(--cardink)}
+.hero .apps{margin-top:0}
+.hero .apps button{flex:1 1 140px;background:var(--case);color:#fff;padding:10px 12px}
+</style>
+<header class="hero">
+  <div class="panel">
+    <div class="hello" id="greet">Hello</div>
+    <h1 id="shelf-name" title="Tap to rename your shelf"><span id="shelf-title">My Reading Shelf</span><span class="pen" aria-hidden="true">✎</span></h1>
+    <div class="hgrid">
+      <section class="now" aria-label="Currently reading">
+        <div id="now-body"></div>
+        <div class="apps"><button type="button" data-app="kindle"><span aria-hidden="true">📖</span> Keep reading in Kindle</button><button type="button" data-app="audible"><span aria-hidden="true">🎧</span> Keep listening in Audible</button></div>
+      </section>
+      <section class="side">
+        <div class="stats">
+          <div class="stat"><span class="si" aria-hidden="true">📖</span><b id="st-reading">0</b><small>reading now</small></div>
+          <div class="stat"><span class="si" aria-hidden="true">✨</span><b id="st-year">0</b><small>read this year</small></div>
+          <div class="stat"><span class="si" aria-hidden="true">🏠</span><b id="st-owned">0</b><small id="st-owned-l">books owned</small></div>
+          <div class="stat"><span class="si" aria-hidden="true">📌</span><b id="st-tbr">0</b><small>on my TBR</small></div>
+        </div>
+        <div id="goalbox"></div>
+      </section>
     </div>
-    <div id="goalbox" style="margin-top:14px;max-width:460px"></div>
-    <div class="apps"><button type="button" data-app="kindle"><span aria-hidden="true">📖</span> Keep reading in Kindle</button><button type="button" data-app="audible"><span aria-hidden="true">🎧</span> Keep listening in Audible</button></div>
   </div>
 </header>
 
@@ -432,6 +473,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   const DEF_TOP = ['plant', 'books', 'clock', 'vase'];
   let deco = {top: DEF_TOP.slice(), cub: {}};
   try { const d = JSON.parse(localStorage.getItem(KEY + '.decor')); if (d && Array.isArray(d.top)) deco = {top: d.top.filter(k => DECOR[k]).slice(0, 8), cub: d.cub || {}}; } catch (e) {}
+  let shelfName = 'My Reading Shelf';
+  try { shelfName = localStorage.getItem(KEY + '.name') || shelfName; } catch (e) {}
   const saveDeco = () => { try { localStorage.setItem(KEY + '.decor', JSON.stringify(deco)); } catch (e) {} };
   const decSvg = k => DECOR[k] ? DECOR[k][1] : '';
   const saveGoals = () => { try { localStorage.setItem(KEY + '.goals', JSON.stringify(goals)); } catch (e) {} };
@@ -528,6 +571,22 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const want = books.filter(b => b.status === 'want');
     const readYear = read.filter(b => (b.finishedOn || '').slice(0, 4) === year).length;
     $('st-reading').textContent = reading.length;
+    const hr = new Date().getHours();
+    $('greet').textContent = (hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening') + ' · happy reading';
+    $('shelf-title').textContent = shelfName; document.title = shelfName;
+    const cur = reading[0];
+    if (cur) {
+      const src = coverSrc(coverOf(cur));
+      const pct = cur.pages > 0 && cur.page > 0 ? Math.min(100, Math.round(cur.page / cur.pages * 100)) : -1;
+      $('now-body').innerHTML = '<div class="nb"><button type="button" class="ncov" data-now="' + esc(cur.id) + '" aria-label="Open ' + esc(cur.title) + '">' + (src ? '<img src="' + esc(src) + '" alt="">' : '<span>' + esc(cur.title) + '</span>') + '</button><div style="flex:1"><div class="nlab">Currently reading</div><div class="nt">' + esc(cur.title) + '</div><div class="na">' + esc(cur.author || '') + '</div>'
+        + (pct >= 0 ? '<div class="np">Page ' + cur.page + ' of ' + cur.pages + ' · ' + pct + '%<div class="gbar"><i style="width:' + pct + '%"></i></div></div>' : '<button type="button" class="nlink" data-now="' + esc(cur.id) + '">Update my page</button>')
+        + (reading.length > 1 ? '<div class="nmore">Also reading: ' + reading.slice(1, 3).map(b => esc(b.title)).join(', ') + (reading.length > 3 ? ' and ' + (reading.length - 3) + ' more' : '') + '</div>' : '')
+        + '</div></div>';
+    } else {
+      const nx = tbr[0];
+      $('now-body').innerHTML = '<div class="nb"><div style="flex:1"><div class="nlab">Currently reading</div><div class="nt">' + (nx ? 'Up next: ' + esc(nx.title) : 'Nothing on the go') + '</div>'
+        + (nx ? '<button type="button" class="nlink" data-start="' + esc(nx.id) + '">Start reading it</button>' : '<button type="button" class="nlink" data-add="reading">Add a book</button>') + '</div></div>';
+    }
     $('st-year').textContent = readYear;
     $('st-owned').textContent = owned.length;
     $('st-owned-l').textContent = 'owned · ' + owned.filter(b => b.physical).length + ' physical, ' + owned.filter(b => b.digital).length + ' digital';
@@ -1082,6 +1141,17 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     }, 1500);
     location.href = app;
   }
+  $('now-body').addEventListener('click', e => {
+    const n = e.target.closest('[data-now]'); if (n) { const b = find(n.getAttribute('data-now')); if (b) openForm(b); return; }
+    const st = e.target.closest('[data-start]'); if (st) { const b = find(st.getAttribute('data-start')); if (b) { b.status = 'reading'; save([b]); } }
+  });
+  $('shelf-name').addEventListener('click', () => {
+    const v = prompt('What should your shelf be called?', shelfName);
+    if (v == null) return;
+    shelfName = v.trim().slice(0, 40) || 'My Reading Shelf';
+    try { localStorage.setItem(KEY + '.name', shelfName); } catch (e) {}
+    render();
+  });
   document.querySelectorAll('[data-app]').forEach(btn => btn.addEventListener('click', () => openApp(btn.getAttribute('data-app'))));
   $('top').addEventListener('click', openDeco);
   $('deco-top').addEventListener('click', e => {
@@ -1129,7 +1199,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('wipe').addEventListener('click', () => {
     if (!confirm('Erase every book, your reading goal and your decorations on this phone? This can\'t be undone. Download a backup first if you want to keep anything.')) return;
     if (!confirm('Are you sure? Your shelf will be empty.')) return;
-    [KEY, KEY + '.goals', KEY + '.decor'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
     location.reload();
   });
   $('export').addEventListener('click', () => {
