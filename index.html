@@ -208,6 +208,27 @@ details.more[open] summary{margin-bottom:10px}
 .months i{display:block;width:100%;max-width:22px;background:#b8475d;border-radius:4px 4px 0 0;min-height:2px}
 .months small{padding:3px 0 6px}
 .yr-covers{display:flex;flex-wrap:wrap;gap:8px}
+.streak{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.streak>div{flex:1;min-width:110px;background:rgba(127,127,127,.1);border-radius:14px;padding:12px}
+.streak b{display:block;font:700 26px Fraunces,Georgia,serif}
+.streak span{font-size:12px;color:var(--muted)}
+.cal-head{display:flex;align-items:center;gap:8px;margin:12px 0 6px}
+.cal-head b{font:600 15px Fraunces,Georgia,serif;flex:1;text-align:center}
+.cal-head button,.yrbtn{font:500 13px Inter,system-ui,sans-serif;color:var(--ink);background:rgba(127,127,127,.14);border:0;border-radius:999px;padding:7px 12px;cursor:pointer}
+.yrbtn.p{background:var(--accent);color:#fff}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:420px}
+.cal small{text-align:center;font-size:11px;color:var(--muted)}
+.cal button{aspect-ratio:1;border:0;border-radius:9px;background:rgba(127,127,127,.1);color:var(--ink);font:500 13px Inter,system-ui,sans-serif;cursor:pointer;padding:0}
+.cal button.on{background:var(--accent);color:#fff}
+.cal button.td{outline:2px solid var(--accent);outline-offset:-2px}
+.cal button:disabled{opacity:.35;cursor:default}
+.bingo{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;max-width:520px}
+.bingo button{aspect-ratio:1;border:0;border-radius:10px;background:var(--card);color:var(--cardink);font:500 10.5px/1.2 Inter,system-ui,sans-serif;padding:4px;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;text-align:center}
+.bingo button img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9}
+.bingo button.done{background:var(--accent);color:#fff}
+.bingo button.done span{position:relative;background:rgba(0,0,0,.55);color:#fff;border-radius:6px;padding:2px 4px}
+.bingo button.free{background:linear-gradient(135deg,#f4a6b8,#c9b3f2);color:#fff;font-weight:700}
+#wrap-canvas{width:100%;max-width:360px;border-radius:12px;display:block;margin:0 auto;box-shadow:0 6px 20px rgba(0,0,0,.2)}
 .yr-covers button{all:unset;cursor:pointer;width:64px;aspect-ratio:2/3;border-radius:3px;overflow:hidden;box-shadow:0 3px 8px rgba(0,0,0,.25);background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font:600 10px/1.2 Fraunces,Georgia,serif;position:relative}
 .yr-covers img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .yr-covers span{padding:4px}
@@ -484,6 +505,23 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     <div id="jar-msg" style="text-align:center;font-size:14px;color:var(--cardmuted)">Can't decide? Shake the jar.</div>
     <div id="jar-pick"></div>
     <button type="button" class="b p" id="jar-shake" style="align-self:center;padding:12px 22px">Shake the jar</button>
+  </div>
+</dialog>
+<dialog id="bingo-dlg">
+  <form id="bingo-form" style="padding:18px;display:flex;flex-direction:column;gap:10px">
+    <h2 style="margin:0" id="bingo-q">Square</h2>
+    <div style="font-size:13px;color:var(--cardmuted)">Pick a book you finished this year that fits this square.</div>
+    <select id="bingo-book" style="font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--field,transparent);color:var(--cardink)"></select>
+    <div class="dacts"><button type="button" class="b" id="bingo-clear">Clear square</button><span style="display:flex;gap:8px;margin-left:auto"><button type="button" class="b" id="bingo-cancel">Cancel</button><button class="b p">Save</button></span></div>
+  </form>
+</dialog>
+<dialog id="wrap-dlg">
+  <div style="padding:18px;display:flex;flex-direction:column;gap:12px">
+    <div class="dacts"><h2 style="margin:0">Monthly wrap-up</h2><button type="button" class="b" id="wrap-close" style="margin-left:auto">Close</button></div>
+    <select id="wrap-month" style="font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--field,transparent);color:var(--cardink)"></select>
+    <canvas id="wrap-canvas" width="1080" height="1350"></canvas>
+    <div id="wrap-msg" style="text-align:center;font-size:13px;color:var(--cardmuted)"></div>
+    <button type="button" class="b p" id="wrap-save" style="align-self:center;padding:12px 22px">Save or share the picture</button>
   </div>
 </dialog>
 <dialog id="tabkey">
@@ -1184,7 +1222,9 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     if (match) coll = match.name;
     b.collection = coll;
     b.seriesNo = f.seriesNo.value ? +f.seriesNo.value : 0;
+    const prevPage = +b.page || 0;
     b.page = f.page.value ? Math.max(0, Math.round(+f.page.value)) : 0;
+    if (b.page > prevPage) logDay();
     b.pages = f.pages.value ? Math.max(0, Math.round(+f.pages.value)) : 0;
     b.status = f.status.value;
     b.physical = f.physical.checked;
@@ -1237,7 +1277,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     if (!q || !b) return;
     const a = q.getAttribute('data-q');
     if (a === 'kindle' || a === 'audible') { openApp(a); return; }
-    if (a === 'finish') { b.status = 'read'; b.finishedOn = today(); if (b.pages) b.page = b.pages; save([b]); celebrate(b); openForm(b); $('cov-msg').textContent = 'Nice! Add a rating if you like, then Save.'; return; }
+    if (a === 'finish') { logDay(); b.status = 'read'; b.finishedOn = today(); if (b.pages) b.page = b.pages; save([b]); celebrate(b); openForm(b); $('cov-msg').textContent = 'Nice! Add a rating if you like, then Save.'; return; }
     if (a === 'start') { b.status = 'reading'; save([b]); $('dlg').close(); return; }
     if (a === 'dnf') { b.status = 'dnf'; if (!b.finishedOn) b.finishedOn = today(); save([b]); openForm(b); $('cov-msg').textContent = 'Moved to DNF. Add a review of why, if you like.'; return; }
     if (a === 'totbr') { b.status = 'tbr'; b.tbrOrder = nextTbr(); save([b]); $('dlg').close(); return; }
@@ -1355,6 +1395,124 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
 
   // ---- year in review ----
   var reviewYear = String(new Date().getFullYear());
+  let readDays = [];
+  try { const d = JSON.parse(localStorage.getItem(KEY + '.days')); if (Array.isArray(d)) readDays = d.filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)); } catch (e) {}
+  let bingo = {};
+  try { const bg = JSON.parse(localStorage.getItem(KEY + '.bingo')); if (bg && typeof bg === 'object') bingo = bg; } catch (e) {}
+  const saveDays = () => { try { localStorage.setItem(KEY + '.days', JSON.stringify(readDays)); } catch (e) {} };
+  function logDay(d) { d = d || today(); if (readDays.indexOf(d) < 0) { readDays.push(d); readDays.sort(); saveDays(); } }
+  const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  function streaks() {
+    const set = new Set(readDays);
+    let cur = 0; const d = new Date();
+    if (!set.has(ymd(d))) d.setDate(d.getDate() - 1);
+    while (set.has(ymd(d))) { cur++; d.setDate(d.getDate() - 1); }
+    let best = 0, run = 0, prev = null;
+    readDays.forEach(x => { const t = new Date(x + 'T12:00:00'); run = prev && Math.round((t - prev) / 86400000) === 1 ? run + 1 : 1; prev = t; if (run > best) best = run; });
+    return {cur, best};
+  }
+  let calMonth = new Date(); calMonth.setDate(1);
+  const BINGO = ['Book with a map', 'Over 500 pages', 'Debut author', 'Enemies to lovers', 'Reread a favorite', 'Audiobook', 'Green cover', 'Book from a friend', 'Fae or magic', 'Set in winter', 'Made me cry', 'Series starter', 'FREE', 'Under 250 pages', 'Found family', 'Translated book', 'Spicy (3+ peppers)', 'Library book', 'Bought on a whim', 'Author I never read', 'Villain I loved', 'Book club pick', 'Title with a number', 'Five-star read', 'Finished in a day'];
+  const LINES = (() => { const L = []; for (let i = 0; i < 5; i++) { L.push([0, 1, 2, 3, 4].map(j => i * 5 + j)); L.push([0, 1, 2, 3, 4].map(j => j * 5 + i)); } L.push([0, 6, 12, 18, 24]); L.push([4, 8, 12, 16, 20]); return L; })();
+  let bingoIdx = -1;
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function extrasHtml() {
+    const st = streaks();
+    let h = '<div class="yr-sec">Reading streak 🔥</div><div class="streak"><div><b>' + st.cur + '</b><span>day' + (st.cur === 1 ? '' : 's') + ' in a row</span></div><div><b>' + st.best + '</b><span>longest streak</span></div><div><b>' + readDays.filter(x => x.slice(0, 4) === reviewYear).length + '</b><span>reading days in ' + reviewYear + '</span></div></div>';
+    h += '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="yrbtn p" id="read-today"' + (readDays.indexOf(today()) >= 0 ? ' disabled style="opacity:.6"' : '') + '>' + (readDays.indexOf(today()) >= 0 ? 'Logged today ✓' : 'I read today') + '</button></div>';
+    const y = calMonth.getFullYear(), m = calMonth.getMonth(), first = new Date(y, m, 1).getDay(), n = new Date(y, m + 1, 0).getDate(), td = today();
+    h += '<div class="cal-head"><button type="button" data-cal="-1" aria-label="Previous month">‹</button><b>' + MONTHS[m] + ' ' + y + '</b><button type="button" data-cal="1" aria-label="Next month">›</button></div><div class="cal">' + ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(x => '<small>' + x + '</small>').join('');
+    for (let i = 0; i < first; i++) h += '<span></span>';
+    for (let dd = 1; dd <= n; dd++) { const k = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(dd).padStart(2, '0'); h += '<button type="button" data-day="' + k + '" class="' + (readDays.indexOf(k) >= 0 ? 'on' : '') + (k === td ? ' td' : '') + '"' + (k > td ? ' disabled' : '') + '>' + dd + '</button>'; }
+    h += '</div><p class="hint" style="margin-top:6px">Days fill in when she updates her page or finishes a book. Tap a day to add or remove it.</p>';
+    const card = bingo[reviewYear] || {};
+    const done = i => i === 12 || (card[i] && find(card[i]));
+    const lines = LINES.filter(L => L.every(done)).length;
+    h += '<div class="yr-sec">' + reviewYear + ' reading bingo' + (lines ? ' · ' + lines + ' bingo' + (lines > 1 ? 's' : '') + '! 🎉' : '') + '</div><div class="bingo">' + BINGO.map((q, i) => { if (i === 12) return '<button type="button" class="free" disabled>FREE</button>'; const b = card[i] && find(card[i]); const src = b ? coverSrc(coverOf(b)) : ''; return '<button type="button" data-bg="' + i + '"' + (b ? ' class="done" title="' + esc(b.title) + '"' : '') + '>' + (src ? '<img alt="" src="' + esc(src) + '">' : '') + '<span>' + esc(q) + '</span></button>'; }).join('') + '</div>';
+    h += '<div class="yr-sec">Monthly wrap-up</div><p class="hint" style="margin:0 0 8px">A picture of the month’s reads to save or post.</p><button type="button" class="yrbtn p" id="wrap-open">Make my wrap-up</button>';
+    return h;
+  }
+  document.addEventListener('click', e => {
+    if (e.target.closest('#read-today')) { logDay(); toast('Logged! Keep the streak going.'); renderYear(); return; }
+    const cb = e.target.closest('[data-cal]'); if (cb) { calMonth.setMonth(calMonth.getMonth() + +cb.getAttribute('data-cal')); renderYear(); return; }
+    const dy = e.target.closest('[data-day]'); if (dy) { const k = dy.getAttribute('data-day'), i = readDays.indexOf(k); if (i >= 0) { readDays.splice(i, 1); saveDays(); } else logDay(k); renderYear(); return; }
+    const bg = e.target.closest('[data-bg]'); if (bg) {
+      bingoIdx = +bg.getAttribute('data-bg');
+      const read = books.filter(b => b.status === 'read' && (b.finishedOn || '').slice(0, 4) === reviewYear).sort((a, b) => a.title.localeCompare(b.title));
+      const cur = (bingo[reviewYear] || {})[bingoIdx] || '';
+      $('bingo-q').textContent = BINGO[bingoIdx];
+      $('bingo-book').innerHTML = '<option value="">' + (read.length ? 'Choose a book' : 'No books finished in ' + reviewYear + ' yet') + '</option>' + read.map(b => '<option value="' + esc(b.id) + '">' + esc(b.title) + '</option>').join('');
+      $('bingo-book').value = cur;
+      $('bingo-dlg').showModal(); return;
+    }
+    if (e.target.closest('#wrap-open')) { openWrap(); return; }
+  });
+  function setBingo(v) { const c = bingo[reviewYear] = bingo[reviewYear] || {}; if (v) c[bingoIdx] = v; else delete c[bingoIdx]; try { localStorage.setItem(KEY + '.bingo', JSON.stringify(bingo)); } catch (e) {} $('bingo-dlg').close(); renderYear(); }
+  $('bingo-form').addEventListener('submit', e => { e.preventDefault(); setBingo($('bingo-book').value); });
+  $('bingo-clear').addEventListener('click', () => setBingo(''));
+  $('bingo-cancel').addEventListener('click', () => $('bingo-dlg').close());
+  function openWrap() {
+    const now = new Date(), opts = [];
+    for (let i = 0; i < 12; i++) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); opts.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')); }
+    $('wrap-month').innerHTML = opts.map(o => '<option value="' + o + '">' + MONTHS[+o.slice(5) - 1] + ' ' + o.slice(0, 4) + '</option>').join('');
+    $('wrap-dlg').showModal(); drawWrap();
+  }
+  $('wrap-month').addEventListener('change', drawWrap);
+  $('wrap-close').addEventListener('click', () => $('wrap-dlg').close());
+  const loadImg = src => new Promise(res => { if (!src) return res(null); const im = new Image(); if (!/^data:/.test(src)) im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+  function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function wrapText(c, t, x, y, w, lh, max) { const words = String(t).split(' '); let line = '', n = 0; for (const wd of words) { const test = line ? line + ' ' + wd : wd; if (c.measureText(test).width > w && line) { c.fillText(line, x, y); y += lh; line = wd; if (++n >= max - 1) { while (c.measureText(line + '…').width > w && line.length) line = line.slice(0, -1); line += words.indexOf(wd) < words.length - 1 ? '…' : ''; break; } } else line = test; } c.fillText(line, x, y); }
+  let wrapTainted = false, wrapToken = 0;
+  async function drawWrap() {
+    const tok = ++wrapToken, mo = $('wrap-month').value;
+    const list = books.filter(b => b.status === 'read' && (b.finishedOn || '').slice(0, 7) === mo).sort((a, b) => a.finishedOn.localeCompare(b.finishedOn));
+    const cv = $('wrap-canvas'), c = cv.getContext('2d'), W = 1080, H = 1350;
+    const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#2b1d3a'); g.addColorStop(1, '#7a3b5c'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.fillStyle = '#ffd9e4'; c.font = '600 34px Inter, system-ui, sans-serif'; c.textAlign = 'center';
+    c.fillText(($('shelf-title') ? $('shelf-title').textContent : 'My reading').toUpperCase(), W / 2, 90);
+    c.fillStyle = '#fff'; c.font = '700 92px Fraunces, Georgia, serif'; c.fillText(MONTHS[+mo.slice(5) - 1] + ' wrap-up', W / 2, 200);
+    const pages = list.reduce((s, b) => s + (+b.pages || 0), 0), rated = list.filter(b => b.rating > 0);
+    const avg = rated.length ? (rated.reduce((s, b) => s + +b.rating, 0) / rated.length).toFixed(1) : '';
+    const days = readDays.filter(x => x.slice(0, 7) === mo).length;
+    const stats = [[list.length, list.length === 1 ? 'book' : 'books']]; if (pages) stats.push([pages.toLocaleString(), 'pages']); if (avg) stats.push([avg + '★', 'average']); if (days) stats.push([days, 'reading days']);
+    const sw = W / stats.length;
+    stats.forEach((st, i) => { c.fillStyle = '#fff'; c.font = '700 64px Fraunces, Georgia, serif'; c.fillText(String(st[0]), sw * i + sw / 2, 320); c.fillStyle = '#ffd9e4'; c.font = '500 28px Inter, system-ui, sans-serif'; c.fillText(st[1], sw * i + sw / 2, 362); });
+    wrapTainted = false;
+    if (!list.length) { c.fillStyle = '#fff'; c.font = '500 40px Inter, system-ui, sans-serif'; c.fillText('No finished books this month yet', W / 2, 700); $('wrap-msg').textContent = 'Finish a book this month and it shows up here.'; return; }
+    const shown = list.slice(0, 12), cols = shown.length <= 4 ? shown.length : shown.length <= 6 ? 3 : 4, rows = Math.ceil(shown.length / cols);
+    const areaTop = 420, areaH = H - areaTop - 150, gap = 26;
+    let cw = (W - 120 - gap * (cols - 1)) / cols, ch = cw * 1.5;
+    if (ch * rows + gap * (rows - 1) > areaH) { ch = (areaH - gap * (rows - 1)) / rows; cw = ch / 1.5; }
+    const totalW = cw * cols + gap * (cols - 1), x0 = (W - totalW) / 2, y0 = areaTop + (areaH - (ch * rows + gap * (rows - 1))) / 2;
+    const imgs = await Promise.all(shown.map(b => loadImg(coverSrc(coverOf(b)))));
+    if (tok !== wrapToken) return;
+    shown.forEach((b, i) => {
+      const x = x0 + (i % cols) * (cw + gap), y = y0 + Math.floor(i / cols) * (ch + gap);
+      c.save(); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 18; c.shadowOffsetY = 8; rr(c, x, y, cw, ch, 10); c.fillStyle = SPINES[hash(b.id + b.title) % SPINES.length][0]; c.fill(); c.restore();
+      c.save(); rr(c, x, y, cw, ch, 10); c.clip();
+      if (imgs[i]) c.drawImage(imgs[i], x, y, cw, ch);
+      else { c.fillStyle = '#fff'; c.font = '600 ' + Math.max(18, Math.round(cw / 9)) + 'px Fraunces, Georgia, serif'; c.textAlign = 'center'; wrapText(c, b.title, x + cw / 2, y + ch / 2 - 20, cw - 24, Math.round(cw / 7.5), 4); }
+      c.restore();
+      if (b.rating > 0) { c.fillStyle = 'rgba(0,0,0,.6)'; rr(c, x + 8, y + ch - 46, Math.min(cw - 16, 150), 38, 10); c.fill(); c.fillStyle = '#ffd54f'; c.font = '600 24px Inter, system-ui, sans-serif'; c.textAlign = 'left'; c.fillText('★'.repeat(Math.round(b.rating)), x + 18, y + ch - 19); c.textAlign = 'center'; }
+    });
+    c.textAlign = 'center';
+    const fav = rated.slice().sort((a, b) => b.rating - a.rating)[0];
+    c.fillStyle = '#fff'; c.font = '500 32px Inter, system-ui, sans-serif';
+    if (fav) wrapText(c, 'Favorite: ' + fav.title, W / 2, H - 90, W - 140, 40, 1);
+    if (list.length > shown.length) { c.fillStyle = '#ffd9e4'; c.font = '500 26px Inter, system-ui, sans-serif'; c.fillText('+ ' + (list.length - shown.length) + ' more', W / 2, H - 40); }
+    try { cv.toDataURL(); } catch (e) { wrapTainted = true; }
+    $('wrap-msg').textContent = wrapTainted ? 'Some covers can’t be saved into a picture. Take a screenshot of this one instead.' : '';
+  }
+  $('wrap-save').addEventListener('click', () => {
+    const cv = $('wrap-canvas'), name = 'reading-wrap-up-' + $('wrap-month').value + '.png';
+    if (wrapTainted) { toast('Take a screenshot of the picture instead.'); return; }
+    cv.toBlob(async blob => {
+      if (!blob) return;
+      const file = new File([blob], name, {type: 'image/png'});
+      if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file]}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }, 'image/png');
+  });
   function renderYear() {
     const el = $('v-year'); if (!el) return;
     const now = String(new Date().getFullYear());
@@ -1376,7 +1534,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const covers = list => '<div class="yr-covers">' + list.map(b => { const src = coverSrc(coverOf(b)); const pal = SPINES[hash(b.id + b.title) % SPINES.length]; return '<button type="button" data-yb="' + esc(b.id) + '" style="--c:' + pal[0] + '" title="' + esc(b.title) + '">' + (src ? '<img alt="' + esc(b.title) + '" loading="lazy" src="' + esc(src) + '">' : '<span>' + esc(b.title) + '</span>') + '</button>'; }).join('') + '</div>';
     const ML = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
     let h = '<div class="yr-top"><h2>My year in books</h2><select id="yr-sel" aria-label="Year">' + years.map(y => '<option' + (y === reviewYear ? ' selected' : '') + '>' + y + '</option>').join('') + '</select></div>';
-    if (!read.length && !dnf.length) { el.innerHTML = h + '<p class="hint">No finished books in ' + reviewYear + ' yet. Tap "Finished it!" on a book and it shows up here.</p>'; return; }
+    if (!read.length && !dnf.length) { el.innerHTML = h + '<p class="hint">No finished books in ' + reviewYear + ' yet. Tap "Finished it!" on a book and it shows up here.</p>' + extrasHtml(); return; }
     h += '<div class="yr-stats">'
       + '<div><b>' + read.length + (g ? '<small style="font-size:15px;color:var(--muted)"> / ' + g + '</small>' : '') + '</b><span>books read</span></div>'
       + (pages ? '<div><b>' + pages.toLocaleString() + '</b><span>pages read</span></div>' : '')
@@ -1388,6 +1546,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     if (best.length) h += '<div class="yr-sec">Favorite' + (best.length > 1 ? 's' : '') + ' (' + best[0].rating + '★)</div>' + covers(best);
     if (series.length) h += '<div class="yr-sec">Longest series finished</div><p style="margin:0">' + esc(series[0].name) + ', all ' + series[0].books.length + ' books</p>';
     h += '<div class="yr-sec">Everything I read, in order</div>' + covers(read);
+    h += extrasHtml();
     el.innerHTML = h;
   }
   document.addEventListener('change', e => { if (e.target.id === 'yr-sel') { reviewYear = e.target.value; renderYear(); } });
@@ -1483,7 +1642,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('wipe').addEventListener('click', () => {
     if (!confirm('Erase every book, your reading goal and your decorations on this phone? This can\'t be undone. Download a backup first if you want to keep anything.')) return;
     if (!confirm('Are you sure? Your shelf will be empty.')) return;
-    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
     location.reload();
   });
   $('export').addEventListener('click', () => {
