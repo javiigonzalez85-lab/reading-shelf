@@ -687,8 +687,9 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     if (b.status === 'reading' && b.pages > 0 && b.page > 0) inner += '<span class="pg" style="bottom:' + Math.min(97, Math.round(b.page / b.pages * 100)) + '%"></span>';
     if (opt.num) inner += '<span class="bn">' + esc(opt.num) + '</span>';
     if (opt.readDot && b.status === 'read') inner += '<span class="rd"></span>';
-    const label = esc(b.title) + (b.author ? ' by ' + esc(b.author) : '') + (b.rating ? ', ' + b.rating + ' stars' : '');
+    const label = esc(b.title) + (b.author ? ' by ' + esc(b.author) : '') + (b.rating ? ', ' + b.rating + ' stars' : '') + (+b.spice > 0 ? ', spice ' + b.spice + ' of 5' : '');
     if (b.rating && !opt.num) inner += '<span class="bn" style="background:#1d1a17;color:#ffd27a">' + (+b.rating) + '★</span>';
+    if (+b.spice > 0) inner += '<span class="bn" style="background:#b3261e;color:#fff;top:' + (b.rating || opt.num ? 15 : 0) + 'px">' + (+b.spice) + '🌶️</span>';
     return '<button class="sp' + (shelfFilter && !matchFilter(b) ? ' dim' : '') + '" data-id="' + esc(b.id) + '" title="' + label + '" aria-label="' + label + '"><span class="bk' + (src && !sSrc ? ' ph' : '') + '" style="--w:' + w + 'px;--h:' + ht + '%;--c:' + pal[0] + ';--t:' + pal[1] + '">' + inner + '</span></button>';
   }
   const PLANT = '<svg width="30" height="44" viewBox="0 0 34 46" aria-hidden="true"><path d="M17 26 C8 20 4 10 9 4 C14 10 16 18 17 26 Z" fill="#5f8a55"/><path d="M17 26 C24 18 30 12 28 4 C22 8 18 16 17 26 Z" fill="#7aa86b"/><path d="M8 26 H26 L23 46 H11 Z" fill="#c9773e"/></svg>';
@@ -1050,7 +1051,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
 
   // ---- share ----
   function shareText() {
-    const line = b => '- ' + b.title + (b.author ? ' by ' + b.author : '') + (b.rating ? ' ' + starText(b.rating) : '') + (b.review ? '\n  "' + b.review.replace(/\s+/g, ' ') + '"' : '');
+    const line = b => '- ' + b.title + (b.author ? ' by ' + b.author : '') + (b.rating ? ' ' + starText(b.rating) : '') + (+b.spice > 0 ? ' ' + '🌶️'.repeat(+b.spice) : '') + (b.review ? '\n  "' + b.review.replace(/\s+/g, ' ') + '"' : '');
     const out = ['My Reading Shelf'];
     const sec = (name, list) => { if (list.length) out.push('', name + ' (' + list.length + ')', ...list.map(line)); };
     sec('Reading now', books.filter(b => b.status === 'reading'));
@@ -1310,7 +1311,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     $('cv-grid').innerHTML = c.list.map(b => {
       const src = coverSrc(coverOf(b));
       const pal = SPINES[hash(b.id + b.title) % SPINES.length];
-      const stars = b.rating ? ' · ' + (+b.rating) + '★' : '';
+      const stars = (b.rating ? ' · ' + (+b.rating) + '★' : '') + (+b.spice > 0 ? ' · ' + '🌶️'.repeat(+b.spice) : '');
       return '<button type="button" data-bid="' + esc(b.id) + '"><span class="cvc" style="--c:' + pal[0] + '">' + (src ? '<img alt="" loading="lazy" src="' + esc(src) + '">' : '<span>' + esc(b.title) + '</span>') + '</span><span class="cvt"><b>' + (b.seriesNo ? '#' + esc(String(b.seriesNo)) + ' ' : '') + esc(b.title) + '</b><small>' + esc(b.author || '') + stars + '</small></span></button>';
     }).join('');
     $('cv').showModal();
@@ -1493,6 +1494,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       if (imgs[i]) c.drawImage(imgs[i], x, y, cw, ch);
       else { c.fillStyle = '#fff'; c.font = '600 ' + Math.max(18, Math.round(cw / 9)) + 'px Fraunces, Georgia, serif'; c.textAlign = 'center'; wrapText(c, b.title, x + cw / 2, y + ch / 2 - 20, cw - 24, Math.round(cw / 7.5), 4); }
       c.restore();
+      if (+b.spice > 0) { c.save(); c.fillStyle = 'rgba(179,38,30,.85)'; rr(c, x + 8, y + 8, Math.min(cw - 16, 30 * b.spice + 16), 40, 10); c.fill(); c.font = '24px sans-serif'; c.textAlign = 'left'; c.fillText('🌶️'.repeat(+b.spice), x + 16, y + 37); c.restore(); }
       if (b.rating > 0) { c.fillStyle = 'rgba(0,0,0,.6)'; rr(c, x + 8, y + ch - 46, Math.min(cw - 16, 150), 38, 10); c.fill(); c.fillStyle = '#ffd54f'; c.font = '600 24px Inter, system-ui, sans-serif'; c.textAlign = 'left'; c.fillText('★'.repeat(Math.round(b.rating)), x + 18, y + ch - 19); c.textAlign = 'center'; }
     });
     c.textAlign = 'center';
