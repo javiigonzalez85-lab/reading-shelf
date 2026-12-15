@@ -84,6 +84,7 @@ nav .new{margin-left:auto;background:var(--accent);color:#fff}
   <button data-tab="case" class="on">Bookcase</button>
   <button data-tab="library">Physical &amp; digital</button>
   <button data-tab="year">My year</button>
+  <button data-tab="journal">Journal</button>
   <button class="new" data-add="tbr">+ Add book</button>
 </div></nav>
 
@@ -166,6 +167,39 @@ main{max-width:1000px;margin:0 auto;padding:10px 16px 0}
 .yr-top select{font:500 15px Inter,system-ui,sans-serif;padding:8px 10px;border-radius:10px;border:1px solid rgba(0,0,0,.18);background:var(--field);color:var(--ink)}
 .yr-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:14px}
 .yr-stats div{background:rgba(0,0,0,.05);border-radius:14px;padding:12px}
+details.more{border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+details.more summary{cursor:pointer;font-weight:600;font-size:14px}
+details.more[open] summary{margin-bottom:10px}
+.qitem{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.qdot{flex:none;width:12px;height:12px;border-radius:3px;margin-top:4px;background:var(--qc,#ccc)}
+.qitem button{all:unset;cursor:pointer;color:var(--cardmuted);margin-left:auto;padding:0 4px}
+.qcols{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.qcols button{all:unset;cursor:pointer;font-size:12px;padding:5px 10px 5px 8px;border-radius:999px;border:2px solid transparent;background:color-mix(in srgb,var(--qc) 45%,transparent);color:var(--cardink)}
+.qcols button.on{border-color:var(--cardink)}
+#v-journal{padding:6px 0 18px}
+#v-journal h2{margin:0 0 4px;font-family:Fraunces,Georgia,serif;font-size:28px}
+.jsec{margin:20px 0 8px;font:600 18px Fraunces,Georgia,serif;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.jsec button{font:500 12px Inter,system-ui,sans-serif;color:var(--ink);background:rgba(127,127,127,.14);border:0;border-radius:999px;padding:6px 11px;cursor:pointer;margin-left:auto}
+.jempty{font-size:14px;color:var(--muted)}
+.jkey{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.jkey button{font:500 12px Inter,system-ui,sans-serif;border:2px solid transparent;border-radius:999px;padding:5px 11px;cursor:pointer;background:color-mix(in srgb,var(--qc) 45%,transparent);color:var(--ink)}
+.jkey button.on{border-color:var(--ink)}
+.quote{position:relative;background:var(--card);color:var(--cardink);border-radius:14px;padding:14px 14px 12px 18px;margin-bottom:10px;box-shadow:0 3px 10px rgba(0,0,0,.1);overflow:hidden}
+.quote::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--qc,#ccc)}
+.quote p{margin:0 0 6px;font:500 16px/1.45 Fraunces,Georgia,serif}
+.quote small{color:var(--cardmuted);font-size:12px}
+.quote button{all:unset;cursor:pointer;color:var(--accent);font-size:12px;font-weight:600}
+.crushes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.crush{background:var(--card);color:var(--cardink);border-radius:14px;padding:12px;box-shadow:0 3px 10px rgba(0,0,0,.1);cursor:pointer;text-align:left;border:0;font:inherit}
+.crush b{display:block;font:700 17px/1.2 Fraunces,Georgia,serif}
+.crush small{color:var(--cardmuted);font-size:12px}
+.jlist{display:flex;flex-direction:column;gap:8px}
+.jrow{display:flex;gap:12px;align-items:center;background:var(--card);color:var(--cardink);border-radius:14px;padding:10px;box-shadow:0 3px 10px rgba(0,0,0,.08);cursor:pointer;border:0;font:inherit;text-align:left;width:100%}
+.jrow .jc{flex:none;width:42px;aspect-ratio:2/3;border-radius:3px;overflow:hidden;position:relative;background:var(--c,#7d5a8c)}
+.jrow .jc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.jrow b{display:block;font:600 15px/1.25 Fraunces,Georgia,serif}
+.jrow small{color:var(--cardmuted);font-size:12px}
+.jrow .jd{margin-left:auto;text-align:right;font-size:12px;color:var(--accent);font-weight:600;flex:none}
 .yr-stats b{display:block;font:700 26px/1.1 Fraunces,Georgia,serif}
 .yr-stats span{font-size:13px;color:var(--muted)}
 .yr-sec{margin:16px 0 8px;font:600 16px Fraunces,Georgia,serif}
@@ -223,6 +257,7 @@ main{max-width:1000px;margin:0 auto;padding:10px 16px 0}
     <div class="case"><div class="grid" id="lib-grid"></div></div>
   </div>
   <div class="view" id="v-year"></div>
+  <div class="view" id="v-journal"></div>
   <div class="floor"></div>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -387,6 +422,29 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     </div>
     <label class="f">My review<textarea name="review" rows="4" placeholder="What did you love, what didn't work, would you recommend it?"></textarea></label>
     <label class="f">Finished or stopped on<input type="date" name="finishedOn"></label>
+    <details class="more" id="more">
+      <summary>Quotes, book crushes and special editions</summary>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div>
+          <div style="font-size:13px;color:var(--cardmuted)">Favorite quotes</div>
+          <div id="q-list"></div>
+          <textarea id="q-text" rows="2" placeholder="Type or paste a line you loved" style="width:100%;margin-top:6px;font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--field,transparent);color:var(--cardink)"></textarea>
+          <div class="qcols" id="q-cols"></div>
+          <div class="tagadd"><input type="number" id="q-page" min="0" inputmode="numeric" placeholder="Page (optional)"><button type="button" class="b" id="q-add">Save quote</button></div>
+        </div>
+        <div>
+          <div style="font-size:13px;color:var(--cardmuted)">Book crushes from this book</div>
+          <div class="tags" id="crush-tags"></div>
+          <div class="tagadd"><input type="text" id="crush-new" placeholder="Character name" autocomplete="off"><button type="button" class="b" id="crush-add">Add</button></div>
+        </div>
+        <div>
+          <div style="font-size:13px;color:var(--cardmuted)">My edition</div>
+          <div class="tags" id="ed-tags"></div>
+        </div>
+        <div class="checks"><label><input type="checkbox" name="wish"> On my wishlist to buy</label></div>
+        <label class="f">Release date or pre-order date<input type="date" name="release"></label>
+      </div>
+    </details>
     <label class="f">Notes<textarea name="notes" rows="2" placeholder="Who recommended it, a favorite quote, which edition..."></textarea></label>
     <div class="dacts">
       <button type="button" class="b" id="del" style="color:#c0392b">Delete</button>
@@ -427,6 +485,14 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     <div id="jar-pick"></div>
     <button type="button" class="b p" id="jar-shake" style="align-self:center;padding:12px 22px">Shake the jar</button>
   </div>
+</dialog>
+<dialog id="tabkey">
+  <form id="tabkey-form" style="padding:18px;display:flex;flex-direction:column;gap:10px">
+    <h2 style="margin:0">My tab colors</h2>
+    <div style="font-size:13px;color:var(--cardmuted)">Name what each color of sticky tab means to you.</div>
+    <div id="tabkey-rows" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="dacts"><span style="display:flex;gap:8px;margin-left:auto"><button type="button" class="b" id="tabkey-cancel">Cancel</button><button class="b p">Save</button></span></div>
+  </form>
 </dialog>
 <dialog id="cv">
   <div style="padding:18px 18px 14px">
@@ -592,6 +658,35 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   const TROPES = ['Enemies to lovers', 'Friends to lovers', 'Slow burn', 'Forced proximity', 'Only one bed', 'Fake dating', 'Grumpy x sunshine', 'Second chance', 'Found family', 'Morally grey', 'Touch her and die', 'Chosen one', 'Fae', 'Dragons', 'Magic school', 'Heist', 'Time loop', 'LitRPG', 'Dungeon crawl', 'System apocalypse', 'Space opera', 'Cozy fantasy', 'Dark romance', 'Why choose'];
   const MOODS = ['Cozy', 'Funny', 'Dark', 'Emotional', 'Made me cry', 'Adventurous', 'Romantic', 'Mysterious', 'Mind-bending', 'Fast-paced', 'Slow and lovely', 'Hopeful'];
   let shelfFilter = null;
+  const EDITIONS = ['Sprayed edges', 'Signed', 'Special cover', 'Hardcover', 'Illustrated', 'Book box edition', 'First edition', 'Annotated'];
+  let tabKey = [{c: '#f4a6b8', n: 'Swoon'}, {c: '#ffd966', n: 'Funny'}, {c: '#9fd3f5', n: 'Worldbuilding'}, {c: '#a8e0b4', n: 'Wisdom'}, {c: '#c9b3f2', n: 'Plot twist'}, {c: '#ffb37a', n: 'Heartbreak'}];
+  try { const tk = JSON.parse(localStorage.getItem(KEY + '.tabs')); if (Array.isArray(tk) && tk.length === tabKey.length) tabKey = tabKey.map((t, i) => ({c: t.c, n: String(tk[i].n || t.n).slice(0, 24)})); } catch (e) {}
+  let quoteColor = '';
+  const daysUntil = d => Math.round((new Date(d + 'T00:00:00') - new Date(new Date().toDateString())) / 86400000);
+  function jCover(b) { const src = coverSrc(coverOf(b)); return '<span class="jc">' + (src ? '<img src="' + esc(src) + '" alt="">' : '') + '</span>'; }
+  function renderJournal() {
+    const el = $('v-journal'); if (!el) return;
+    let h = '<h2>My reading journal</h2>';
+    const quotes = []; books.forEach(b => (b.quotes || []).forEach((q, i) => quotes.push({b, q, i})));
+    h += '<div class="jsec">Favorite quotes<button type="button" id="tabkey-open">Edit tab colors</button></div>';
+    h += '<div class="jkey"><button type="button" data-qc=""' + (!quoteColor ? ' class="on"' : '') + ' style="--qc:#999">All</button>' + tabKey.map((t, i) => '<button type="button" data-qc="' + i + '"' + (quoteColor === String(i) ? ' class="on"' : '') + ' style="--qc:' + t.c + '">' + esc(t.n) + '</button>').join('') + '</div>';
+    const qs = quotes.filter(x => quoteColor === '' || String(x.q.k) === quoteColor);
+    h += qs.length ? qs.map(x => '<div class="quote" style="--qc:' + (tabKey[x.q.k] ? tabKey[x.q.k].c : '#ccc') + '"><p>“' + esc(x.q.t) + '”</p><small>' + esc(x.b.title) + (x.q.p ? ', page ' + x.q.p : '') + (tabKey[x.q.k] ? ' · ' + esc(tabKey[x.q.k].n) : '') + '</small> <button type="button" data-jb="' + esc(x.b.id) + '">Open book</button></div>').join('') : '<div class="jempty">' + (quotes.length ? 'No quotes with this tab yet.' : 'Open a book and add a line you loved under Quotes, book crushes and special editions.') + '</div>';
+    const crushes = []; books.forEach(b => (b.crushes || []).forEach(n => crushes.push({b, n})));
+    h += '<div class="jsec">Book crush hall of fame 💘</div>';
+    h += crushes.length ? '<div class="crushes">' + crushes.map(x => '<button type="button" class="crush" data-jb="' + esc(x.b.id) + '"><b>' + esc(x.n) + '</b><small>' + esc(x.b.title) + '</small></button>').join('') + '</div>' : '<div class="jempty">Add your favorite characters to a book and they will show up here.</div>';
+    const row = (b, right) => '<button type="button" class="jrow" data-jb="' + esc(b.id) + '">' + jCover(b) + '<span><b>' + esc(b.title) + '</b><small>' + esc(b.author || '') + '</small></span><span class="jd">' + right + '</span></button>';
+    const soon = books.filter(b => b.release && daysUntil(b.release) >= 0).sort((a, b) => a.release.localeCompare(b.release));
+    h += '<div class="jsec">Coming soon and pre-orders</div>';
+    h += soon.length ? '<div class="jlist">' + soon.map(b => { const d = daysUntil(b.release); return row(b, d === 0 ? 'Out today!' : d === 1 ? 'Tomorrow' : d + ' days'); }).join('') + '</div>' : '<div class="jempty">Add a release date to a book to count down to it here.</div>';
+    const wish = books.filter(b => b.wish).sort((a, b) => a.title.localeCompare(b.title));
+    h += '<div class="jsec">Wishlist to buy</div>';
+    h += wish.length ? '<div class="jlist">' + wish.map(b => row(b, (b.editions || []).map(esc).join(', '))).join('') + '</div>' : '<div class="jempty">Tick On my wishlist to buy on a book.</div>';
+    const eds = books.filter(b => (b.editions || []).length && !b.wish).sort((a, b) => a.title.localeCompare(b.title));
+    h += '<div class="jsec">My special editions ✨</div>';
+    h += eds.length ? '<div class="jlist">' + eds.map(b => row(b, (b.editions || []).map(esc).join(', '))).join('') + '</div>' : '<div class="jempty">Mark sprayed edges, signed copies and more under My edition.</div>';
+    el.innerHTML = h;
+  }
   const tagKey = t => String(t || '').trim().toLowerCase();
   function matchFilter(b) {
     if (!shelfFilter) return true;
@@ -673,6 +768,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       ? '<div class="glbl"><span><b>' + readYear + ' of ' + g + '</b> books in ' + year + (readYear >= g ? ' · goal reached!' : '') + '</span><button type="button" id="goal-btn">Change goal</button></div><div class="gbar" role="progressbar" aria-valuemin="0" aria-valuemax="' + g + '" aria-valuenow="' + readYear + '"><i style="width:' + Math.min(100, readYear / g * 100) + '%"></i></div>'
       : '<div class="glbl"><span style="color:var(--muted)">How many books will you read in ' + year + '?</span><button type="button" id="goal-btn">Set a reading goal</button></div>';
     renderYear();
+    renderJournal();
 
     const cols = collections();
     $('coll-names').innerHTML = cols.map(c => '<option value="' + esc(c.name) + '">').join('');
@@ -761,6 +857,14 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     setSpice(b ? (+b.spice || 0) : 0);
     draftTropes = b && Array.isArray(b.tropes) ? b.tropes.slice() : [];
     draftMoods = b && Array.isArray(b.moods) ? b.moods.slice() : [];
+    draftQuotes = b && Array.isArray(b.quotes) ? b.quotes.map(q => Object.assign({}, q)) : [];
+    draftCrushes = b && Array.isArray(b.crushes) ? b.crushes.slice() : [];
+    draftEd = b && Array.isArray(b.editions) ? b.editions.slice() : [];
+    f.wish.checked = b ? !!b.wish : false;
+    f.release.value = b ? (b.release || '') : '';
+    $('q-text').value = ''; $('q-page').value = ''; $('crush-new').value = ''; qPickColor = 0;
+    $('more').open = !!(draftQuotes.length || draftCrushes.length || draftEd.length || (b && (b.wish || b.release)));
+    paintMore();
     $('trope-new').value = '';
     paintTags();
     f.review.value = b ? (b.review || '') : '';
@@ -813,7 +917,29 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     });
     $('star-val').textContent = r ? '· ' + r + ' of 5' : '';
   }
-  let draftTropes = [], draftMoods = [];
+  let draftTropes = [], draftMoods = [], draftQuotes = [], draftCrushes = [], draftEd = [], qPickColor = 0;
+  function paintMore() {
+    $('q-list').innerHTML = draftQuotes.map((q, i) => '<div class="qitem"><span class="qdot" style="--qc:' + (tabKey[q.k] ? tabKey[q.k].c : '#ccc') + '"></span><span>“' + esc(q.t) + '”' + (q.p ? ' <small style="color:var(--cardmuted)">p. ' + q.p + '</small>' : '') + '</span><button type="button" data-qrm="' + i + '" aria-label="Remove quote">×</button></div>').join('');
+    $('q-cols').innerHTML = tabKey.map((t, i) => '<button type="button" data-qk="' + i + '"' + (i === qPickColor ? ' class="on"' : '') + ' style="--qc:' + t.c + '">' + esc(t.n) + '</button>').join('');
+    $('crush-tags').innerHTML = draftCrushes.map((n, i) => '<button type="button" class="on" data-crm="' + i + '" aria-label="Remove ' + esc(n) + '">' + esc(n) + ' ×</button>').join('');
+    $('ed-tags').innerHTML = EDITIONS.map(t => '<button type="button" data-ed="' + esc(t) + '"' + (draftEd.indexOf(t) >= 0 ? ' class="on"' : '') + '>' + esc(t) + '</button>').join('');
+  }
+  function addQuote() { const t = $('q-text').value.trim().slice(0, 1000); if (!t) return; const pg = Math.max(0, Math.round(+$('q-page').value || 0)); draftQuotes.push({t, p: pg || 0, k: qPickColor}); $('q-text').value = ''; $('q-page').value = ''; paintMore(); }
+  $('q-add').addEventListener('click', addQuote);
+  $('q-cols').addEventListener('click', e => { const x = e.target.closest('[data-qk]'); if (!x) return; qPickColor = +x.getAttribute('data-qk'); paintMore(); });
+  $('q-list').addEventListener('click', e => { const x = e.target.closest('[data-qrm]'); if (!x) return; draftQuotes.splice(+x.getAttribute('data-qrm'), 1); paintMore(); });
+  function addCrush() { const v = $('crush-new').value.trim().slice(0, 40); if (!v) return; if (!draftCrushes.some(x => tagKey(x) === tagKey(v))) draftCrushes.push(v); $('crush-new').value = ''; paintMore(); }
+  $('crush-add').addEventListener('click', addCrush);
+  $('crush-new').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addCrush(); } });
+  $('crush-tags').addEventListener('click', e => { const x = e.target.closest('[data-crm]'); if (!x) return; draftCrushes.splice(+x.getAttribute('data-crm'), 1); paintMore(); });
+  $('ed-tags').addEventListener('click', e => { const x = e.target.closest('[data-ed]'); if (!x) return; toggleIn(draftEd, x.getAttribute('data-ed')); paintMore(); });
+  $('v-journal').addEventListener('click', e => {
+    const qc = e.target.closest('[data-qc]'); if (qc) { quoteColor = qc.getAttribute('data-qc'); renderJournal(); return; }
+    if (e.target.closest('#tabkey-open')) { $('tabkey-rows').innerHTML = tabKey.map((t, i) => '<label style="display:flex;gap:10px;align-items:center"><span class="qdot" style="--qc:' + t.c + ';width:22px;height:22px;margin:0"></span><input type="text" data-tk="' + i + '" value="' + esc(t.n) + '" maxlength="24" style="flex:1;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--field,transparent);color:var(--cardink)"></label>').join(''); $('tabkey').showModal(); return; }
+    const jb = e.target.closest('[data-jb]'); if (jb) { const b = find(jb.getAttribute('data-jb')); if (b) openForm(b); }
+  });
+  $('tabkey-form').addEventListener('submit', e => { e.preventDefault(); $('tabkey-rows').querySelectorAll('[data-tk]').forEach(inp => { const i = +inp.getAttribute('data-tk'); tabKey[i].n = inp.value.trim().slice(0, 24) || tabKey[i].n; }); try { localStorage.setItem(KEY + '.tabs', JSON.stringify(tabKey)); } catch (er) {} $('tabkey').close(); render(); });
+  $('tabkey-cancel').addEventListener('click', () => $('tabkey').close());
   function setSpice(n) {
     $('bookform').spice.value = n || '';
     $('spice').querySelectorAll('[data-sp]').forEach(x => x.classList.toggle('on', +x.getAttribute('data-sp') <= n));
@@ -1068,6 +1194,12 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     b.spice = +f.spice.value || 0;
     b.tropes = draftTropes.slice();
     b.moods = draftMoods.slice();
+    if ($('q-text').value.trim()) addQuote();
+    b.quotes = draftQuotes.slice();
+    b.crushes = draftCrushes.slice();
+    b.editions = draftEd.slice();
+    b.wish = f.wish.checked;
+    b.release = f.release.value;
     b.rating = +f.rating.value || 0;
     b.review = f.review.value.trim();
     b.finishedOn = f.finishedOn.value;
@@ -1351,7 +1483,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('wipe').addEventListener('click', () => {
     if (!confirm('Erase every book, your reading goal and your decorations on this phone? This can\'t be undone. Download a backup first if you want to keep anything.')) return;
     if (!confirm('Are you sure? Your shelf will be empty.')) return;
-    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
     location.reload();
   });
   $('export').addEventListener('click', () => {
