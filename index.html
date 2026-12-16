@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-16 sync turned on -->
+<!-- build 2026-12-16 sync dialog fix -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -2951,7 +2951,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   }
   async function sbRest(method, query, body) {
     const r = await fetch(SB_URL + '/rest/v1/shelf' + query, {method, headers: {apikey: SB_KEY, Authorization: 'Bearer ' + await token(), 'Content-Type': 'application/json', Prefer: method === 'POST' ? 'resolution=merge-duplicates,return=minimal' : 'return=representation'}, body: body ? JSON.stringify(body) : undefined});
-    if (!r.ok) throw new Error('Cloud error ' + r.status);
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error('Cloud error ' + r.status + (j.code ? ' ' + j.code : '') + (j.message ? ': ' + j.message : '')); }
     return method === 'GET' ? r.json() : null;
   }
   function mergeBooks(localRaw, remoteRaw) {
@@ -2978,9 +2978,9 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
         sync.last = now; sync.dirty = false;
         if (merged) { saveSync(); syncBusy = false; location.reload(); return; }
       }
-      sync.at2 = Date.now(); saveSync(); paintSync();
+      sync.at2 = Date.now(); sync.err = ''; saveSync(); paintSync();
       if (manual) toast('Shelf synced ☁️');
-    } catch (e) { paintSync(/signed out|401|invalid/i.test(e.message) ? 'Signed out of sync. Sign in again.' : 'Couldn’t sync just now. It’ll try again.'); }
+    } catch (e) { sync.err = e.message; const m = /signed out|invalid.*(token|grant)|JWT/i.test(e.message) ? 'Signed out of sync. Sign in again.' : 'Couldn’t sync just now. It’ll try again. (' + e.message + ')'; paintSync(m); if (manual) paintSyncDlg(m); }
     syncBusy = false;
   }
   function ago(t) { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago'; }
@@ -2993,7 +2993,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   }
   function paintSyncDlg(msg) {
     const on = !!sync.uid;
-    $('sync-in').hidden = on; $('sync-on').hidden = !on;
+    $('sync-in').style.display = on ? 'none' : 'flex'; $('sync-on').style.display = on ? 'flex' : 'none';
     $('sync-who').textContent = on ? 'Signed in as ' + (sync.email || '') + '. Your shelf saves to the cloud and matches on every device where you sign in.' : '';
     $('sync-msg').textContent = msg || '';
   }
@@ -3009,11 +3009,11 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       } else keepSession(await sbAuth('token?grant_type=password', {email, password: pw}));
       $('sync-pw').value = '';
       sync.dirty = true; saveSync(); paintSyncDlg('Signed in. Syncing your shelf…');
-      await syncNow(true); paintSyncDlg();
+      sync.err = ''; await syncNow(true); paintSyncDlg(sync.err ? 'Signed in, but syncing didn’t work yet: ' + sync.err : '');
     } catch (e) { paintSyncDlg(/confirm/i.test(e.message) ? 'Please confirm your email first. The link is in your inbox.' : /invalid/i.test(e.message) ? 'That email and password don’t match. Try again, or create an account.' : e.message); }
   }
   if (syncReady()) {
-    $('sync-btn').addEventListener('click', () => { paintSyncDlg(); $('sync-dlg').showModal(); });
+    $('sync-btn').addEventListener('click', () => { paintSyncDlg(sync.uid && sync.err ? 'Last try didn’t work: ' + sync.err : ''); $('sync-dlg').showModal(); });
     $('sync-close').addEventListener('click', () => $('sync-dlg').close());
     $('sync-signin').addEventListener('click', () => signIn(false));
     $('sync-create').addEventListener('click', () => signIn(true));
