@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-16 sync keeps pictures -->
+<!-- build 2026-12-16 theme scenery -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -58,6 +58,8 @@ body{background:var(--wall);color:var(--ink);font:16px/1.5 Inter,system-ui,-appl
 .hero .apps{margin-top:0}
 .hero .apps button{flex:1 1 140px;background:var(--case);color:#fff;padding:10px 12px}
 </style>
+<div id="scene-l" class="scene-side l" aria-hidden="true"></div><div id="scene-r" class="scene-side r" aria-hidden="true"></div>
+<div id="scene-top" class="scene-band" aria-hidden="true"></div>
 <header class="hero">
   <div class="panel">
     <div class="hello" id="greet">Hello</div>
@@ -139,6 +141,16 @@ nav .new svg{width:30px;height:30px;padding:12px;box-sizing:content-box;backgrou
 .wr-tapl,.wr-tapr{position:absolute;top:0;bottom:0;z-index:2;background:none;border:0;cursor:pointer}
 .wr-tapl{left:0;width:33%}.wr-tapr{right:0;width:67%}
 .wr-end{position:relative;z-index:3;margin-top:16px;font:600 15px Inter,system-ui,sans-serif;background:#fff;color:#111;border:0;border-radius:999px;padding:12px 22px;cursor:pointer}
+/* background scenery */
+.scene-band{display:none;position:relative;z-index:-1;height:110px;pointer-events:none;overflow:hidden}
+.has-scene .scene-band{display:block}
+.scene-band svg{width:100%;height:100%;display:block}
+#scene-top{margin-bottom:-46px}
+.scene-side{display:none;position:fixed;bottom:0;z-index:-1;width:calc((100vw - 1000px) / 2);max-width:360px;height:78vh;pointer-events:none}
+.scene-side.l{left:0}.scene-side.r{right:0}
+.scene-side svg{width:100%;height:100%;display:block}
+@media (min-width:1160px){.has-scene .scene-side{display:block}}
+@media (max-width:600px){.scene-band{height:84px}#scene-top{margin-bottom:-34px}}
 /* seasonal themes */
 .season-row{display:flex;gap:6px;flex-wrap:wrap}
 .season-row button{font:500 13px Inter,system-ui,sans-serif;border:2px solid transparent;border-radius:999px;padding:7px 12px;cursor:pointer;background:rgba(127,127,127,.12);color:var(--cardink)}
@@ -518,6 +530,7 @@ details.more[open] summary{margin-bottom:10px}
   <label>Restore backup<input type="file" id="import" accept=".json,application/json" hidden></label>
   <button id="wipe" style="color:#b8475d">Start over</button>
 </div>
+<div id="scene-bot" class="scene-band" aria-hidden="true"></div>
 
 <style>
 dialog{border:none;border-radius:18px;padding:0;width:min(560px,calc(100vw - 20px));max-height:calc(100vh - 20px);background:var(--card);color:var(--cardink)}
@@ -807,6 +820,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     <div id="deco-cubs"></div>
     <div style="font-size:13px;color:var(--cardmuted);margin-top:6px">Season theme: colors, a garland and a little falling weather.</div>
     <div class="season-row" id="season-row"></div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--cardink)"><input type="checkbox" id="scene-on"> Show scenery in the background, like trees and hills</label>
     <span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="b" id="deco-clear">Clear everything</button><button type="button" class="b" id="deco-reset">Back to the original look</button></span>
   </div>
 </dialog>
@@ -2019,21 +2033,86 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   GAR.autumn = GAR.flags(['#c4561c', '#e0a030', '#8a3b12', '#d9822b', '#6e7b2f']);
   GAR.spooky = GAR.flags(['#ff7a1a', '#3a2450', '#ff7a1a', '#1a1320', '#8bd450']);
   const FX = {winter: ['❄', '#fff', 26, 9], spring: ['🌸', '', 14, 11], autumn: ['🍂', '', 14, 10], spooky: ['🦇', '', 7, 14], summer: null, classic: null};
+  // ---- background scenery per theme ----
+  let sceneOn = localStorage.getItem(KEY + '.scene') !== 'off';
+  const rnd = s => () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+  const SC = {
+    pine: (x, y, s, c, snow) => { let g = '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><rect x="-5" y="-14" width="10" height="16" fill="#5b3a26"/>'; [[0, 46], [-30, 38], [-58, 30]].forEach(([yy, w], i) => { g += '<path d="M0 ' + (yy - 52) + ' L' + w + ' ' + (yy - 6) + ' L-' + w + ' ' + (yy - 6) + 'Z" fill="' + c + '"/>'; if (snow) g += '<path d="M0 ' + (yy - 52) + ' L' + (w * .45) + ' ' + (yy - 30) + ' Q0 ' + (yy - 24) + ' -' + (w * .45) + ' ' + (yy - 30) + 'Z" fill="#fff"/>'; }); return g + '</g>'; },
+    round: (x, y, s, c1, c2, dots) => { let g = '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M-5 0 L-4 -40 L4 -40 L5 0Z" fill="#6b4630"/><path d="M0 -44 L-12 -60 M2 -48 L14 -62" stroke="#6b4630" stroke-width="4"/><circle cx="-20" cy="-66" r="24" fill="' + c2 + '"/><circle cx="20" cy="-64" r="24" fill="' + c2 + '"/><circle cx="0" cy="-84" r="30" fill="' + c1 + '"/><circle cx="-14" cy="-60" r="18" fill="' + c1 + '"/><circle cx="16" cy="-58" r="17" fill="' + c1 + '"/>'; (dots || []).forEach(([dx, dy, dc]) => { g += '<circle cx="' + dx + '" cy="' + dy + '" r="4" fill="' + dc + '"/>'; }); return g + '</g>'; },
+    bare: (x, y, s, c) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')" stroke="' + c + '" stroke-linecap="round" fill="none"><path d="M0 0 C-2 -30 4 -50 0 -80" stroke-width="9"/><path d="M0 -50 C-14 -60 -24 -64 -36 -84 M-24 -66 L-40 -66 M1 -62 C14 -70 22 -82 34 -96 M20 -80 L34 -78 M0 -80 C-4 -92 2 -100 -6 -112" stroke-width="4"/></g>',
+    palm: (x, y, s) => { let g = '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M0 0 C4 -40 10 -70 18 -100" stroke="#8a6440" stroke-width="9" fill="none" stroke-linecap="round"/>'; [[-48, -86], [-40, -120], [10, -136], [56, -116], [62, -86]].forEach(([tx, ty]) => { g += '<path d="M18 -100 Q' + ((18 + tx) / 2) + ' ' + (ty - 22) + ' ' + tx + ' ' + ty + ' Q' + ((18 + tx) / 2) + ' ' + (ty - 6) + ' 18 -100Z" fill="#3f9152"/>'; }); return g + '<circle cx="14" cy="-96" r="5" fill="#6b4a2a"/><circle cx="22" cy="-94" r="5" fill="#6b4a2a"/></g>'; },
+    pumpkin: (x, y, s, face) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><ellipse cx="-9" cy="-13" rx="11" ry="13" fill="#e0701c"/><ellipse cx="9" cy="-13" rx="11" ry="13" fill="#e0701c"/><ellipse cx="0" cy="-13" rx="11" ry="14" fill="#f08a2a"/><path d="M0 -26 q2 -8 6 -9" stroke="#4d6b2a" stroke-width="3" fill="none"/>' + (face ? '<path d="M-8 -17 l3 -4 l3 4z M2 -17 l3 -4 l3 4z M-8 -9 q8 6 16 0 q-8 2 -16 0z" fill="#ffd34d"/>' : '') + '</g>',
+    snowman: (x, y, s) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><circle cx="0" cy="-16" r="17" fill="#fff"/><circle cx="0" cy="-42" r="12" fill="#fff"/><path d="M-10 -52 h20 v-4 h-4 v-12 h-12 v12 h-4z" fill="#2a2a2a"/><circle cx="-4" cy="-45" r="1.6" fill="#222"/><circle cx="4" cy="-45" r="1.6" fill="#222"/><path d="M0 -42 l9 2 l-9 1z" fill="#ff8a2a"/><path d="M-12 -32 q12 6 24 0 l-2 5 q-10 4 -20 0z" fill="#c93b3b"/></g>',
+    grave: (x, y, s) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M-12 0 v-26 a12 12 0 0 1 24 0 v26z" fill="#6f6880"/><path d="M-6 -22 h12 M0 -28 v14" stroke="#4d475a" stroke-width="2.5"/></g>',
+    tulip: (x, y, s, c) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M0 0 v-22" stroke="#4f8a3e" stroke-width="2.5"/><path d="M0 -8 q-8 -4 -10 -12 q8 2 10 10z" fill="#5c9a48"/><path d="M-6 -30 q0 10 6 10 q6 0 6 -10 l-3 3 l-3 -5 l-3 5z" fill="' + c + '"/></g>',
+    umbrella: (x, y, s) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M0 0 L6 -60" stroke="#7a6a58" stroke-width="3"/><path d="M-34 -50 Q6 -96 46 -64 Z" fill="#ff6b6b"/><path d="M6 -60 L-14 -55 Q-2 -86 6 -78Z M6 -60 L26 -58 Q20 -84 6 -78Z" fill="#fff" opacity=".9"/></g>',
+    plant: (x, y, s) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M-16 -30 h32 l-5 30 h-22z" fill="#b86b4b"/><path d="M0 -30 C-30 -50 -40 -80 -26 -96 C-14 -76 -6 -54 0 -30 C4 -60 10 -86 26 -100 C34 -80 22 -52 0 -30 C20 -44 40 -48 50 -40 C40 -28 20 -26 0 -30" fill="#4f8a5b"/></g>',
+    lamp: (x, y, s) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><ellipse cx="0" cy="-2" rx="16" ry="4" fill="#3a2e26"/><path d="M0 -2 V-120" stroke="#3a2e26" stroke-width="3"/><path d="M-20 -118 h40 l-8 -24 h-24z" fill="#f2d9a0"/><ellipse cx="0" cy="-112" rx="40" ry="18" fill="#ffe7a8" opacity=".25"/></g>',
+    stack: (x, y, s) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><rect x="-22" y="-10" width="44" height="10" rx="2" fill="#8a6a4f"/><rect x="-18" y="-20" width="38" height="10" rx="2" fill="#b8475d"/><rect x="-20" y="-30" width="40" height="10" rx="2" fill="#3e5c76"/><rect x="-16" y="-39" width="34" height="9" rx="2" fill="#c9a46a"/></g>'
+  };
+  const hills = (w, h, c1, c2) => '<path d="M0 ' + (h - 34) + ' Q' + w * .18 + ' ' + (h - 62) + ' ' + w * .4 + ' ' + (h - 36) + ' T' + w * .78 + ' ' + (h - 40) + ' T' + w + ' ' + (h - 46) + ' V' + h + ' H0Z" fill="' + c2 + '"/><path d="M0 ' + (h - 18) + ' Q' + w * .3 + ' ' + (h - 40) + ' ' + w * .58 + ' ' + (h - 20) + ' T' + w + ' ' + (h - 24) + ' V' + h + ' H0Z" fill="' + c1 + '"/>';
+  const BGSC = {
+    classic: {g: ['rgba(140,105,70,.28)', 'rgba(140,105,70,.16)'], band: r => [[60, 'plant', .55], [1130, 'lamp', .55], [300, 'stack', .7], [880, 'stack', .6]], side: ['plant', 'lamp', 'stack']},
+    winter: {g: ['#ffffff', '#e8f0f6'], band: r => Array.from({length: 9}, (_, i) => [40 + i * 140 + r() * 40, i === 4 ? 'snowman' : 'pine', .5 + r() * .35]), side: ['pine', 'pine', 'snowman']},
+    spring: {g: ['#a7cf8a', '#c4e0a8'], band: r => Array.from({length: 8}, (_, i) => [60 + i * 150 + r() * 40, i % 3 === 1 ? 'tulips' : 'blossom', .45 + r() * .3]), side: ['blossom', 'blossom', 'tulips']},
+    summer: {g: ['#f3d9a0', '#7ec8d8'], band: r => Array.from({length: 6}, (_, i) => [80 + i * 210 + r() * 50, i % 2 ? 'umbrella' : 'palm', .5 + r() * .3]), side: ['palm', 'umbrella', 'palm']},
+    autumn: {g: ['#c98a4a', '#e0b070'], band: r => Array.from({length: 9}, (_, i) => [40 + i * 140 + r() * 40, i % 4 === 2 ? 'pumpkins' : 'fall', .45 + r() * .35]), side: ['fall', 'fall', 'pumpkins']},
+    spooky: {g: ['#2e2140', '#3d2c52'], band: r => Array.from({length: 9}, (_, i) => [40 + i * 140 + r() * 40, ['bare', 'grave', 'bare', 'jack'][i % 4], .5 + r() * .35]), side: ['bare', 'grave', 'jack'], moon: true}
+  };
+  function sceneItem(k, x, y, s) {
+    switch (k) {
+      case 'pine': return SC.pine(x, y, s, '#2f6b4a', true);
+      case 'blossom': return SC.round(x, y, s, '#f7b6cc', '#f29bb8', [[-10, -90, '#fff'], [12, -70, '#fff'], [-24, -62, '#ffe0ea']]);
+      case 'fall': return SC.round(x, y, s, ['#d9682a', '#e0a030', '#b8451c'][Math.round(x) % 3], '#a6421a');
+      case 'tulips': return SC.tulip(x - 14, y, s * 1.6, '#e8557a') + SC.tulip(x, y, s * 1.9, '#f4c95d') + SC.tulip(x + 14, y, s * 1.6, '#c86ad8');
+      case 'pumpkins': return SC.pumpkin(x - 14, y, s * 1.4) + SC.pumpkin(x + 14, y, s * 1.1);
+      case 'jack': return SC.pumpkin(x, y, s * 1.5, true);
+      case 'bare': return SC.bare(x, y, s, '#5a4675');
+      default: return SC[k] ? SC[k](x, y, s) : '';
+    }
+  }
+  function sceneBand(sn, seed) {
+    const S = BGSC[sn], W = 1200, H = 130, r = rnd(seed);
+    let g = hills(W, H, S.g[0], S.g[1]);
+    S.band(r).forEach(([x, k, s], i) => { g += sceneItem(k, Math.round(x), H - 22 - (i % 2) * 8, +s.toFixed(2)); });
+    if (S.moon) g = '<circle cx="1040" cy="34" r="22" fill="#f6e7b0"/><circle cx="1050" cy="28" r="20" style="fill:var(--wall)"/>' + g;
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMax slice">' + g + '</svg>';
+  }
+  function sceneSide(sn, flip) {
+    const S = BGSC[sn], W = 300, H = 520, it = S.side;
+    let g = '<path d="M0 ' + (H - 70) + ' Q150 ' + (H - 110) + ' 300 ' + (H - 80) + ' V' + H + ' H0Z" fill="' + S.g[1] + '"/><path d="M0 ' + (H - 36) + ' Q160 ' + (H - 60) + ' 300 ' + (H - 40) + ' V' + H + ' H0Z" fill="' + S.g[0] + '"/>';
+    g += sceneItem(it[0], 90, H - 70, 1.7) + sceneItem(it[1], 210, H - 56, 1.2) + sceneItem(it[2], 150, H - 26, 1.3);
+    if (S.moon && flip) g = '<circle cx="200" cy="80" r="34" fill="#f6e7b0"/><circle cx="214" cy="70" r="31" style="fill:var(--wall)"/>' + g;
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMax meet"' + (flip ? ' style="transform:scaleX(-1)"' : '') + '>' + g + '</svg>';
+  }
+  function paintScene(sn) {
+    const on = sceneOn && BGSC[sn];
+    document.documentElement.classList.toggle('has-scene', !!on);
+    ['scene-top', 'scene-bot', 'scene-l', 'scene-r'].forEach(id => { const el = $(id); if (el) el.innerHTML = ''; });
+    if (!on) return;
+    $('scene-top').innerHTML = sceneBand(sn, 7);
+    $('scene-bot').innerHTML = sceneBand(sn, 31);
+    $('scene-l').innerHTML = sceneSide(sn, false);
+    $('scene-r').innerHTML = sceneSide(sn, true);
+  }
   function applySeason(v) {
     const sn = seasonFor(v);
     if (sn === 'classic') document.documentElement.removeAttribute('data-season'); else document.documentElement.setAttribute('data-season', sn);
     const gEl = $('garland'), w = (gEl && gEl.parentElement && gEl.parentElement.clientWidth) || 360;
     if (gEl) gEl.innerHTML = GAR[sn] ? '<svg viewBox="0 0 ' + w + ' 34" preserveAspectRatio="none">' + GAR[sn](w) + '</svg>' : '';
+    paintScene(sn);
     const fx = $('season-fx'), f = FX[sn];
     fx.innerHTML = f ? Array.from({length: f[2]}, () => '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;font-size:' + (10 + Math.random() * 14).toFixed(0) + 'px;' + (f[1] ? 'color:' + f[1] + ';text-shadow:0 0 3px rgba(0,0,0,.2);' : '') + 'animation-duration:' + (f[3] + Math.random() * 8).toFixed(1) + 's;animation-delay:-' + (Math.random() * 16).toFixed(1) + 's;--dx:' + (Math.random() * 120 - 60).toFixed(0) + 'px;--rot:' + (Math.random() * 540 - 270).toFixed(0) + 'deg">' + f[0] + '</i>').join('') : '';
   }
   function paintSeason() { $('season-row').innerHTML = Object.keys(SEASONS).map(k => '<button type="button" data-season="' + k + '"' + (k === season ? ' class="on"' : '') + '>' + SEASONS[k] + '</button>').join(''); }
+  $('scene-on').addEventListener('change', e => { sceneOn = e.target.checked; applySeason(season); });
   $('season-row').addEventListener('click', e => { const b = e.target.closest('[data-season]'); if (!b) return; season = b.getAttribute('data-season'); paintSeason(); applySeason(season); });
   applySeason(season);
   let gTimer = null; window.addEventListener('resize', () => { clearTimeout(gTimer); gTimer = setTimeout(() => applySeason(season), 200); });
   let decoSaved = null;
-  function openDeco() { decoSaved = JSON.stringify(deco); seasonSaved = season; paintSeason(); paintDeco(); $('deco').showModal(); }
-  function cancelDeco() { if (decoSaved) { deco = JSON.parse(decoSaved); decoSaved = null; } if (seasonSaved !== null) { season = seasonSaved; seasonSaved = null; applySeason(season); } $('deco').close(); }
+  let sceneSaved = null;
+  function openDeco() { sceneSaved = sceneOn; $('scene-on').checked = sceneOn; decoSaved = JSON.stringify(deco); seasonSaved = season; paintSeason(); paintDeco(); $('deco').showModal(); }
+  function cancelDeco() { if (decoSaved) { deco = JSON.parse(decoSaved); decoSaved = null; } if (sceneSaved !== null) { sceneOn = sceneSaved; sceneSaved = null; } if (seasonSaved !== null) { season = seasonSaved; seasonSaved = null; } applySeason(season); $('deco').close(); }
   $('deco-btn').addEventListener('click', openDeco);
   const APPS = {
     kindle: ['kindle://', 'https://read.amazon.com/kindle-library'],
@@ -2084,7 +2163,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     paintPrev();
   });
   $('deco-reset').addEventListener('click', () => { deco = {top: DEF_TOP.slice(), cub: {}}; paintDeco(); });
-  $('deco-done').addEventListener('click', () => { decoSaved = null; seasonSaved = null; try { localStorage.setItem(KEY + '.season', season); } catch (e) {} saveDeco(); render(); $('deco').close(); });
+  $('deco-done').addEventListener('click', () => { decoSaved = null; seasonSaved = null; sceneSaved = null; try { localStorage.setItem(KEY + '.season', season); localStorage.setItem(KEY + '.scene', sceneOn ? 'on' : 'off'); } catch (e) {} saveDeco(); render(); $('deco').close(); });
   $('deco-cancel').addEventListener('click', cancelDeco);
   $('deco-clear').addEventListener('click', () => { const c = {}; Object.keys(deco.cub).forEach(n => { c[n] = 'none'; }); cubLists.forEach(x => { c[x.name] = 'none'; }); deco = {top: [], cub: c}; paintDeco(); });
   $('deco').addEventListener('cancel', e => { e.preventDefault(); cancelDeco(); });
@@ -2109,12 +2188,12 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('wipe').addEventListener('click', () => {
     if (!confirm('Erase every book, your reading goal and your decorations on this phone? This can\'t be undone. Download a backup first if you want to keep anything.')) return;
     if (!confirm('Are you sure? Your shelf will be empty.')) return;
-    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo', KEY + '.lore', KEY + '.season', KEY + '.sound', KEY + '.pet', KEY + '.badges', KEY + '.room', KEY + '.time', KEY + '.sync'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo', KEY + '.lore', KEY + '.season', KEY + '.sound', KEY + '.pet', KEY + '.badges', KEY + '.room', KEY + '.time', KEY + '.scene', KEY + '.sync'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
     location.reload();
   });
   $('export').addEventListener('click', () => {
     const extras = {};
-    ['.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time'].forEach(k => { const v = localStorage.getItem(KEY + k); if (v != null) extras[k] = v; });
+    ['.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'].forEach(k => { const v = localStorage.getItem(KEY + k); if (v != null) extras[k] = v; });
     const text = JSON.stringify({app: 'reading-shelf', v: 2, saved: new Date().toISOString(), books, extras}, null, 2), name = 'reading-shelf-backup-' + today() + '.json';
     const url = URL.createObjectURL(new Blob([text], {type: 'application/json'}));
     const a = document.createElement('a'); a.href = url; a.download = name;
@@ -2927,7 +3006,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   });
   // ---- cloud sync (Supabase) ----
   const SB_URL = 'https://ollrtczogeroxbfcowua.supabase.co', SB_KEY = 'sb_publishable_psyq9w6tbFwKetVOZYQzcA_DQGR0n3K';
-  const SYNC_KEYS = ['', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time'];
+  const SYNC_KEYS = ['', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'];
   let sync = {};
   try { sync = JSON.parse(localStorage.getItem(KEY + '.sync')) || {}; } catch (e) {}
   const protoSet = Storage.prototype.setItem, rawSet = (k, v) => protoSet.call(localStorage, k, v);
