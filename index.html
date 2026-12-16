@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-16 theme scenery -->
+<!-- build 2026-12-16 sync picture check -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -781,6 +781,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="b p" id="sync-run">Sync now</button><button type="button" class="b" id="sync-out">Sign out</button></div>
     </div>
     <div id="sync-msg" style="font-size:14px"></div>
+    <div id="sync-info" style="font-size:12px;color:var(--cardmuted)"></div>
   </div>
 </dialog>
 <dialog id="room" aria-label="Reading room">
@@ -3047,6 +3048,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     a.forEach(x => { if (!x || !x.id) return; const r = byId[x.id], m = Object.assign({}, x); if (r) fillPics(m, r); byId[x.id] = m; });
     return JSON.stringify(Object.values(byId));
   }
+  const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
+  const APP_BUILD = 'Dec 16, 4:35 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
@@ -3056,10 +3059,10 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   function applyRemote(data) { applying = true; try { SYNC_KEYS.forEach(k => { if (typeof data[k] === 'string') rawSet(KEY + k, data[k]); }); } finally { applying = false; } }
   async function syncNow(manual) {
     if (!syncReady() || !sync.uid || syncBusy || !navigator.onLine) { paintSync(); return; }
-    syncBusy = true; paintSync('Syncing…');
+    syncBusy = true; paintSync('Syncing…'); if (manual) sync.dirty = true;
     try {
       const rows = await sbRest('GET', '?select=data,updated_at&user_id=eq.' + sync.uid);
-      const row = rows[0]; let merged = false;
+      const row = rows[0]; let merged = false; if (row) { sync.cloud = picCount(row.data['']); }
       if (row && row.updated_at !== sync.last) {
         if (sync.dirty) {
           const mine = snapshot(), m2 = Object.assign({}, row.data, mine); m2[''] = mergeBooks(mine[''], row.data['']);
@@ -3068,12 +3071,14 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       }
       if (sync.dirty || !row) {
         const now = new Date().toISOString();
-        await sbRest('POST', '', {user_id: sync.uid, data: snapshot(), updated_at: now});
+        const snap = snapshot();
+        await sbRest('POST', '', {user_id: sync.uid, data: snap, updated_at: now});
+        sync.cloud = picCount(snap['']);
         sync.last = now; sync.dirty = false;
         if (merged) { saveSync(); syncBusy = false; location.reload(); return; }
       }
       sync.at2 = Date.now(); sync.err = ''; saveSync(); paintSync();
-      if (manual) toast('Shelf synced ☁️');
+      if (manual) { toast('Shelf synced ☁️'); if ($('sync-dlg').open) paintSyncDlg('Synced.'); }
     } catch (e) { sync.err = e.message; const m = /signed out|invalid.*(token|grant)|JWT/i.test(e.message) ? 'Signed out of sync. Sign in again.' : 'Couldn’t sync just now. It’ll try again. (' + e.message + ')'; paintSync(m); if (manual) paintSyncDlg(m); }
     syncBusy = false;
   }
@@ -3090,6 +3095,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     $('sync-in').style.display = on ? 'none' : 'flex'; $('sync-on').style.display = on ? 'flex' : 'none';
     $('sync-who').textContent = on ? 'Signed in as ' + (sync.email || '') + '. Your shelf saves to the cloud and matches on every device where you sign in.' : '';
     $('sync-msg').textContent = msg || '';
+    const me = picCount(localStorage.getItem(KEY)), cl = sync.cloud;
+    $('sync-info').textContent = 'App version ' + APP_BUILD + '. This device: ' + me[0] + ' books, ' + me[1] + ' with pictures.' + (on && cl ? ' Cloud: ' + cl[0] + ' books, ' + cl[1] + ' with pictures.' : '');
   }
   async function signIn(create) {
     const email = $('sync-email').value.trim(), pw = $('sync-pw').value;
@@ -3123,7 +3130,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
 }
 
 
-if ('serviceWorker' in navigator && location.protocol === 'https:') { window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); }); }
+if ('serviceWorker' in navigator && location.protocol === 'https:') { const hadSW = !!navigator.serviceWorker.controller; let swReloaded = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW && !swReloaded) { swReloaded = true; location.reload(); } }); window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(r => r.update()).catch(() => {}); }); }
 </script>
 </body>
 </html>
