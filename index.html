@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-16 deletes stay deleted -->
+<!-- build 2026-12-16 map library holidays kindle -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -91,7 +91,7 @@ body{background:var(--wall);color:var(--ink);font:16px/1.5 Inter,system-ui,-appl
 nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--wall) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid rgba(127,127,127,.22);padding-bottom:env(safe-area-inset-bottom)}
 @supports not (background:color-mix(in srgb,red,blue)){nav{background:var(--wall)}}
 body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-nav .in{max-width:640px;margin:0 auto;padding:6px 6px 4px;display:grid;grid-template-columns:repeat(6,1fr);align-items:end}
+nav .in{max-width:640px;margin:0 auto;padding:6px 6px 4px;display:grid;grid-template-columns:repeat(7,1fr);align-items:end}
 nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font:600 11px/1.1 Inter,system-ui,sans-serif;color:var(--muted);background:none;border:0;padding:6px 2px;min-height:52px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 nav button svg{width:25px;height:25px;transition:transform .15s}
 nav button:active svg{transform:scale(.88)}
@@ -122,6 +122,37 @@ nav .new svg{width:30px;height:30px;padding:12px;box-sizing:content-box;backgrou
 .spoil button{all:unset;cursor:pointer;color:var(--accent);font-weight:600}
 .lore .tagadd input.sm{flex:0 0 64px}
 /* wrapped */
+/* book map */
+.map-h{margin:4px 0 8px}
+.map-mode{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:6px}
+.map-mode button{flex:none;font:600 13px Inter,system-ui,sans-serif;border:1px solid rgba(127,127,127,.3);background:var(--card);color:var(--cardink);border-radius:999px;padding:8px 12px;cursor:pointer}
+.map-mode button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.map-allw{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);margin:4px 0 8px}
+.map-box{position:relative;height:min(68vh,620px);border-radius:18px;overflow:hidden;background:#bcd6dc;box-shadow:0 8px 24px rgba(0,0,0,.18);touch-action:none}
+.map-box.full{position:fixed;inset:0;height:auto;border-radius:0;z-index:45}
+#map-svg{width:100%;height:100%;display:block;cursor:grab;user-select:none;-webkit-user-select:none}
+.mpin{cursor:pointer}
+.fm-lbl{font:700 30px Fraunces,Georgia,serif;fill:#5a3e22;paint-order:stroke;stroke:#f3ead2;stroke-width:6px}
+.map-ctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.map-ctl button{width:40px;height:40px;border-radius:12px;border:0;background:var(--card);color:var(--cardink);font:700 20px Inter,system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.2);cursor:pointer}
+.map-card{position:absolute;left:10px;right:10px;bottom:10px;max-height:45%;overflow:auto;background:var(--card);color:var(--cardink);border-radius:16px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:3}
+.mc-x{position:absolute;right:8px;top:6px;border:0;background:none;font-size:22px;color:var(--cardmuted);cursor:pointer}
+.mc-row{display:flex;gap:12px;align-items:flex-start;padding:6px 0}
+.mc-row img,.mc-ph{width:58px;aspect-ratio:2/3;object-fit:cover;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(127,127,127,.15)}
+.mc-row b{display:block}.mc-row small{display:block;color:var(--cardmuted)}
+.map-info{font-size:14px;margin:10px 0 6px}
+.map-tray{display:flex;flex-wrap:wrap;gap:6px}
+.map-tray small{width:100%;color:var(--muted)}
+.map-tray button{font:500 13px Inter,system-ui,sans-serif;border:1px dashed rgba(127,127,127,.5);background:var(--card);color:var(--cardink);border-radius:10px;padding:6px 10px;cursor:pointer}
+.map-tray button.on{border-style:solid;border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.lib-in{padding:18px;display:flex;flex-direction:column;gap:10px}
+.lib-row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(127,127,127,.18)}
+.lib-row small{display:block;color:var(--cardmuted)}
+.lib-row a.b{text-decoration:none;flex:none}
+.lib-st.yes{color:#2a9d6f;font-weight:600}.lib-st.wait{color:#c9971c;font-weight:600}
+.kh-list{margin:0;padding-left:18px;max-height:40vh;overflow:auto}.kh-list small{color:var(--cardmuted)}
+.pet-event{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;background:linear-gradient(135deg,color-mix(in srgb,#d62828 16%,var(--card)),color-mix(in srgb,#2a9d8f 16%,var(--card)));border-radius:14px;padding:10px 12px;margin:8px 0;font-size:14px}
+
 #wrapped{padding:0;border:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;background:#000;color:#fff}
 #wrapped::backdrop{background:#000}
 .wr-bars{position:absolute;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:4px;z-index:3}
@@ -308,6 +339,7 @@ nav .new svg{width:30px;height:30px;padding:12px;box-sizing:content-box;backgrou
   <button class="new" data-add="tbr" aria-label="Add book"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>
   <button data-tab="year" aria-label="My year"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 15l2.5 2.5L16 13"/></svg><span>My year</span></button>
   <button data-tab="journal" aria-label="Journal"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h11a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2V4a1 1 0 0 1 1-1z"/><path d="M5 18a2 2 0 0 1 2-2h12M10 7h5M10 10h5"/></svg><span>Journal</span></button>
+  <button data-tab="map" aria-label="Book map"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><span>Map</span></button>
   <button data-tab="pets" aria-label="Pets"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="16" rx="4.5" ry="3.6"/><circle cx="5.5" cy="10.5" r="1.9"/><circle cx="9.5" cy="6.5" r="1.9"/><circle cx="14.5" cy="6.5" r="1.9"/><circle cx="18.5" cy="10.5" r="1.9"/></svg><span>Pets</span></button>
 </div></nav>
 
@@ -503,6 +535,17 @@ details.more[open] summary{margin-bottom:10px}
   </div>
   <div class="view" id="v-year"></div>
   <div class="view" id="v-journal"></div>
+  <div class="view" id="v-map" style="display:none">
+    <h2 class="map-h">Where her books took her</h2>
+    <div class="map-mode" id="map-mode"></div>
+    <label class="map-allw"><input type="checkbox" id="map-all"> Show every book, not just the ones she read</label>
+    <div class="map-box" id="map-box"><svg id="map-svg" role="img" aria-label="Map of where her books are set"></svg>
+      <div class="map-ctl"><button type="button" id="map-zin" aria-label="Zoom in">+</button><button type="button" id="map-zout" aria-label="Zoom out">−</button><button type="button" id="map-full" aria-label="Full screen">⤢</button></div>
+      <div class="map-card" id="map-card" hidden></div></div>
+    <p class="map-info" id="map-info"></p>
+    <div class="map-tray" id="map-tray"></div>
+    <input type="file" id="map-file" accept="image/*" hidden>
+  </div>
   <div class="view" id="v-pets" style="display:none">
     <div id="play" aria-label="Pet playroom">
       <svg viewBox="0 0 400 260" aria-hidden="true">
@@ -527,6 +570,7 @@ details.more[open] summary{margin-bottom:10px}
     <div class="petpanel">
     <div class="dacts"><h2 style="margin:0" id="pet-title">Reading buddy</h2></div>
     <div class="treat-big" id="pet-treats"></div>
+    <div class="pet-event" id="pet-event" hidden></div>
     <div class="petcard"><div class="pv" id="pet-prev"></div><div style="flex:1">
       <div style="font-size:13px;color:var(--cardmuted)">Tummy</div><div class="meter"><i id="pet-full"></i></div>
       <div style="font-size:13px;color:var(--cardmuted);margin-top:8px">Happiness</div><div class="meter hap"><i id="pet-hap"></i></div>
@@ -563,6 +607,7 @@ details.more[open] summary{margin-bottom:10px}
   <button id="deco-btn">Decorate</button>
   <button id="share-btn">Share my shelf</button>
   <button id="fill-covers">Find missing covers</button>
+  <button id="lib-open">📚 Library check</button>
   <button id="sync-btn" hidden>☁️ Turn on sync</button>
   <button id="export">Download backup</button>
   <label>Restore backup<input type="file" id="import" accept=".json,application/json" hidden></label>
@@ -689,6 +734,11 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       </div>
     </div>
     <label class="f">Narrator<input type="text" name="narrator" autocomplete="off" placeholder="For audiobooks"></label>
+    <div class="row21" style="grid-template-columns:1fr 1fr">
+      <label class="f">Set in (a real place)<input type="text" name="place" autocomplete="off" placeholder="e.g. Paris, France"></label>
+      <label class="f">Or an imaginary world<input type="text" name="world" list="world-names" autocomplete="off" placeholder="e.g. the realm's name"></label>
+    </div>
+    <datalist id="world-names"></datalist>
     <div>
       <div style="font-size:13px;color:var(--cardmuted)">My rating <span id="star-val"></span></div>
       <input type="hidden" name="rating">
@@ -803,6 +853,14 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   </div>
 </dialog>
 <dialog id="wrapped" aria-label="My year Wrapped"></dialog>
+<dialog id="lib-dlg" aria-label="Library check"><div class="lib-in">
+  <div class="dacts"><h2 style="margin:0">Free at the library?</h2><button type="button" class="b" id="lib-close" style="margin-left:auto">Close</button></div>
+  <label class="f">Her Libby library<span style="display:flex;gap:8px"><input type="text" id="lib-key" placeholder="Paste libbyapp.com/library/… or its short name" autocomplete="off" style="flex:1"><button type="button" class="b p" id="lib-save">Save</button></span></label>
+  <p class="hint" id="lib-help"></p><div id="lib-list"></div></div></dialog>
+<dialog id="kh-dlg" aria-label="Kindle highlights"><div class="lib-in">
+  <div class="dacts"><h2 style="margin:0">Kindle highlights</h2><button type="button" class="b" id="kh-close" style="margin-left:auto">Close</button></div>
+  <div id="kh-body"></div><button type="button" class="b p" id="kh-add" hidden>Add</button></div></dialog>
+<input type="file" id="kh-file" accept=".txt,.html,.htm,text/plain,text/html" hidden>
 
 <dialog id="sync-dlg" aria-label="Sync">
   <div style="padding:18px;display:flex;flex-direction:column;gap:12px">
@@ -1102,7 +1160,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const el = $('v-journal'); if (!el) return;
     let h = '<h2>My reading journal</h2>';
     const quotes = []; books.forEach(b => (b.quotes || []).forEach((q, i) => quotes.push({b, q, i})));
-    h += '<div class="jsec">Favorite quotes<button type="button" id="tabkey-open">Edit tab colors</button></div>';
+    h += '<div class="jsec">Favorite quotes<span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" id="kh-open">Kindle highlights</button><button type="button" id="tabkey-open">Edit tab colors</button></span></div>';
     h += '<div class="jkey"><button type="button" data-qc=""' + (!quoteColor ? ' class="on"' : '') + ' style="--qc:#999">All</button>' + tabKey.map((t, i) => '<button type="button" data-qc="' + i + '"' + (quoteColor === String(i) ? ' class="on"' : '') + ' style="--qc:' + t.c + '">' + esc(t.n) + '</button>').join('') + '</div>';
     const qs = quotes.filter(x => quoteColor === '' || String(x.q.k) === quoteColor);
     h += qs.length ? qs.map(x => '<div class="quote" style="--qc:' + (tabKey[x.q.k] ? tabKey[x.q.k].c : '#ccc') + '"><p>“' + esc(x.q.t) + '”</p><small>' + esc(x.b.title) + (x.q.p ? ', page ' + x.q.p : '') + (tabKey[x.q.k] ? ' · ' + esc(tabKey[x.q.k].n) : '') + '</small> <button type="button" data-jb="' + esc(x.b.id) + '">Open book</button></div>').join('') : '<div class="jempty">' + (quotes.length ? 'No quotes with this tab yet.' : 'Open a book and add a line you loved under Quotes, book crushes and special editions.') + '</div>';
@@ -1263,6 +1321,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       if (b.status === 'tbr') {
         const t = tbrList(), i = t.indexOf(b);
         q.push(['start', 'Start reading']);
+        q.push(['lib', '📚 Free at the library?']);
         q.push(['up', 'Move earlier', i <= 0]);
         q.push(['down', 'Move later', i === t.length - 1]);
       }
@@ -1291,6 +1350,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     f.digital.checked = b ? !!b.digital : false;
     f.audio.checked = b ? !!b.audio : false;
     f.narrator.value = b ? (b.narrator || '') : '';
+    f.place.value = b ? (b.place || '') : ''; f.world.value = b ? (b.world || '') : '';
+    $('world-names').innerHTML = [...new Set(books.map(x => (x.world || '').trim()).filter(Boolean))].map(w => '<option value="' + esc(w) + '">').join('');
     setStars(b ? (+b.rating || 0) : 0);
     setSpice(b ? (+b.spice || 0) : 0);
     draftTropes = b && Array.isArray(b.tropes) ? b.tropes.slice() : [];
@@ -1672,6 +1733,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     b.digital = f.digital.checked;
     b.audio = f.audio.checked;
     b.narrator = f.narrator.value.trim();
+    { const np = f.place.value.trim(); if (np !== (b.place || '')) { b.place = np; delete b.geo; delete b.placeTried; } b.world = f.world.value.trim(); if (b.world) delete b.placeTried; }
     b.spice = +f.spice.value || 0;
     b.tropes = draftTropes.slice();
     b.moods = draftMoods.slice();
@@ -1698,7 +1760,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     if (b.status === 'tbr' && prev !== 'tbr') b.tbrOrder = nextTbr();
     if (!editing) books.push(b);
     $('dlg').close();
-    save([b]);
+    save([b]); if (b.place && !b.geo && typeof placeBook === "function") placeBook(b);
     if (!b.coverData && !b.coverUrl) autoCover(b);
     if (!b.pages) fillPages(b);
     if (b.status === 'read' && prev !== 'read') celebrate(b);
@@ -1721,6 +1783,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     if (a === 'finish') { logDay(); if (typeof petTreat === 'function') { petTreat(3, 'finishing a book'); petReact(b, 'finish'); } b.status = 'read'; b.finishedOn = today(); if (b.pages) b.page = b.pages; save([b]); celebrate(b); openForm(b); $('cov-msg').textContent = 'Nice! Add a rating if you like, then Save.'; return; }
     if (a === 'start') { b.status = 'reading'; save([b]); $('dlg').close(); return; }
     if (a === 'dnf') { b.status = 'dnf'; if (!b.finishedOn) b.finishedOn = today(); save([b]); openForm(b); $('cov-msg').textContent = 'Moved to DNF. Add a review of why, if you like.'; return; }
+    if (a === 'lib') { openLib(b); return; }
     if (a === 'totbr') { b.status = 'tbr'; b.tbrOrder = nextTbr(); save([b]); $('dlg').close(); return; }
     if (a === 'up' || a === 'down') {
       const t = tbrList();
@@ -2270,12 +2333,12 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('wipe').addEventListener('click', () => {
     if (!confirm('Erase every book, your reading goal and your decorations on this phone? This can\'t be undone. Download a backup first if you want to keep anything.')) return;
     if (!confirm('Are you sure? Your shelf will be empty.')) return;
-    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo', KEY + '.lore', KEY + '.season', KEY + '.sound', KEY + '.pet', KEY + '.badges', KEY + '.room', KEY + '.time', KEY + '.scene', KEY + '.gone', KEY + '.sync'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo', KEY + '.lore', KEY + '.season', KEY + '.sound', KEY + '.pet', KEY + '.badges', KEY + '.room', KEY + '.time', KEY + '.scene', KEY + '.gone', KEY + '.maps', KEY + '.lib', KEY + '.sync'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
     location.reload();
   });
   $('export').addEventListener('click', () => {
     const extras = {};
-    ['.gone', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'].forEach(k => { const v = localStorage.getItem(KEY + k); if (v != null) extras[k] = v; });
+    ['.gone', '.maps', '.lib', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'].forEach(k => { const v = localStorage.getItem(KEY + k); if (v != null) extras[k] = v; });
     const text = JSON.stringify({app: 'reading-shelf', v: 2, saved: new Date().toISOString(), books, extras}, null, 2), name = 'reading-shelf-backup-' + today() + '.json';
     const url = URL.createObjectURL(new Blob([text], {type: 'application/json'}));
     const a = document.createElement('a'); a.href = url; a.download = name;
@@ -2357,7 +2420,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   if (pet.pet2 && (!PETS[pet.pet2.type] || typeof pet.pet2 !== 'object')) pet.pet2 = null;
   if (pet.pet2 && (!pet.pet2.wear || typeof pet.pet2.wear !== 'object')) pet.pet2.wear = {};
   const savePet = () => { try { localStorage.setItem(KEY + '.pet', JSON.stringify(pet)); } catch (e) {} paintTreats(); };
-  function paintTreats() { const n = pet.treats || 0, t = '🍪 ' + n + ' treat' + (n === 1 ? '' : 's'); const a = $('pl-treats'), b = $('pet-treats'); if (a) a.textContent = t; if (b) b.textContent = t + ' to spend on food and outfits'; }
+  function paintTreats() { const n = pet.treats || 0, t = '🍪 ' + n + ' treat' + (n === 1 ? '' : 's'); const a = $('pl-treats'), b = $('pet-treats'); if (a) a.textContent = t; if (b) b.textContent = t + ' to spend on food and outfits'; paintEvent(); }
   const petFull = () => Math.max(0, Math.min(100, 100 - (Date.now() - pet.fed) / 3600e3 * 4));
   const petHap = () => Math.max(0, Math.min(100, pet.hap - (Date.now() - pet.hapAt) / 3600e3 * 3));
   const petAsleep = () => { const h = new Date().getHours(); return h >= 23 || h < 6; };
@@ -2455,7 +2518,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     $('pet-name').value = c.name;
     $('pet-on').checked = !!pet.on;
     $('pet-types').innerHTML = Object.keys(PETS).map(k => '<button type="button" data-pt="' + k + '" aria-label="' + PETS[k].n + '"' + (k === c.type ? ' class="on"' : '') + '>' + petSvg(k) + '</button>').join('');
-    $('pet-shop').innerHTML = Object.keys(OUTFITS).map(k => { const O = OUTFITS[k], own = pet.owned.indexOf(k) >= 0, on = c.wear[O[1]] === k; return '<button type="button" data-of="' + k + '" class="' + (on ? 'on' : '') + '"><span class="ofp">' + petSvg(c.type, {[O[1]]: k}) + '</span><span>' + esc(O[0]) + '</span><small>' + (on ? 'Wearing' : own ? 'Put on' : O[2] + ' 🍪') + '</small></button>'; }).join('');
+    const evNow = eventNow();
+    $('pet-shop').innerHTML = Object.keys(OUTFITS).filter(k => !OUTFITS[k][4] || pet.owned.indexOf(k) >= 0 || (evNow && evNow.id === OUTFITS[k][4])).map(k => { const O = OUTFITS[k], own = pet.owned.indexOf(k) >= 0, on = c.wear[O[1]] === k; return '<button type="button" data-of="' + k + '" class="' + (on ? 'on' : '') + '"><span class="ofp">' + petSvg(c.type, {[O[1]]: k}) + '</span><span>' + esc(O[0]) + '</span><small>' + (on ? 'Wearing' : own ? 'Put on' : O[2] + ' 🍪') + (O[4] && !own ? ' · limited' : '') + '</small></button>'; }).join('');
   }
   function bumpHap(n) { pet.hap = Math.min(100, petHap() + n); pet.hapAt = Date.now(); }
   function unlockCheck() {
@@ -2496,6 +2560,21 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     }
     if (c.wear[O[1]] === k) delete c.wear[O[1]]; else c.wear[O[1]] = k;
     savePet(); paintPet(); paintPetDlg();
+  });
+  // ---- pet holiday events ----
+  const EVENTS = [
+    {id: 'xmas', name: 'Holiday season', emoji: '🎄', from: '12-01', to: '12-31', treat: 'gingerbread cookies', items: ['santa', 'antlers', 'sweater']},
+    {id: 'love', name: 'Valentine’s week', emoji: '💘', from: '02-07', to: '02-14', treat: 'heart cookies', items: ['hearts']},
+    {id: 'spring', name: 'Spring bloom', emoji: '🌷', from: '03-20', to: '04-20', treat: 'honey cakes', items: ['ears']},
+    {id: 'spooky', name: 'Spooky season', emoji: '🎃', from: '10-15', to: '10-31', treat: 'candy corn', items: ['pumpkin']}
+  ];
+  Object.assign(OUTFITS, {
+    santa: ['Santa hat', 'head', 4, '<path d="M35 11 Q44 -8 58 3 L55.5 6.5 Q46 0 37.5 12 Z" fill="#d62828"/><rect x="33.5" y="8.5" width="17" height="4.4" rx="2.2" fill="#fff"/><circle cx="57.5" cy="4" r="2.8" fill="#fff"/>', 'xmas'],
+    antlers: ['Reindeer antlers', 'head', 4, '<path d="M39 10 L36 -1 M36.8 3 L32.5 0.5 M36.3 0.5 L38 -4 M50 10 L53 -1 M52.2 3 L56.5 0.5 M52.7 0.5 L51 -4" stroke="#8a5a2b" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="56.3" cy="21.6" r="2.3" fill="#e63946"/>', 'xmas'],
+    sweater: ['Holiday sweater', 'neck', 5, '<path d="M13.5 24 Q14 15.5 29 15.5 Q41.5 15.5 43.5 22 L43.5 30 Q29 36.5 14.5 31 Z" fill="#b5172a"/><path d="M15 22.5 h27" stroke="#fff" stroke-width="1.6" stroke-dasharray="2.2 2"/><path d="M15 28.5 h27" stroke="#2a9d8f" stroke-width="1.6"/><path d="M22 25.5 l1.2 -1.6 1.2 1.6 -1.2 1.6z M30 25.5 l1.2 -1.6 1.2 1.6 -1.2 1.6z M38 25.5 l1.2 -1.6 1.2 1.6 -1.2 1.6z" fill="#fff"/>', 'xmas'],
+    hearts: ['Heart glasses', 'face', 4, '<path d="M46 22 l-4 -4 c-1.6 -2 .6 -4.6 3 -3 l1 1 1 -1 c2.4 -1.6 4.6 1 3 3z" fill="#ff4d6d" stroke="#c9184a" stroke-width=".8"/><path d="M42 17.5 L36 16" stroke="#c9184a" stroke-width="1.2"/>', 'love'],
+    ears: ['Bunny ears', 'head', 4, '<ellipse cx="40" cy="0" rx="3" ry="9" fill="#fff" stroke="#e8c6cf" stroke-width=".8" transform="rotate(-12 40 8)"/><ellipse cx="40" cy="1" rx="1.4" ry="6.5" fill="#ffc2d1" transform="rotate(-12 40 8)"/><ellipse cx="49" cy="0" rx="3" ry="9" fill="#fff" stroke="#e8c6cf" stroke-width=".8" transform="rotate(12 49 8)"/><ellipse cx="49" cy="1" rx="1.4" ry="6.5" fill="#ffc2d1" transform="rotate(12 49 8)"/>', 'spring'],
+    pumpkin: ['Pumpkin hat', 'head', 4, '<ellipse cx="45" cy="5" rx="8" ry="5.5" fill="#f77f00"/><path d="M41 5 q4 -5 8 0 M45 0 v10" stroke="#d45d00" stroke-width=".9" fill="none"/><path d="M45 -.5 q1 -4 4 -4.5" stroke="#2d6a4f" stroke-width="1.8" fill="none" stroke-linecap="round"/>', 'spooky']
   });
   // ---- reading room ----
   let roomTick = null;
@@ -3092,7 +3171,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   });
   // ---- cloud sync (Supabase) ----
   const SB_URL = 'https://ollrtczogeroxbfcowua.supabase.co', SB_KEY = 'sb_publishable_psyq9w6tbFwKetVOZYQzcA_DQGR0n3K';
-  const SYNC_KEYS = ['', '.gone', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'];
+  const SYNC_KEYS = ['', '.gone', '.maps', '.lib', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'];
   let sync = {};
   try { sync = JSON.parse(localStorage.getItem(KEY + '.sync')) || {}; } catch (e) {}
   const protoSet = Storage.prototype.setItem, rawSet = (k, v) => protoSet.call(localStorage, k, v);
@@ -3135,7 +3214,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 16, 6:15 PM';
+  const APP_BUILD = 'Dec 16, 7:00 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
@@ -3222,6 +3301,247 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     setTimeout(() => syncNow(), 800);
   }
   paintSync();
+
+  // ---- book world map ----
+  const MAPS_KEY = KEY + '.maps', LIB_KEY = KEY + '.lib';
+  let WORLD = null, mapMode = 'real', mapAll = false, mapPick = null, mapVB = null, mapBase = null, mapFull = false;
+  const loadMaps = () => { try { const a = JSON.parse(localStorage.getItem(MAPS_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+  const saveMaps = a => { try { localStorage.setItem(MAPS_KEY, JSON.stringify(a)); } catch (e) { toast('Your phone is out of room for that map photo.'); } };
+  async function loadWorld() { if (WORLD) return WORLD; try { WORLD = await (await fetch('world.json')).json(); } catch (e) { WORLD = null; } return WORLD; }
+  const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const PLACE_ALIAS = {'england': 'United Kingdom', 'scotland': 'United Kingdom', 'wales': 'United Kingdom', 'northern ireland': 'United Kingdom', 'uk': 'United Kingdom', 'great britain': 'United Kingdom', 'britain': 'United Kingdom', 'usa': 'United States of America', 'us': 'United States of America', 'united states': 'United States of America', 'america': 'United States of America', 'holland': 'Netherlands', 'the netherlands': 'Netherlands', 'czech republic': 'Czechia', 'south korea': 'South Korea', 'korea': 'South Korea', 'russia': 'Russia', 'ivory coast': "Côte d'Ivoire", 'burma': 'Myanmar', 'persia': 'Iran', 'congo': 'Dem. Rep. Congo', 'dominican republic': 'Dominican Rep.', 'bosnia': 'Bosnia and Herz.'};
+  const CITIES = {'london': [-0.13, 51.51], 'paris': [2.35, 48.86], 'new york': [-74.0, 40.71], 'new york city': [-74.0, 40.71], 'nyc': [-74.0, 40.71], 'manhattan': [-73.97, 40.78], 'brooklyn': [-73.95, 40.65], 'los angeles': [-118.24, 34.05], 'hollywood': [-118.33, 34.1], 'chicago': [-87.63, 41.88], 'boston': [-71.06, 42.36], 'seattle': [-122.33, 47.61], 'san francisco': [-122.42, 37.77], 'new orleans': [-90.07, 29.95], 'miami': [-80.19, 25.76], 'las vegas': [-115.14, 36.17], 'washington dc': [-77.04, 38.91], 'austin': [-97.74, 30.27], 'houston': [-95.37, 29.76], 'dallas': [-96.8, 32.78], 'san antonio': [-98.49, 29.42], 'nashville': [-86.78, 36.16], 'atlanta': [-84.39, 33.75], 'denver': [-104.99, 39.74], 'rome': [12.5, 41.9], 'venice': [12.33, 45.44], 'florence': [11.26, 43.77], 'milan': [9.19, 45.46], 'madrid': [-3.7, 40.42], 'barcelona': [2.17, 41.39], 'lisbon': [-9.14, 38.72], 'berlin': [13.4, 52.52], 'vienna': [16.37, 48.21], 'prague': [14.42, 50.08], 'amsterdam': [4.9, 52.37], 'dublin': [-6.26, 53.35], 'edinburgh': [-3.19, 55.95], 'oxford': [-1.26, 51.75], 'cambridge': [0.12, 52.2], 'athens': [23.73, 37.98], 'istanbul': [28.98, 41.01], 'moscow': [37.62, 55.76], 'st petersburg': [30.32, 59.93], 'tokyo': [139.69, 35.69], 'kyoto': [135.77, 35.01], 'seoul': [126.98, 37.57], 'beijing': [116.41, 39.9], 'shanghai': [121.47, 31.23], 'hong kong': [114.17, 22.32], 'mumbai': [72.88, 19.08], 'delhi': [77.21, 28.61], 'new delhi': [77.21, 28.61], 'cairo': [31.24, 30.04], 'cape town': [18.42, -33.92], 'sydney': [151.21, -33.87], 'melbourne': [144.96, -37.81], 'toronto': [-79.38, 43.65], 'vancouver': [-123.12, 49.28], 'montreal': [-73.57, 45.5], 'mexico city': [-99.13, 19.43], 'havana': [-82.37, 23.11], 'san juan': [-66.11, 18.47], 'buenos aires': [-58.38, -34.6], 'rio de janeiro': [-43.17, -22.91], 'lima': [-77.04, -12.05], 'bogota': [-74.07, 4.71], 'paris france': [2.35, 48.86], 'scottish highlands': [-4.6, 57.1], 'highlands': [-4.6, 57.1], 'cornwall': [-4.9, 50.4], 'yorkshire': [-1.5, 54.0], 'provence': [5.9, 43.9], 'tuscany': [11.0, 43.4], 'bavaria': [11.5, 48.8], 'transylvania': [24.5, 46.6], 'siberia': [100, 62], 'alaska': [-152, 64], 'hawaii': [-157, 20.8], 'puerto rico': [-66.5, 18.22]};
+  async function localGeo(text) {
+    const W = await loadWorld(); const parts = String(text || '').split(/[,;/]|\bin\b/).map(norm).filter(Boolean); if (!parts.length) return null;
+    const full = norm(text);
+    const tryOne = p => {
+      if (CITIES[p]) return {c: CITIES[p], n: p};
+      if (W) {
+        const st = W.states.find(s => norm(s.n) === p); if (st) return {c: st.c, n: st.n};
+        const nm = PLACE_ALIAS[p] || p, co = W.countries.find(c => norm(c.n) === norm(nm)); if (co && co.c) return {c: co.c, n: co.n};
+      }
+      return null;
+    };
+    return tryOne(full) || parts.map(tryOne).find(Boolean) || null;
+  }
+  async function geoPlace(text) {
+    let g = await localGeo(text);
+    if (!g && navigator.onLine) {
+      try { const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=en&q=' + encodeURIComponent(text)); const j = await r.json(); if (j && j[0]) g = {c: [+(+j[0].lon).toFixed(3), +(+j[0].lat).toFixed(3)], n: j[0].display_name}; } catch (e) {}
+    }
+    return g;
+  }
+  async function placeBook(b) {
+    if (!b || !b.place || b.geo) return;
+    const g = await geoPlace(b.place); const cur = find(b.id); if (!cur || cur.place !== b.place) return;
+    if (g) { cur.geo = g.c; save([cur]); if (mapShown()) paintMap(); }
+  }
+  const mapShown = () => { const v = $('v-map'); return v && v.style.display !== 'none'; };
+  function mapBooks() { return books.filter(b => mapAll ? true : b.status === 'read'); }
+  const worldNames = () => [...new Set(books.map(b => (b.world || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+
+  // original fantasy map, drawn from a seed (no book's own map)
+  function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+  function blob(cx, cy, r, R, n) { const pts = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, rr = r * (0.72 + R() * 0.5); pts.push([cx + Math.cos(a) * rr * 1.25, cy + Math.sin(a) * rr]); } let d = 'M' + pts[0].map(v => v.toFixed(1)).join(' '); for (let i = 0; i < n; i++) { const p0 = pts[i], p1 = pts[(i + 1) % n], m = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2]; d += 'Q' + p0[0].toFixed(1) + ' ' + p0[1].toFixed(1) + ' ' + m[0].toFixed(1) + ' ' + m[1].toFixed(1); } return d + 'Z'; }
+  function fantasyLayout(names) {
+    const n = Math.max(3, names.length), cols = Math.ceil(Math.sqrt(n * 1.6)), rows = Math.ceil(n / cols);
+    const W = 1600, H = Math.max(900, rows * 420), cw = W / cols, ch = H / rows, R = rng(7331), isles = [];
+    for (let i = 0; i < n; i++) { const c = i % cols, r = Math.floor(i / cols); isles.push({x: cw * (c + 0.5) + (R() - .5) * cw * .25, y: ch * (r + 0.5) + (R() - .5) * ch * .2, r: Math.min(cw, ch) * (0.26 + R() * 0.06), name: names[i] || ''}); }
+    return {W, H, isles};
+  }
+  function fantasySvg(L) {
+    const R = rng(4242); let g = '<defs><radialGradient id="fm-sea" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#cfe3e6"/><stop offset="1" stop-color="#9fc1c9"/></radialGradient><pattern id="fm-wave" width="60" height="30" patternUnits="userSpaceOnUse"><path d="M5 20 q7 -7 14 0 q7 -7 14 0" stroke="#7fa5ae" stroke-width="1.4" fill="none" opacity=".5"/></pattern></defs>';
+    g += '<rect width="' + L.W + '" height="' + L.H + '" fill="url(#fm-sea)"/><rect width="' + L.W + '" height="' + L.H + '" fill="url(#fm-wave)"/>';
+    L.isles.forEach((s, i) => {
+      const IR = rng(991 + i * 77), d = blob(s.x, s.y, s.r, IR, 11);
+      g += '<path d="' + blob(s.x, s.y, s.r * 1.12, rng(991 + i * 77), 11) + '" fill="#e9dcb8" opacity=".55"/><path d="' + d + '" fill="#efe3c2" stroke="#8b6b45" stroke-width="3"/>';
+      for (let k = 0; k < 5; k++) { const a = IR() * 6.28, q = IR() * s.r * 0.55, x = s.x + Math.cos(a) * q * 1.2, y = s.y + Math.sin(a) * q - s.r * 0.15; g += '<path d="M' + (x - 14) + ' ' + (y + 10) + ' L' + x + ' ' + (y - 14) + ' L' + (x + 14) + ' ' + (y + 10) + '" fill="#d8c59a" stroke="#7a5c3a" stroke-width="2.2" stroke-linejoin="round"/><path d="M' + (x - 4) + ' ' + (y - 6) + ' L' + x + ' ' + (y - 14) + ' L' + (x + 4) + ' ' + (y - 6) + '" fill="#fff" opacity=".8"/>'; }
+      for (let k = 0; k < 7; k++) { const a = IR() * 6.28, q = (0.35 + IR() * 0.4) * s.r, x = s.x + Math.cos(a) * q * 1.2, y = s.y + Math.sin(a) * q + s.r * 0.1; g += '<circle cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" r="7" fill="#7d9a5c" stroke="#4f6a3a" stroke-width="1.6"/><rect x="' + (x - 1).toFixed(0) + '" y="' + (y + 6).toFixed(0) + '" width="2.5" height="6" fill="#6b4a2b"/>'; }
+      if (s.name) g += '<text x="' + s.x.toFixed(0) + '" y="' + (s.y + s.r + 46).toFixed(0) + '" text-anchor="middle" class="fm-lbl">' + esc(s.name) + '</text>';
+    });
+    for (let k = 0; k + 1 < L.isles.length; k++) { const a = L.isles[k], b = L.isles[k + 1]; g += '<path d="M' + a.x.toFixed(0) + ' ' + a.y.toFixed(0) + ' Q' + ((a.x + b.x) / 2).toFixed(0) + ' ' + ((a.y + b.y) / 2 - 90).toFixed(0) + ' ' + b.x.toFixed(0) + ' ' + b.y.toFixed(0) + '" stroke="#8b6b45" stroke-width="2.5" stroke-dasharray="10 10" fill="none" opacity=".45"/>'; }
+    const cx = L.W - 110, cy = 110; g += '<g opacity=".8"><circle cx="' + cx + '" cy="' + cy + '" r="58" fill="none" stroke="#8b6b45" stroke-width="2"/><path d="M' + cx + ' ' + (cy - 70) + ' L' + (cx + 12) + ' ' + cy + ' L' + cx + ' ' + (cy + 70) + ' L' + (cx - 12) + ' ' + cy + ' Z" fill="#8b6b45"/><path d="M' + (cx - 70) + ' ' + cy + ' L' + cx + ' ' + (cy - 12) + ' L' + (cx + 70) + ' ' + cy + ' L' + cx + ' ' + (cy + 12) + ' Z" fill="#b89a6e"/><text x="' + cx + '" y="' + (cy - 76) + '" text-anchor="middle" class="fm-lbl" style="font-size:26px">N</text></g>';
+    for (let k = 0; k < 3; k++) { const x = 120 + R() * (L.W - 400), y = 80 + R() * (L.H - 160); g += '<path d="M' + x + ' ' + y + ' q18 -26 36 0 q-8 -6 -18 -6 q-10 0 -18 6 M' + (x + 30) + ' ' + (y - 4) + ' q10 18 30 8" stroke="#5b7f88" stroke-width="3" fill="none" opacity=".55"/>'; }
+    return g;
+  }
+  function pinSvg(list, x, y, s) {
+    const b = list[0], src = coverSrc(coverOf(b)), id = 'pc' + b.id.replace(/[^a-z0-9]/gi, '');
+    return '<g class="mpin" data-pin="' + esc(list.map(x => x.id).join(',')) + '" transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + s.toFixed(3) + ')"><path d="M0 0 C-6 -10 -16 -16 -16 -28 A16 16 0 1 1 16 -28 C16 -16 6 -10 0 0 Z" fill="var(--accent,#7a4fa0)" stroke="#fff" stroke-width="2"/>' +
+      (src ? '<clipPath id="' + id + '"><circle cx="0" cy="-28" r="12"/></clipPath><image href="' + esc(src) + '" x="-12" y="-40" width="24" height="24" preserveAspectRatio="xMidYMid slice" clip-path="url(#' + id + ')"/>' : '<circle cx="0" cy="-28" r="12" fill="#fff"/><text x="0" y="-23" text-anchor="middle" font-size="13">📖</text>') +
+      (list.length > 1 ? '<circle cx="13" cy="-40" r="9" fill="#e0a526" stroke="#fff" stroke-width="1.5"/><text x="13" y="-36" text-anchor="middle" font-size="11" font-weight="700" fill="#2a2420">' + list.length + '</text>' : '') + '</g>';
+  }
+  function pinScale() { const box = $('map-svg').getBoundingClientRect(); const px = box.width ? mapVB.w / box.width : 1; return Math.max(0.15, px * 1.15); }
+  function setVB() { const s = $('map-svg'); s.setAttribute('viewBox', mapVB.x.toFixed(1) + ' ' + mapVB.y.toFixed(1) + ' ' + mapVB.w.toFixed(1) + ' ' + mapVB.h.toFixed(1)); const k = pinScale(); s.querySelectorAll('.mpin').forEach(p => { p.setAttribute('transform', p.getAttribute('transform').replace(/scale\([^)]*\)/, 'scale(' + k.toFixed(3) + ')')); }); s.querySelectorAll('.fm-lbl').forEach(t => { t.style.fontSize = Math.max(28, 22 * k) + 'px'; }); }
+  function fitVB(W, H) { const box = $('map-box').getBoundingClientRect(), ar = box.width && box.height ? box.width / box.height : 1.6; let w = W, h = W / ar; if (h < H) { h = H; w = H * ar; } mapBase = {W, H}; mapVB = {x: (W - w) / 2, y: (H - h) / 2, w, h}; setVB(); }
+  function zoomAt(f, cx, cy) { if (!mapVB) return; const nw = Math.min(mapBase.W * 1.6, Math.max(mapBase.W / 40, mapVB.w * f)), r = nw / mapVB.w; mapVB.x = cx - (cx - mapVB.x) * r; mapVB.y = cy - (cy - mapVB.y) * r; mapVB.w = nw; mapVB.h *= r; setVB(); }
+  function toSvg(ev) { const box = $('map-svg').getBoundingClientRect(); return [mapVB.x + (ev.clientX - box.left) / (box.width || 1) * mapVB.w, mapVB.y + (ev.clientY - box.top) / (box.height || 1) * mapVB.h]; }
+  async function paintMap() {
+    const el = $('v-map'); if (!el) return;
+    const maps = loadMaps(), names = worldNames();
+    if (mapMode !== 'real' && mapMode !== 'fantasy' && !maps.find(m => m.id === mapMode)) mapMode = 'real';
+    $('map-mode').innerHTML = '<button type="button" data-mm="real"' + (mapMode === 'real' ? ' class="on"' : '') + '>🌍 Real world</button><button type="button" data-mm="fantasy"' + (mapMode === 'fantasy' ? ' class="on"' : '') + '>🐉 Imaginary worlds</button>' + maps.map(m => '<button type="button" data-mm="' + esc(m.id) + '"' + (mapMode === m.id ? ' class="on"' : '') + '>🗺️ ' + esc(m.name) + '</button>').join('') + '<button type="button" id="map-add">+ Map photo</button>';
+    $('map-all').checked = mapAll;
+    const svg = $('map-svg'), list = mapBooks(); let html = '', info = '', tray = '';
+    $('map-card').hidden = true;
+    if (mapMode === 'real') {
+      const W = await loadWorld(); const K = W ? W.k : 5, Wd = 360 * K, Ht = 152 * K;
+      { let got = 0; for (const b of list) { if (b.place && !b.world && !Array.isArray(b.geo)) { const g = await localGeo(b.place); if (g) { b.geo = g.c; got++; } } } if (got) save(list.filter(b => Array.isArray(b.geo))); }
+      const placed = list.filter(b => Array.isArray(b.geo) && !b.world), groups = new Map();
+      placed.forEach(b => { const k = b.geo[0].toFixed(1) + ',' + b.geo[1].toFixed(1); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(b); });
+      const hit = new Set(); if (W) placed.forEach(b => { let best = null, bd = 1e9; W.countries.forEach(c => { if (!c.c) return; const d = (c.c[0] - b.geo[0]) ** 2 + (c.c[1] - b.geo[1]) ** 2; if (d < bd) { bd = d; best = c.n; } }); if (best && bd < 400) hit.add(best); });
+      html = '<rect x="-2000" y="-2000" width="' + (Wd + 4000) + '" height="' + (Ht + 4000) + '" fill="var(--mapsea,#bcd6dc)"/>' + (W ? W.countries.filter(c => c.d).map(c => '<path d="' + c.d + '" fill="' + (hit.has(c.n) ? 'var(--maphit,#d9b36c)' : 'var(--mapland,#f3ecdd)') + '" stroke="#9a8a70" stroke-width=".5" vector-effect="non-scaling-stroke"><title>' + esc(c.n) + '</title></path>').join('') : '<text x="900" y="380" text-anchor="middle" font-size="40">The map needs a connection the first time.</text>');
+      const k = 1; groups.forEach(g => { html += pinSvg(g, (g[0].geo[0] + 180) * K, (90 - g[0].geo[1]) * K, k); });
+      svg.innerHTML = html; fitVB(Wd, Ht);
+      const noPlace = list.filter(b => !b.world && !Array.isArray(b.geo));
+      info = (placed.length ? 'Her books have visited <b>' + hit.size + '</b> countr' + (hit.size === 1 ? 'y' : 'ies') + ' so far.' : 'No pins yet.') + (noPlace.length ? ' ' + noPlace.length + ' ' + (mapAll ? '' : 'read ') + 'book' + (noPlace.length === 1 ? ' has' : 's have') + ' no place yet. <button type="button" class="b" id="map-find">Look up places</button>' : '');
+      tray = noPlace.slice(0, 40).map(b => '<button type="button" data-mt="' + esc(b.id) + '">' + esc(b.title) + '</button>').join('');
+      if (tray) tray = '<small>Tap a book to add where it is set, or an imaginary world:</small>' + tray;
+    } else if (mapMode === 'fantasy') {
+      const L = fantasyLayout(names); html = fantasySvg(L);
+      names.forEach((nm, i) => { const s = L.isles[i], bs = list.filter(b => (b.world || '').trim() === nm); bs.forEach((b, j) => { const a = j / Math.max(1, bs.length) * Math.PI * 2 - Math.PI / 2, q = bs.length > 1 ? s.r * 0.5 : 0; html += pinSvg([b], s.x + Math.cos(a) * q * 1.2, s.y + Math.sin(a) * q, 1); }); });
+      svg.innerHTML = html; fitVB(L.W, L.H);
+      info = names.length ? 'An original map for her made-up worlds. Each world gets its own island.' : 'No imaginary worlds yet. Open a fantasy book and fill in "Or imaginary world", like the name of its realm.';
+      const nw = list.filter(b => !b.world && !Array.isArray(b.geo));
+      tray = nw.length ? '<small>Set in a made-up world? Tap a book to name it:</small>' + nw.slice(0, 40).map(b => '<button type="button" data-mt="' + esc(b.id) + '">' + esc(b.title) + '</button>').join('') : '';
+    } else {
+      const m = maps.find(x => x.id === mapMode); const W = m.w || 1000, H = m.h || 700;
+      html = '<image href="' + esc(m.img) + '" x="0" y="0" width="' + W + '" height="' + H + '"/>';
+      Object.keys(m.pins || {}).forEach(id => { const b = find(id); if (b) html += pinSvg([b], m.pins[id][0] * W, m.pins[id][1] * H, 1); });
+      svg.innerHTML = html; fitVB(W, H);
+      const mine = books.filter(b => norm(b.world) && norm(b.world) === norm(m.name)), cand = (mine.length ? mine : list).filter(b => !(m.pins || {})[b.id]);
+      info = mapPick ? 'Now tap the map where <b>' + esc((find(mapPick) || {}).title || '') + '</b> happens.' : 'Her own map photo. Tap a book below, then tap the map to pin it. <button type="button" class="b" id="map-del">Remove this map</button>';
+      tray = cand.length ? cand.slice(0, 60).map(b => '<button type="button" data-mp="' + esc(b.id) + '"' + (mapPick === b.id ? ' class="on"' : '') + '>' + esc(b.title) + '</button>').join('') : '<small>Every book here has a pin.</small>';
+    }
+    $('map-info').innerHTML = info; $('map-tray').innerHTML = tray;
+  }
+  function mapCard(ids) {
+    const bs = ids.map(find).filter(Boolean); if (!bs.length) return;
+    const m = loadMaps().find(x => x.id === mapMode);
+    $('map-card').innerHTML = '<button type="button" class="mc-x" id="mc-x" aria-label="Close">×</button>' + bs.map(b => { const src = coverSrc(coverOf(b)); return '<div class="mc-row">' + (src ? '<img alt="" src="' + esc(src) + '">' : '<span class="mc-ph">📖</span>') + '<div><b>' + esc(b.title) + '</b><small>' + esc(b.author || '') + '</small><small>' + esc(b.world || b.place || '') + '</small><span style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="b" data-mo="' + esc(b.id) + '">Open book</button>' + (m ? '<button type="button" class="b" data-mu="' + esc(b.id) + '">Unpin</button>' : '') + '</span></div></div>'; }).join('');
+    $('map-card').hidden = false;
+  }
+  async function findPlaces() {
+    const todo = mapBooks().filter(b => !b.world && !Array.isArray(b.geo) && !b.placeTried).slice(0, 30); if (!todo.length) { toast('Nothing left to look up.'); return; }
+    $('map-info').textContent = 'Looking up ' + todo.length + ' book' + (todo.length === 1 ? '' : 's') + '…'; let n = 0;
+    for (const b of todo) {
+      const cur = find(b.id); if (!cur) continue;
+      try {
+        if (!cur.place) { const r = await fetch('https://openlibrary.org/search.json?limit=1&fields=place&title=' + encodeURIComponent(cur.title) + (cur.author ? '&author=' + encodeURIComponent(cur.author) : '')); const j = await r.json(); const pl = j && j.docs && j.docs[0] && j.docs[0].place; if (pl && pl.length) { for (const p of pl.slice(0, 4)) { const g = await geoPlace(p); if (g) { cur.place = p; cur.geo = g.c; n++; break; } } } }
+        else { const g = await geoPlace(cur.place); if (g) { cur.geo = g.c; n++; } }
+      } catch (e) {}
+      if (!cur.geo) cur.placeTried = 1;
+      await new Promise(r => setTimeout(r, 1100));
+    }
+    save(todo.map(b => find(b.id)).filter(Boolean)); toast(n ? 'Found places for ' + n + ' book' + (n === 1 ? '' : 's') + ' 🌍' : 'Couldn’t find places for those. Tap a book to add one.'); paintMap();
+  }
+  function addMapPhoto(file) {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); const x = c.getContext('2d'); if (!x) return; x.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      const nm = (prompt('Which world is this map for? (for example, the realm\'s name)', worldNames()[0] || '') || '').trim() || 'My map';
+      const maps = loadMaps(), m = {id: uid(), name: nm, img: c.toDataURL('image/jpeg', 0.78), w: c.width, h: c.height, pins: {}}; maps.push(m); saveMaps(maps); mapMode = m.id; paintMap(); toast('Map added. Tap a book, then the map, to pin it.'); };
+    img.onerror = () => toast('That photo didn’t open. Try another.'); img.src = url;
+  }
+  (function mapEvents() {
+    const box = $('map-box'), svg = $('map-svg'), P = new Map(); let moved = false, pinch = null;
+    svg.addEventListener('pointerdown', e => { svg.setPointerCapture && svg.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); moved = false; if (P.size === 2) { const a = [...P.values()]; pinch = {d: Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1])}; } });
+    svg.addEventListener('pointermove', e => { if (!P.has(e.pointerId) || !mapVB) return; const prev = P.get(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]);
+      if (P.size === 2 && pinch) { const a = [...P.values()], d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); if (d > 0 && pinch.d > 0) { const mid = toSvg({clientX: (a[0][0] + a[1][0]) / 2, clientY: (a[0][1] + a[1][1]) / 2}); zoomAt(pinch.d / d, mid[0], mid[1]); pinch.d = d; moved = true; } return; }
+      const box2 = svg.getBoundingClientRect(), dx = e.clientX - prev[0], dy = e.clientY - prev[1]; if (Math.abs(dx) + Math.abs(dy) > 1) moved = true; mapVB.x -= dx / (box2.width || 1) * mapVB.w; mapVB.y -= dy / (box2.height || 1) * mapVB.h; setVB(); });
+    const up = e => { P.delete(e.pointerId); if (P.size < 2) pinch = null; };
+    svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+    svg.addEventListener('wheel', e => { e.preventDefault(); const p = toSvg(e); zoomAt(e.deltaY > 0 ? 1.18 : 1 / 1.18, p[0], p[1]); }, {passive: false});
+    svg.addEventListener('click', e => {
+      if (moved) { moved = false; return; }
+      const pin = e.target.closest('.mpin'); if (pin) { mapCard(pin.getAttribute('data-pin').split(',')); return; }
+      const m = loadMaps().find(x => x.id === mapMode); if (m && mapPick) { const p = toSvg(e), maps = loadMaps(), mm = maps.find(x => x.id === m.id); mm.pins = mm.pins || {}; mm.pins[mapPick] = [+(p[0] / mm.w).toFixed(4), +(p[1] / mm.h).toFixed(4)]; saveMaps(maps); mapPick = null; paintMap(); return; }
+      $('map-card').hidden = true;
+    });
+    $('map-zin').addEventListener('click', () => zoomAt(1 / 1.5, mapVB.x + mapVB.w / 2, mapVB.y + mapVB.h / 2));
+    $('map-zout').addEventListener('click', () => zoomAt(1.5, mapVB.x + mapVB.w / 2, mapVB.y + mapVB.h / 2));
+    $('map-full').addEventListener('click', () => { mapFull = !mapFull; box.classList.toggle('full', mapFull); $('map-full').textContent = mapFull ? '✕' : '⤢'; $('map-full').setAttribute('aria-label', mapFull ? 'Close full screen' : 'Full screen'); setTimeout(() => mapBase && fitVB(mapBase.W, mapBase.H), 30); });
+    $('map-mode').addEventListener('click', e => { if (e.target.closest('#map-add')) { $('map-file').click(); return; } const b = e.target.closest('[data-mm]'); if (b) { mapMode = b.getAttribute('data-mm'); mapPick = null; paintMap(); } });
+    $('map-file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) addMapPhoto(f); });
+    $('map-all').addEventListener('change', e => { mapAll = e.target.checked; paintMap(); });
+    $('v-map').addEventListener('click', e => {
+      if (e.target.closest('#map-find')) { findPlaces(); return; }
+      if (e.target.closest('#map-del')) { if (!confirm('Remove this map photo and its pins? Her books stay on the shelf.')) return; saveMaps(loadMaps().filter(x => x.id !== mapMode)); mapMode = 'real'; paintMap(); return; }
+      if (e.target.closest('#mc-x')) { $('map-card').hidden = true; return; }
+      const mo = e.target.closest('[data-mo]'); if (mo) { const b = find(mo.getAttribute('data-mo')); if (b) openForm(b); return; }
+      const mu = e.target.closest('[data-mu]'); if (mu) { const maps = loadMaps(), mm = maps.find(x => x.id === mapMode); if (mm && mm.pins) { delete mm.pins[mu.getAttribute('data-mu')]; saveMaps(maps); paintMap(); } return; }
+      const mt = e.target.closest('[data-mt]'); if (mt) { const b = find(mt.getAttribute('data-mt')); if (b) { openForm(b); setTimeout(() => { const f = $('bookform'), el = f.querySelector(mapMode === 'fantasy' ? '[name="world"]' : '[name="place"]'); if (el) { el.scrollIntoView({block: 'center'}); el.focus(); } }, 60); } return; }
+      const mp = e.target.closest('[data-mp]'); if (mp) { mapPick = mapPick === mp.getAttribute('data-mp') ? null : mp.getAttribute('data-mp'); paintMap(); }
+    });
+    addEventListener('resize', () => { if (mapShown() && mapBase) setVB(); });
+    document.querySelector('[data-tab="map"]').addEventListener('click', () => paintMap());
+  })();
+
+  // ---- library check ----
+  const libGet = () => { try { return JSON.parse(localStorage.getItem(LIB_KEY) || '{}') || {}; } catch (e) { return {}; } };
+  const libKeyFrom = v => { v = String(v || '').trim(); const m = v.match(/libbyapp\.com\/(?:library|search)\/([a-z0-9-]+)/i) || v.match(/^([a-z0-9-]+)$/i) || v.match(/([a-z0-9-]+)\.overdrive\.com/i); return m ? m[1].toLowerCase() : ''; };
+  const libbyUrl = (key, b) => key ? 'https://libbyapp.com/search/' + key + '/search/query-' + encodeURIComponent((b.title + ' ' + (b.author || '')).trim()) + '/page-1' : 'https://www.overdrive.com/search?q=' + encodeURIComponent((b.title + ' ' + (b.author || '')).trim());
+  async function libStatus(key, b) {
+    try {
+      const r = await fetch('https://thunder.api.overdrive.com/v2/libraries/' + key + '/media?perPage=5&query=' + encodeURIComponent(b.title + ' ' + (b.author || '')));
+      if (!r.ok) return null; const j = await r.json(); const items = (j.items || []).filter(x => norm(x.title).indexOf(norm(b.title).slice(0, 12)) >= 0);
+      if (!items.length) return {t: 'Not at her library yet', c: 'no'};
+      const av = items.find(x => x.isAvailable); if (av) return {t: 'Free to borrow now' + (av.type && av.type.name ? ' (' + av.type.name.toLowerCase() + ')' : ''), c: 'yes'};
+      const w = Math.min(...items.map(x => +x.estimatedWaitDays || 999)); return {t: 'On the waitlist' + (w < 999 ? ', about ' + Math.max(1, Math.round(w / 7)) + ' week' + (Math.round(w / 7) > 1 ? 's' : '') : ''), c: 'wait'};
+    } catch (e) { return null; }
+  }
+  async function paintLib(only) {
+    const L = libGet(), key = L.key || '', list = only ? [only] : books.filter(b => b.status === 'tbr').sort((a, b) => (a.tbrOrder || 0) - (b.tbrOrder || 0));
+    $('lib-key').value = key; $('lib-help').textContent = key ? 'Checking ' + key + ' on Libby.' : 'Add her Libby library to see what’s free to borrow. Without it, the buttons search OverDrive instead.';
+    $('lib-list').innerHTML = list.length ? list.map(b => '<div class="lib-row"><div><b>' + esc(b.title) + '</b><small>' + esc(b.author || '') + '</small><small class="lib-st" data-ls="' + esc(b.id) + '">' + (key ? 'Checking…' : '') + '</small></div><a class="b" target="_blank" rel="noopener" href="' + esc(libbyUrl(key, b)) + '">' + (key ? 'Open in Libby' : 'Search OverDrive') + '</a></div>').join('') : '<p class="hint">Her TBR is empty.</p>';
+    if (!key) return;
+    for (const b of list.slice(0, 25)) { const s = await libStatus(key, b), el = document.querySelector('[data-ls="' + CSS.escape(b.id) + '"]'); if (el) { el.textContent = s ? s.t : 'Couldn’t check. Tap Open in Libby.'; el.className = 'lib-st ' + (s ? s.c : ''); } }
+  }
+  function openLib(b) { $('lib-dlg').showModal(); paintLib(b || null); }
+  $('lib-save').addEventListener('click', () => { const k = libKeyFrom($('lib-key').value); if ($('lib-key').value && !k) { $('lib-help').textContent = 'That doesn’t look like a Libby library. Paste the address from Libby, like libbyapp.com/library/yourlibrary.'; return; } try { localStorage.setItem(LIB_KEY, JSON.stringify({key: k})); } catch (e) {} paintLib(); });
+  $('lib-close').addEventListener('click', () => $('lib-dlg').close());
+  $('lib-open').addEventListener('click', () => openLib());
+
+  function eventNow(d) { d = d || new Date(); const md = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); return EVENTS.find(e => md >= e.from && md <= e.to) || null; }
+  function paintEvent() {
+    const el = $('pet-event'); if (!el) return; const ev = eventNow();
+    if (!ev) { el.hidden = true; return; }
+    const got = pet.giftDay === today();
+    el.hidden = false;
+    el.innerHTML = '<b>' + ev.emoji + ' ' + ev.name + '</b><span>Limited outfits are in the shop until ' + MONTHS[+ev.to.slice(0, 2) - 1] + ' ' + (+ev.to.slice(3)) + '. Open a gift each day for ' + ev.treat + '.</span><button type="button" class="b p" id="pet-gift"' + (got ? ' disabled' : '') + '>' + (got ? 'Gift opened today ✓' : 'Open today’s gift 🎁') + '</button>';
+  }
+  document.addEventListener('click', e => { if (!e.target.closest('#pet-gift')) return; const ev = eventNow(); if (!ev || pet.giftDay === today()) return; pet.giftDay = today(); pet.treats = Math.min(99, (pet.treats || 0) + 2); savePet(); paintEvent(); if (typeof paintPetDlg === 'function') paintPetDlg(); toast(pet.name + ' unwrapped 2 ' + ev.treat + '! ' + ev.emoji); });
+
+  // ---- Kindle highlights ----
+  const tnorm = s => norm(String(s || '').replace(/\(.*?\)|\[.*?\]/g, '').split(':')[0]);
+  function parseClippings(text) {
+    const out = [];
+    if (/<div[^>]+class=["']?noteText/i.test(text) || /class=["']?bookTitle/i.test(text)) {
+      const doc = new DOMParser().parseFromString(text, 'text/html'); const title = ((doc.querySelector('.bookTitle') || {}).textContent || '').trim(); let head = '';
+      doc.querySelectorAll('.noteHeading, .noteText').forEach(n => { if (n.classList.contains('noteHeading')) head = n.textContent; else { const t = n.textContent.trim(); if (t && !/^Note\b/i.test(head)) { const pg = (head.match(/Page\s+(\d+)/i) || [])[1]; out.push({book: title, t, p: pg ? +pg : 0}); } } });
+      return out;
+    }
+    text.replace(/\r/g, '').split(/\n?==========\n?/).forEach(chunk => {
+      const lines = chunk.split('\n').map(x => x.replace(/^﻿/, '')).filter((x, i, a) => i < a.length); const L = lines.filter(x => x.trim() !== '');
+      if (L.length < 3) return; const meta = L[1]; if (!/highlight|subrayado|surlignement|markierung/i.test(meta)) return;
+      const pg = (meta.match(/page\s+(\d+)|p[aá]gina\s+(\d+)/i) || []).slice(1).find(Boolean);
+      out.push({book: L[0].trim(), t: L.slice(2).join('\n').trim(), p: pg ? +pg : 0});
+    });
+    return out;
+  }
+  let khFound = null;
+  function matchBook(title) { const n = tnorm(title); if (!n) return null; return books.find(b => tnorm(b.title) === n) || books.find(b => { const m = tnorm(b.title); return m.length > 3 && (n.indexOf(m) === 0 || m.indexOf(n) === 0); }) || null; }
+  function khPreview(items) {
+    const by = new Map(), miss = new Map();
+    items.forEach(it => { const b = matchBook(it.book); if (!b) { miss.set(it.book, (miss.get(it.book) || 0) + 1); return; } const have = new Set((b.quotes || []).map(q => norm(q.t))); if (have.has(norm(it.t))) return; if (!by.has(b.id)) by.set(b.id, []); if (!by.get(b.id).some(x => norm(x.t) === norm(it.t))) by.get(b.id).push(it); });
+    khFound = by; const total = [...by.values()].reduce((t, a) => t + a.length, 0);
+    $('kh-body').innerHTML = (total ? '<p>Found <b>' + total + '</b> new highlight' + (total === 1 ? '' : 's') + ' for ' + by.size + ' of her books.</p><ul class="kh-list">' + [...by.entries()].map(([id, a]) => '<li>' + esc(find(id).title) + ' <small>' + a.length + '</small></li>').join('') + '</ul>' : '<p>No new highlights to add' + (items.length ? '. They may already be in her notes.' : '. That file had no highlights I could read.') + '</p>') + (miss.size ? '<p class="hint">Not on her shelf, so skipped: ' + [...miss.keys()].slice(0, 8).map(esc).join(', ') + (miss.size > 8 ? ' and ' + (miss.size - 8) + ' more' : '') + '.</p>' : '');
+    $('kh-add').hidden = !total; $('kh-add').textContent = 'Add ' + total + ' highlight' + (total === 1 ? '' : 's');
+    $('kh-dlg').showModal();
+  }
+  $('kh-file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const r = new FileReader(); r.onload = () => khPreview(parseClippings(String(r.result || ''))); r.readAsText(f); });
+  $('kh-add').addEventListener('click', () => { if (!khFound) return; const ch = []; khFound.forEach((a, id) => { const b = find(id); if (!b) return; b.quotes = (b.quotes || []).concat(a.map(x => ({t: x.t, p: x.p || 0, src: 'kindle'}))); ch.push(b); }); const n = [...khFound.values()].reduce((t, a) => t + a.length, 0); khFound = null; save(ch); $('kh-dlg').close(); if (typeof renderJournal === 'function') renderJournal(); toast(n + ' Kindle highlight' + (n === 1 ? '' : 's') + ' added ✍️'); });
+  $('kh-close').addEventListener('click', () => $('kh-dlg').close());
+  document.addEventListener('click', e => { if (e.target.closest('#kh-open')) $('kh-file').click(); });
+
   $('refresh-btn').addEventListener('click', async () => {
     const b = $('refresh-btn'); if (b.classList.contains('spin')) return; b.classList.add('spin');
     try { if (syncReady() && sync.uid && navigator.onLine && !syncBusy) await syncNow(true); } catch (e) {}
