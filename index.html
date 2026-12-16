@@ -1,10 +1,17 @@
 <!DOCTYPE html>
-<!-- build 2026-12-16 reading timer -->
+<!-- build 2026-12-16 home screen app and sync -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>My Reading Shelf</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Reading Shelf">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="claude:search" content="A personal reading tracker drawn as a tall black bookcase with labeled cubbies. Books stand upright as spines, using their cover photos: reading now, TBR, read, want to read, and a cubby for each series or collection. A second view shows which books are owned as physical or digital copies. Like a home library, a bookcase or a reading journal.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -506,6 +513,7 @@ details.more[open] summary{margin-bottom:10px}
   <button id="deco-btn">Decorate</button>
   <button id="share-btn">Share my shelf</button>
   <button id="fill-covers">Find missing covers</button>
+  <button id="sync-btn" hidden>☁️ Turn on sync</button>
   <button id="export">Download backup</button>
   <label>Restore backup<input type="file" id="import" accept=".json,application/json" hidden></label>
   <button id="wipe" style="color:#b8475d">Start over</button>
@@ -746,6 +754,22 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
 </dialog>
 <dialog id="wrapped" aria-label="My year Wrapped"></dialog>
 
+<dialog id="sync-dlg" aria-label="Sync">
+  <div style="padding:18px;display:flex;flex-direction:column;gap:12px">
+    <div class="dacts"><h2 style="margin:0">☁️ Sync</h2><button type="button" class="b" id="sync-close" style="margin-left:auto">Close</button></div>
+    <div id="sync-in" style="display:flex;flex-direction:column;gap:10px">
+      <p class="hint" style="margin:0">Sign in to save your shelf to the cloud. Sign in with the same email on your phone and laptop and they stay the same.</p>
+      <label class="f">Email<input type="email" id="sync-email" autocomplete="email" inputmode="email"></label>
+      <label class="f">Password<input type="password" id="sync-pw" autocomplete="current-password" minlength="6"></label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="b p" id="sync-signin">Sign in</button><button type="button" class="b" id="sync-create">Create account</button></div>
+    </div>
+    <div id="sync-on" hidden style="display:flex;flex-direction:column;gap:10px">
+      <p class="hint" style="margin:0" id="sync-who"></p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="b p" id="sync-run">Sync now</button><button type="button" class="b" id="sync-out">Sign out</button></div>
+    </div>
+    <div id="sync-msg" style="font-size:14px"></div>
+  </div>
+</dialog>
 <dialog id="room" aria-label="Reading room">
   <div id="room-scene"></div>
   <div style="padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center">
@@ -2085,11 +2109,13 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('wipe').addEventListener('click', () => {
     if (!confirm('Erase every book, your reading goal and your decorations on this phone? This can\'t be undone. Download a backup first if you want to keep anything.')) return;
     if (!confirm('Are you sure? Your shelf will be empty.')) return;
-    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo', KEY + '.lore', KEY + '.season', KEY + '.sound', KEY + '.pet', KEY + '.badges', KEY + '.room', KEY + '.time'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo', KEY + '.lore', KEY + '.season', KEY + '.sound', KEY + '.pet', KEY + '.badges', KEY + '.room', KEY + '.time', KEY + '.sync'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
     location.reload();
   });
   $('export').addEventListener('click', () => {
-    const text = JSON.stringify(books, null, 2), name = 'reading-shelf-backup-' + today() + '.json';
+    const extras = {};
+    ['.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time'].forEach(k => { const v = localStorage.getItem(KEY + k); if (v != null) extras[k] = v; });
+    const text = JSON.stringify({app: 'reading-shelf', v: 2, saved: new Date().toISOString(), books, extras}, null, 2), name = 'reading-shelf-backup-' + today() + '.json';
     const url = URL.createObjectURL(new Blob([text], {type: 'application/json'}));
     const a = document.createElement('a'); a.href = url; a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
@@ -2100,7 +2126,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const r = new FileReader();
     r.onload = () => {
       try {
-        const data = JSON.parse(r.result);
+        const raw = JSON.parse(r.result), full = raw && !Array.isArray(raw) && raw.app === 'reading-shelf';
+        const data = full ? raw.books : raw;
         if (!Array.isArray(data)) throw new Error('bad');
         const changed = [];
         data.forEach(d => {
@@ -2111,7 +2138,11 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
           changed.push(d);
         });
         save(changed);
-        showSync('Restored ' + changed.length + ' books from the backup.');
+        if (full && raw.extras && typeof raw.extras === 'object') {
+          Object.keys(raw.extras).forEach(k => { if (/^\.[a-z]+$/.test(k) && typeof raw.extras[k] === 'string') { try { localStorage.setItem(KEY + k, raw.extras[k]); } catch (er) {} } });
+          showSync('Restored ' + changed.length + ' books and everything else. Reloading…');
+          setTimeout(() => location.reload(), 1200);
+        } else showSync('Restored ' + changed.length + ' books from the backup.');
       } catch (err) { showSync("That file doesn't look like a Reading Shelf backup."); }
       e.target.value = '';
     };
@@ -2894,7 +2925,111 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     }
     showSync('Added ' + n + ' of ' + missing.length + ' missing covers.' + (n < missing.length ? ' Add the rest with a photo.' : ''));
   });
+  // ---- cloud sync (Supabase) ----
+  const SB_URL = '', SB_KEY = '';
+  const SYNC_KEYS = ['', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time'];
+  let sync = {};
+  try { sync = JSON.parse(localStorage.getItem(KEY + '.sync')) || {}; } catch (e) {}
+  const protoSet = Storage.prototype.setItem, rawSet = (k, v) => protoSet.call(localStorage, k, v);
+  const saveSync = () => { try { rawSet(KEY + '.sync', JSON.stringify(sync)); } catch (e) {} };
+  let syncTimer = null, syncBusy = false, applying = false;
+  const syncReady = () => !!(SB_URL && SB_KEY);
+  try { Storage.prototype.setItem = function (k, v) { protoSet.call(this, k, v); if (this === localStorage && !applying && typeof k === 'string' && k.indexOf(KEY) === 0 && k !== KEY + '.sync' && sync.uid) { sync.dirty = true; saveSync(); clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 3000); } }; } catch (e) {}
+  function snapshot() { const o = {}; SYNC_KEYS.forEach(k => { const v = localStorage.getItem(KEY + k); if (v != null) o[k] = v; }); return o; }
+  async function sbAuth(path, body) {
+    const r = await fetch(SB_URL + '/auth/v1/' + path, {method: 'POST', headers: {apikey: SB_KEY, 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error_description || j.msg || j.message || 'Sign-in failed');
+    return j;
+  }
+  function keepSession(j) { if (j && j.access_token) { sync.at = j.access_token; sync.rt = j.refresh_token; sync.exp = Date.now() + (j.expires_in || 3600) * 1000 - 60000; sync.uid = j.user && j.user.id; sync.email = j.user && j.user.email; saveSync(); } }
+  async function token() {
+    if (!sync.rt) throw new Error('signed out');
+    if (sync.at && Date.now() < sync.exp) return sync.at;
+    keepSession(await sbAuth('token?grant_type=refresh_token', {refresh_token: sync.rt}));
+    return sync.at;
+  }
+  async function sbRest(method, query, body) {
+    const r = await fetch(SB_URL + '/rest/v1/shelf' + query, {method, headers: {apikey: SB_KEY, Authorization: 'Bearer ' + await token(), 'Content-Type': 'application/json', Prefer: method === 'POST' ? 'resolution=merge-duplicates,return=minimal' : 'return=representation'}, body: body ? JSON.stringify(body) : undefined});
+    if (!r.ok) throw new Error('Cloud error ' + r.status);
+    return method === 'GET' ? r.json() : null;
+  }
+  function mergeBooks(localRaw, remoteRaw) {
+    let a = [], b = []; try { a = JSON.parse(localRaw || '[]'); } catch (e) {} try { b = JSON.parse(remoteRaw || '[]'); } catch (e) {}
+    const byId = {}; b.forEach(x => { if (x && x.id) byId[x.id] = x; }); a.forEach(x => { if (x && x.id) byId[x.id] = x; });
+    return JSON.stringify(Object.values(byId));
+  }
+  function applyRemote(data) { applying = true; try { SYNC_KEYS.forEach(k => { if (typeof data[k] === 'string') rawSet(KEY + k, data[k]); }); } finally { applying = false; } }
+  async function syncNow(manual) {
+    if (!syncReady() || !sync.uid || syncBusy || !navigator.onLine) { paintSync(); return; }
+    syncBusy = true; paintSync('Syncing…');
+    try {
+      const rows = await sbRest('GET', '?select=data,updated_at&user_id=eq.' + sync.uid);
+      const row = rows[0]; let merged = false;
+      if (row && row.updated_at !== sync.last) {
+        if (sync.dirty) {
+          const mine = snapshot(), m2 = Object.assign({}, row.data, mine); m2[''] = mergeBooks(mine[''], row.data['']);
+          applyRemote(m2); merged = true;
+        } else { applyRemote(row.data); sync.last = row.updated_at; sync.at2 = Date.now(); saveSync(); syncBusy = false; location.reload(); return; }
+      }
+      if (sync.dirty || !row) {
+        const now = new Date().toISOString();
+        await sbRest('POST', '', {user_id: sync.uid, data: snapshot(), updated_at: now});
+        sync.last = now; sync.dirty = false;
+        if (merged) { saveSync(); syncBusy = false; location.reload(); return; }
+      }
+      sync.at2 = Date.now(); saveSync(); paintSync();
+      if (manual) toast('Shelf synced ☁️');
+    } catch (e) { paintSync(/signed out|401|invalid/i.test(e.message) ? 'Signed out of sync. Sign in again.' : 'Couldn’t sync just now. It’ll try again.'); }
+    syncBusy = false;
+  }
+  function ago(t) { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago'; }
+  function paintSync(msg) {
+    const el = $('sync'), btn = $('sync-btn'); if (!el || !btn) return;
+    btn.hidden = !syncReady();
+    if (!syncReady()) return;
+    btn.textContent = sync.uid ? '☁️ Sync' : '☁️ Turn on sync';
+    el.textContent = msg || (sync.uid ? 'Synced' + (sync.at2 ? ' ' + ago(sync.at2) : '') + ' as ' + (sync.email || 'you') + '.' + (sync.dirty ? ' Changes waiting to sync.' : '') : 'Saved on this phone. Turn on sync to keep it the same on every device.');
+  }
+  function paintSyncDlg(msg) {
+    const on = !!sync.uid;
+    $('sync-in').hidden = on; $('sync-on').hidden = !on;
+    $('sync-who').textContent = on ? 'Signed in as ' + (sync.email || '') + '. Your shelf saves to the cloud and matches on every device where you sign in.' : '';
+    $('sync-msg').textContent = msg || '';
+  }
+  async function signIn(create) {
+    const email = $('sync-email').value.trim(), pw = $('sync-pw').value;
+    if (!email || pw.length < 6) { paintSyncDlg('Enter your email and a password of at least 6 letters.'); return; }
+    paintSyncDlg(create ? 'Creating your account…' : 'Signing in…');
+    try {
+      if (create) {
+        const j = await sbAuth('signup', {email, password: pw});
+        if (!j.access_token) { paintSyncDlg('Check your email and tap the confirm link once. Then come back here and tap Sign in.'); return; }
+        keepSession(j);
+      } else keepSession(await sbAuth('token?grant_type=password', {email, password: pw}));
+      $('sync-pw').value = '';
+      sync.dirty = true; saveSync(); paintSyncDlg('Signed in. Syncing your shelf…');
+      await syncNow(true); paintSyncDlg();
+    } catch (e) { paintSyncDlg(/confirm/i.test(e.message) ? 'Please confirm your email first. The link is in your inbox.' : /invalid/i.test(e.message) ? 'That email and password don’t match. Try again, or create an account.' : e.message); }
+  }
+  if (syncReady()) {
+    $('sync-btn').addEventListener('click', () => { paintSyncDlg(); $('sync-dlg').showModal(); });
+    $('sync-close').addEventListener('click', () => $('sync-dlg').close());
+    $('sync-signin').addEventListener('click', () => signIn(false));
+    $('sync-create').addEventListener('click', () => signIn(true));
+    $('sync-run').addEventListener('click', () => syncNow(true));
+    $('sync-out').addEventListener('click', () => { sync = {}; saveSync(); paintSyncDlg(); paintSync(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); });
+    window.addEventListener('online', () => syncNow());
+    setInterval(() => syncNow(), 120000);
+    setTimeout(() => syncNow(), 800);
+  }
+  paintSync();
+
 }
+
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') { window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); }); }
 </script>
 </body>
 </html>
