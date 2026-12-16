@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-16 no sync jumps -->
+<!-- build 2026-12-16 refresh button -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -29,6 +29,10 @@ body{background:var(--wall);color:var(--ink);font:16px/1.5 Inter,system-ui,-appl
 .hero{max-width:1000px;margin:0 auto;padding:18px 16px 8px}
 .hero .panel{position:relative;overflow:hidden;border-radius:24px;padding:20px 18px 18px;background:linear-gradient(140deg,color-mix(in srgb,var(--accent) 26%,var(--card)) 0%,var(--card) 62%);box-shadow:0 10px 28px rgba(0,0,0,.18)}
 @supports not (background:color-mix(in srgb,red 50%,blue)){.hero .panel{background:var(--card)}.now,.stat,.side #goalbox{background:rgba(127,127,127,.12)!important}}
+.hero .hello,.hero h1{padding-right:46px}
+.refresh-btn{position:absolute;top:12px;right:12px;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:color-mix(in srgb,var(--accent) 22%,var(--card));color:var(--cardink,inherit);font-size:22px;line-height:1;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+.refresh-btn.spin{animation:rfspin .8s linear infinite}
+@keyframes rfspin{to{transform:rotate(360deg)}}
 .hero .panel::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,#e0a526 30%,transparent),transparent 70%);pointer-events:none}
 .hero .hello{font-size:14px;color:var(--cardmuted);letter-spacing:.02em}
 .hero h1{margin:2px 0 16px;font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(30px,7vw,44px);line-height:1.05;color:var(--cardink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
@@ -62,6 +66,7 @@ body{background:var(--wall);color:var(--ink);font:16px/1.5 Inter,system-ui,-appl
 <div id="scene-top" class="scene-band" aria-hidden="true"></div>
 <header class="hero">
   <div class="panel">
+    <button type="button" class="refresh-btn" id="refresh-btn" aria-label="Refresh the page" title="Refresh">↻</button>
     <div class="hello" id="greet">Hello</div>
     <h1 id="shelf-name" title="Tap to rename your shelf"><span id="shelf-title">My Reading Shelf</span><span class="pen" aria-hidden="true">✎</span></h1>
     <div class="hgrid">
@@ -3125,7 +3130,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 16, 5:40 PM';
+  const APP_BUILD = 'Dec 16, 5:50 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
@@ -3212,6 +3217,12 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     setTimeout(() => syncNow(), 800);
   }
   paintSync();
+  $('refresh-btn').addEventListener('click', async () => {
+    const b = $('refresh-btn'); if (b.classList.contains('spin')) return; b.classList.add('spin');
+    try { if (syncReady() && sync.uid && navigator.onLine && !syncBusy) await syncNow(true); } catch (e) {}
+    try { const r = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {}
+    uiReload();
+  });
 
 }
 
