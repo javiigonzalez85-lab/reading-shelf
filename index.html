@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-16 shelf header on bookcase only -->
+<!-- build 2026-12-16 settings and color schemes -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -19,6 +19,22 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--wall:#2a2622;--floor:#5a4430;--ink:#f1ebe4;--muted:#b3a79b;--case:#0f0f10;--case2:#1c1c1e;--inside:#08080a;--board:#222224;--accent:#e98aa0;--card:#22282a;--cardink:#f1ece6;--cardmuted:#a59d95;--line:#3a4245;--field:#1a1f21}}
 :root[data-theme="dark"]{color-scheme:dark;--wall:#2a2622;--floor:#5a4430;--ink:#f1ebe4;--muted:#b3a79b;--case:#0f0f10;--case2:#1c1c1e;--inside:#08080a;--board:#222224;--accent:#e98aa0;--card:#22282a;--cardink:#f1ece6;--cardmuted:#a59d95;--line:#3a4245;--field:#1a1f21}
 :root[data-theme="light"]{color-scheme:light}
+/* cozy color schemes (season themes win while on) */
+:root[data-palette="candle"]:not([data-season]){--wall:#f6ead6;--floor:#c99b66;--ink:#2e2117;--muted:#7a6450;--case:#3a2618;--case2:#47301f;--inside:#1c120b;--board:#3f2a1b;--accent:#a8621c;--card:#fffaf1;--cardink:#2e2117;--cardmuted:#7a6450;--line:#ecdcc3;--field:#fbf3e6}
+@media (prefers-color-scheme: dark){:root[data-palette="candle"]:not([data-season]):not([data-theme="light"]){--wall:#241a12;--floor:#5a3f26;--ink:#f6e8d4;--muted:#c2a98c;--case:#140d08;--case2:#20160e;--inside:#0a0604;--board:#1a120c;--accent:#f0a654;--card:#2e231a;--cardink:#f6e8d4;--cardmuted:#bfa68a;--line:#44362a;--field:#211912}}
+:root[data-palette="candle"][data-theme="dark"]:not([data-season]){--wall:#241a12;--floor:#5a3f26;--ink:#f6e8d4;--muted:#c2a98c;--case:#140d08;--case2:#20160e;--inside:#0a0604;--board:#1a120c;--accent:#f0a654;--card:#2e231a;--cardink:#f6e8d4;--cardmuted:#bfa68a;--line:#44362a;--field:#211912}
+:root[data-palette="cottage"]:not([data-season]){--wall:#eef0e6;--floor:#b9a888;--ink:#263026;--muted:#66705f;--case:#4a5a43;--case2:#566850;--inside:#1f281c;--board:#3f4d39;--accent:#567a4a;--card:#fbfbf6;--cardink:#263026;--cardmuted:#66705f;--line:#dde2d2;--field:#f5f6ef}
+@media (prefers-color-scheme: dark){:root[data-palette="cottage"]:not([data-season]):not([data-theme="light"]){--wall:#1e241d;--floor:#4a4434;--ink:#e8eee2;--muted:#a9b59f;--case:#10150f;--case2:#1a2119;--inside:#070a07;--board:#151b14;--accent:#9cc28b;--card:#262d25;--cardink:#e8eee2;--cardmuted:#a2ae98;--line:#38432f;--field:#1a2019}}
+:root[data-palette="cottage"][data-theme="dark"]:not([data-season]){--wall:#1e241d;--floor:#4a4434;--ink:#e8eee2;--muted:#a9b59f;--case:#10150f;--case2:#1a2119;--inside:#070a07;--board:#151b14;--accent:#9cc28b;--card:#262d25;--cardink:#e8eee2;--cardmuted:#a2ae98;--line:#38432f;--field:#1a2019}
+:root[data-palette="cafe"]:not([data-season]){--wall:#efe4d8;--floor:#a87b57;--ink:#2f221b;--muted:#7b6556;--case:#4b3226;--case2:#5a3d2e;--inside:#1e130d;--board:#43291e;--accent:#9c5f3c;--card:#fff9f3;--cardink:#2f221b;--cardmuted:#7b6556;--line:#e5d6c6;--field:#f8f1e9}
+@media (prefers-color-scheme: dark){:root[data-palette="cafe"]:not([data-season]):not([data-theme="light"]){--wall:#231a15;--floor:#4f3727;--ink:#f2e6da;--muted:#c0a796;--case:#120c09;--case2:#1d1410;--inside:#080504;--board:#181009;--accent:#d89a6c;--card:#2d231d;--cardink:#f2e6da;--cardmuted:#b89f8d;--line:#45362c;--field:#1f1813}}
+:root[data-palette="cafe"][data-theme="dark"]:not([data-season]){--wall:#231a15;--floor:#4f3727;--ink:#f2e6da;--muted:#c0a796;--case:#120c09;--case2:#1d1410;--inside:#080504;--board:#181009;--accent:#d89a6c;--card:#2d231d;--cardink:#f2e6da;--cardmuted:#b89f8d;--line:#45362c;--field:#1f1813}
+:root[data-palette="rainy"]:not([data-season]){--wall:#e7ebef;--floor:#a9b4bd;--ink:#1f2830;--muted:#5f6c78;--case:#3b4752;--case2:#46535f;--inside:#161d24;--board:#333f49;--accent:#4f7fa3;--card:#fbfcfd;--cardink:#1f2830;--cardmuted:#5f6c78;--line:#d6dde3;--field:#f2f5f7}
+@media (prefers-color-scheme: dark){:root[data-palette="rainy"]:not([data-season]):not([data-theme="light"]){--wall:#1b2127;--floor:#3a4550;--ink:#e6edf2;--muted:#a3b0bb;--case:#0d1115;--case2:#171d23;--inside:#060809;--board:#12171c;--accent:#86b3d6;--card:#242c33;--cardink:#e6edf2;--cardmuted:#9eabb6;--line:#36424d;--field:#182026}}
+:root[data-palette="rainy"][data-theme="dark"]:not([data-season]){--wall:#1b2127;--floor:#3a4550;--ink:#e6edf2;--muted:#a3b0bb;--case:#0d1115;--case2:#171d23;--inside:#060809;--board:#12171c;--accent:#86b3d6;--card:#242c33;--cardink:#e6edf2;--cardmuted:#9eabb6;--line:#36424d;--field:#182026}
+:root[data-palette="plum"]:not([data-season]){--wall:#efe7ee;--floor:#b9977a;--ink:#2a1f2a;--muted:#74637a;--case:#3d2540;--case2:#4a2e4e;--inside:#1a0f1b;--board:#36203a;--accent:#7d3d86;--card:#fffbfe;--cardink:#2a1f2a;--cardmuted:#74637a;--line:#e3d6e2;--field:#f8f2f7}
+@media (prefers-color-scheme: dark){:root[data-palette="plum"]:not([data-season]):not([data-theme="light"]){--wall:#231a24;--floor:#4e3a3e;--ink:#f1e7f2;--muted:#bba8bf;--case:#120b13;--case2:#1d131e;--inside:#080409;--board:#170e18;--accent:#e0b24a;--card:#2c222d;--cardink:#f1e7f2;--cardmuted:#b4a1b8;--line:#463848;--field:#1f1720}}
+:root[data-palette="plum"][data-theme="dark"]:not([data-season]){--wall:#231a24;--floor:#4e3a3e;--ink:#f1e7f2;--muted:#bba8bf;--case:#120b13;--case2:#1d131e;--inside:#080409;--board:#170e18;--accent:#e0b24a;--card:#2c222d;--cardink:#f1e7f2;--cardmuted:#b4a1b8;--line:#463848;--field:#1f1720}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;padding:0}
 body{background:var(--wall);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
@@ -29,13 +45,15 @@ body{background:var(--wall);color:var(--ink);font:16px/1.5 Inter,system-ui,-appl
 .hero{max-width:1000px;margin:0 auto;padding:18px 16px 8px}
 .hero .panel{position:relative;overflow:hidden;border-radius:24px;padding:20px 18px 18px;background:linear-gradient(140deg,color-mix(in srgb,var(--accent) 26%,var(--card)) 0%,var(--card) 62%);box-shadow:0 10px 28px rgba(0,0,0,.18)}
 @supports not (background:color-mix(in srgb,red 50%,blue)){.hero .panel{background:var(--card)}.now,.stat,.side #goalbox{background:rgba(127,127,127,.12)!important}}
-.hero .hello,.hero h1{padding-right:46px}
+.hero .hello,.hero h1{padding-right:96px}
 .refresh-btn{position:absolute;top:12px;right:12px;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:color-mix(in srgb,var(--accent) 22%,var(--card));color:var(--cardink,inherit);font-size:22px;line-height:1;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.15)}
 .refresh-btn.spin{animation:rfspin .8s linear infinite}
+.refresh-btn.gear-btn{right:60px;font-size:20px}
 body.offcase .hero{padding:0;height:0}
 body.offcase .hero .panel{padding:0;background:none;box-shadow:none;overflow:visible;border-radius:0}
 body.offcase .hero .panel::after,body.offcase .hero .hello,body.offcase .hero h1,body.offcase .hero .hgrid{display:none}
 body.offcase .refresh-btn{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:30}
+body.offcase .refresh-btn.gear-btn{right:60px}
 @keyframes rfspin{to{transform:rotate(360deg)}}
 .hero .panel::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,#e0a526 30%,transparent),transparent 70%);pointer-events:none}
 .hero .hello{font-size:14px;color:var(--cardmuted);letter-spacing:.02em}
@@ -66,10 +84,12 @@ body.offcase .refresh-btn{position:fixed;top:calc(10px + env(safe-area-inset-top
 .hero .apps{margin-top:0}
 .hero .apps button{flex:1 1 140px;background:var(--case);color:#fff;padding:10px 12px}
 </style>
+<script id="pal-early">try{var pp=localStorage.getItem("readingShelf.v1.palette");if(pp&&pp!=="classic")document.documentElement.setAttribute("data-palette",pp)}catch(e){}</script>
 <div id="scene-l" class="scene-side l" aria-hidden="true"></div><div id="scene-r" class="scene-side r" aria-hidden="true"></div>
 <div id="scene-top" class="scene-band" aria-hidden="true"></div>
 <header class="hero">
   <div class="panel">
+    <button type="button" class="refresh-btn gear-btn" id="set-open" aria-label="Settings" title="Settings">⚙︎</button>
     <button type="button" class="refresh-btn" id="refresh-btn" aria-label="Refresh the page" title="Refresh">↻</button>
     <div class="hello" id="greet">Hello</div>
     <h1 id="shelf-name" title="Tap to rename your shelf"><span id="shelf-title">My Reading Shelf</span><span class="pen" aria-hidden="true">✎</span></h1>
@@ -125,6 +145,17 @@ nav .new svg{width:30px;height:30px;padding:12px;box-sizing:content-box;backgrou
 .spoil{font-size:12px;color:var(--cardmuted);margin:4px 0 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .spoil button{all:unset;cursor:pointer;color:var(--accent);font-weight:600}
 .lore .tagadd input.sm{flex:0 0 64px}
+/* settings */
+.set-in{padding:18px;display:flex;flex-direction:column;gap:6px}
+.set-sec{font:700 12px Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--cardmuted);margin:12px 4px 2px}
+.set-row{display:flex;gap:12px;align-items:center;text-align:left;width:100%;border:0;border-radius:14px;padding:12px;background:color-mix(in srgb,var(--cardink) 6%,transparent);color:var(--cardink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;box-sizing:border-box}
+.set-row>span{font-size:20px;width:26px;text-align:center;flex:none}
+.set-row b{font-weight:600}.set-row small{display:block;font-weight:400;font-size:12.5px;color:var(--cardmuted);margin-top:2px}
+/* palettes */
+.pal-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}
+.pal-row button{border:2px solid transparent;border-radius:12px;padding:8px 6px;background:var(--card);color:var(--cardink);font:600 12px Inter,system-ui,sans-serif;cursor:pointer;display:flex;flex-direction:column;gap:6px;align-items:center}
+.pal-row button.on{border-color:var(--accent)}
+.pal-row i{display:flex;gap:3px}.pal-row i b{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
 /* wrapped */
 /* book map */
 .map-h{margin:4px 0 8px}
@@ -540,10 +571,10 @@ details.more[open] summary{margin-bottom:10px}
   <div class="view" id="v-year"></div>
   <div class="view" id="v-journal"></div>
   <div class="view" id="v-map" style="display:none">
-    <h2 class="map-h">Where her books took her</h2>
+    <h2 class="map-h">Where your books took you</h2>
     <div class="map-mode" id="map-mode"></div>
-    <label class="map-allw"><input type="checkbox" id="map-all"> Show every book, not just the ones she read</label>
-    <div class="map-box" id="map-box"><svg id="map-svg" role="img" aria-label="Map of where her books are set"></svg>
+    <label class="map-allw"><input type="checkbox" id="map-all"> Show every book, not just the ones you read</label>
+    <div class="map-box" id="map-box"><svg id="map-svg" role="img" aria-label="Map of where your books are set"></svg>
       <div class="map-ctl"><button type="button" id="map-zin" aria-label="Zoom in">+</button><button type="button" id="map-zout" aria-label="Zoom out">−</button><button type="button" id="map-full" aria-label="Full screen">⤢</button></div>
       <div class="map-card" id="map-card" hidden></div></div>
     <p class="map-info" id="map-info"></p>
@@ -583,7 +614,7 @@ details.more[open] summary{margin-bottom:10px}
     <div id="pet-msg" style="font-size:14px;text-align:center;color:var(--cardink)"></div>
     <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap" id="pet-which"></div>
     <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="b p" id="pet-feed">Feed a treat 🍪</button><button type="button" class="b" id="pet-pat">Give pets 💕</button><button type="button" class="b" id="pet-room">Reading room 🛋️</button></div>
-    <div style="font-size:12px;color:var(--cardmuted);text-align:center">She earns treats by reading: 1 for each day she reads, 1 when she updates her page, 3 when she finishes a book, 1 for 5+ minutes in the reading room, and 5 bonus treats for every 7-day streak.</div>
+    <div style="font-size:12px;color:var(--cardmuted);text-align:center">You earn treats by reading: 1 for each day you read, 1 when you update your page, 3 when you finish a book, 1 for 5+ minutes in the reading room, and 5 bonus treats for every 7-day streak.</div>
     <details class="more" open><summary>Outfit shop</summary><div class="shop" id="pet-shop"></div></details>
     <details class="more"><summary>Change buddy</summary>
       <div style="display:flex;flex-direction:column;gap:10px">
@@ -608,15 +639,30 @@ details.more[open] summary{margin-bottom:10px}
 <div class="foot">
   <span id="sync" style="flex:1;min-width:220px">Saved on this phone. Download a backup now and then.</span>
   <button data-add="coll">+ New collection cubby</button>
-  <button id="deco-btn">Decorate</button>
   <button id="share-btn">Share my shelf</button>
-  <button id="fill-covers">Find missing covers</button>
   <button id="lib-open">📚 Library check</button>
-  <button id="sync-btn" hidden>☁️ Turn on sync</button>
-  <button id="export">Download backup</button>
-  <label>Restore backup<input type="file" id="import" accept=".json,application/json" hidden></label>
-  <button id="wipe" style="color:#b8475d">Start over</button>
+  <button id="set-open2">⚙︎ Settings</button>
 </div>
+<dialog id="set-dlg" aria-label="Settings"><div class="set-in">
+  <div class="dacts"><h2 style="margin:0">Settings</h2><button type="button" class="b" id="set-close" style="margin-left:auto">Done</button></div>
+  <div class="set-sec">Look</div>
+  <div class="set-row" style="cursor:default;flex-direction:column;align-items:stretch"><b>Color scheme<small>Cozy colors for the whole app, in light and dark mode. A season theme from Decorate shows instead while it is on.</small></b><div class="pal-row" id="pal-row"></div></div>
+  <button type="button" class="set-row" id="set-tabs"><span>🔖</span><b>Tab colors<small>Name the colored page tabs for your quotes</small></b></button>
+  <button type="button" class="set-row" id="deco-btn"><span>🎨</span><b>Decorate and seasons<small>Shelf decor, season themes and scenery</small></b></button>
+  <div class="set-sec">Reading</div>
+  <button type="button" class="set-row" id="set-name"><span>✎</span><b>Shelf name<small id="set-name-v"></small></b></button>
+  <button type="button" class="set-row" id="set-goal"><span>🎯</span><b>Reading goal<small id="set-goal-v"></small></b></button>
+  <button type="button" class="set-row" id="set-sound"><span>🔔</span><b>Sounds<small id="set-sound-v"></small></b></button>
+  <button type="button" class="set-row" id="fill-covers"><span>🖼️</span><b>Find missing covers<small>Look up pictures for books without one</small></b></button>
+  <div class="set-sec">Sync and backup</div>
+  <button type="button" class="set-row" id="sync-btn" hidden>☁️ Turn on sync</button>
+  <p class="hint" id="set-sync-v" style="margin:0 4px"></p>
+  <button type="button" class="set-row" id="export"><span>⬇️</span><b>Download backup<small>Save a copy of everything to this device</small></b></button>
+  <label class="set-row"><span>⬆️</span><b>Restore backup<small>Load a backup file you saved before</small></b><input type="file" id="import" accept=".json,application/json" hidden></label>
+  <div class="set-sec">Danger zone</div>
+  <button type="button" class="set-row" id="wipe" style="color:#b8475d"><span>🗑️</span><b>Start over<small>Erase this shelf on this device</small></b></button>
+  <p class="hint" id="set-ver" style="text-align:center;margin:6px 0 0"></p>
+</div></dialog>
 <div id="scene-bot" class="scene-band" aria-hidden="true"></div>
 
 <style>
@@ -859,7 +905,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
 <dialog id="wrapped" aria-label="My year Wrapped"></dialog>
 <dialog id="lib-dlg" aria-label="Library check"><div class="lib-in">
   <div class="dacts"><h2 style="margin:0">Free at the library?</h2><button type="button" class="b" id="lib-close" style="margin-left:auto">Close</button></div>
-  <label class="f">Her Libby library<span style="display:flex;gap:8px"><input type="text" id="lib-key" placeholder="Paste libbyapp.com/library/… or its short name" autocomplete="off" style="flex:1"><button type="button" class="b p" id="lib-save">Save</button></span></label>
+  <label class="f">Your Libby library<span style="display:flex;gap:8px"><input type="text" id="lib-key" placeholder="Paste libbyapp.com/library/… or its short name" autocomplete="off" style="flex:1"><button type="button" class="b p" id="lib-save">Save</button></span></label>
   <p class="hint" id="lib-help"></p><div id="lib-list"></div></div></dialog>
 <dialog id="kh-dlg" aria-label="Kindle highlights"><div class="lib-in">
   <div class="dacts"><h2 style="margin:0">Kindle highlights</h2><button type="button" class="b" id="kh-close" style="margin-left:auto">Close</button></div>
@@ -1932,7 +1978,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     h += '<div class="cal-head"><button type="button" data-cal="-1" aria-label="Previous month">‹</button><b>' + MONTHS[m] + ' ' + y + '</b><button type="button" data-cal="1" aria-label="Next month">›</button></div><div class="cal">' + ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(x => '<small>' + x + '</small>').join('');
     for (let i = 0; i < first; i++) h += '<span></span>';
     for (let dd = 1; dd <= n; dd++) { const k = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(dd).padStart(2, '0'); h += '<button type="button" data-day="' + k + '" class="' + (readDays.indexOf(k) >= 0 ? 'on' : '') + (k === td ? ' td' : '') + '"' + (k > td ? ' disabled' : '') + '>' + dd + '</button>'; }
-    h += '</div><p class="hint" style="margin-top:6px">Days fill in when she updates her page or finishes a book. Tap a day to add or remove it.</p>';
+    h += '</div><p class="hint" style="margin-top:6px">Days fill in when you update your page or finish a book. Tap a day to add or remove it.</p>';
     const card = bingo[reviewYear] || {};
     const done = i => i === 12 || (card[i] && find(card[i]));
     const lines = LINES.filter(L => L.every(done)).length;
@@ -1941,8 +1987,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     h += '<div class="yr-sec">Reading time ⏱️</div><div class="streak"><div><b>' + fmtMin(tt.week) + '</b><span>this week</span></div><div><b>' + fmtMin(tt.month) + '</b><span>this month</span></div><div><b>' + fmtMin(tt.year) + '</b><span>in ' + reviewYear + '</span></div></div>';
     const byBook = {}; timeLog().forEach(x => { if (x.t && x.d.slice(0, 4) === String(reviewYear)) byBook[x.t] = (byBook[x.t] || 0) + (+x.s || 0); });
     const top = Object.keys(byBook).sort((a, b) => byBook[b] - byBook[a]).slice(0, 3);
-    h += top.length ? '<p class="hint" style="margin-top:6px">Most time with: ' + top.map(k => esc(k) + ' (' + fmtMin(byBook[k]) + ')').join(', ') + '</p>' : '<p class="hint" style="margin-top:6px">Use Start and End in the reading room to time her reading.</p>';
-    h += '<div class="yr-sec">' + reviewYear + ' Wrapped ✨</div><p class="hint" style="margin:0 0 8px">Her year in books as a tap-through story.</p><button type="button" class="yrbtn p" id="wrapped-open">Play my Wrapped</button>';
+    h += top.length ? '<p class="hint" style="margin-top:6px">Most time with: ' + top.map(k => esc(k) + ' (' + fmtMin(byBook[k]) + ')').join(', ') + '</p>' : '<p class="hint" style="margin-top:6px">Use Start and End in the reading room to time your reading.</p>';
+    h += '<div class="yr-sec">' + reviewYear + ' Wrapped ✨</div><p class="hint" style="margin:0 0 8px">Your year in books as a tap-through story.</p><button type="button" class="yrbtn p" id="wrapped-open">Play my Wrapped</button>';
     h += '<div class="yr-sec">Monthly wrap-up</div><p class="hint" style="margin:0 0 8px">A picture of the month’s reads to save or post.</p><button type="button" class="yrbtn p" id="wrap-open">Make my wrap-up</button>';
     return h;
   }
@@ -2338,12 +2384,12 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('wipe').addEventListener('click', () => {
     if (!confirm('Erase every book, your reading goal and your decorations on this phone? This can\'t be undone. Download a backup first if you want to keep anything.')) return;
     if (!confirm('Are you sure? Your shelf will be empty.')) return;
-    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo', KEY + '.lore', KEY + '.season', KEY + '.sound', KEY + '.pet', KEY + '.badges', KEY + '.room', KEY + '.time', KEY + '.scene', KEY + '.gone', KEY + '.maps', KEY + '.lib', KEY + '.sync'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo', KEY + '.lore', KEY + '.season', KEY + '.sound', KEY + '.pet', KEY + '.badges', KEY + '.room', KEY + '.time', KEY + '.scene', KEY + '.gone', KEY + '.palette', KEY + '.maps', KEY + '.lib', KEY + '.sync'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
     location.reload();
   });
   $('export').addEventListener('click', () => {
     const extras = {};
-    ['.gone', '.maps', '.lib', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'].forEach(k => { const v = localStorage.getItem(KEY + k); if (v != null) extras[k] = v; });
+    ['.gone', '.palette', '.maps', '.lib', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'].forEach(k => { const v = localStorage.getItem(KEY + k); if (v != null) extras[k] = v; });
     const text = JSON.stringify({app: 'reading-shelf', v: 2, saved: new Date().toISOString(), books, extras}, null, 2), name = 'reading-shelf-backup-' + today() + '.json';
     const url = URL.createObjectURL(new Blob([text], {type: 'application/json'}));
     const a = document.createElement('a'); a.href = url; a.download = name;
@@ -3103,10 +3149,10 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const me = normT(title);
     const coll = f.collection.value.trim() || title;
     $('cov-msg').textContent = '';
-    $('ser-box').innerHTML = '<div class="sh">' + (r.series ? 'Books in this series by ' + esc(r.author) + '. Untick any she doesn\'t want.' : "I couldn't spot the series on its own, so here are " + esc(r.author) + "'s books. Tick the ones in the series.") + '</div>' +
+    $('ser-box').innerHTML = '<div class="sh">' + (r.series ? 'Books in this series by ' + esc(r.author) + '. Untick any you don\'t want.' : "I couldn't spot the series on its own, so here are " + esc(r.author) + "'s books. Tick the ones in the series.") + '</div>' +
       '<div id="ser-list">' + r.list.map((w, i) => {
         const k = normT(w.title);
-        const own = k === me ? ' (this book)' : have.has(k) ? ' (already on her shelf)' : '';
+        const own = k === me ? ' (this book)' : have.has(k) ? ' (already on your shelf)' : '';
         const img = w.cover_i ? '<img alt="" loading="lazy" src="' + esc(olCover(w.cover_i, 'M')) + '">' : '<span class="ph"></span>';
         return '<label><input type="checkbox" data-i="' + i + '"' + (own ? ' disabled' : (r.series ? ' checked' : '')) + '>' + img + '<span>' + (r.series ? (i + 1) + '. ' : '') + esc(w.title) + ' <span class="yr">' + (w.first_publish_year || '') + esc(own) + '</span></span></label>';
       }).join('') + '</div>' +
@@ -3155,7 +3201,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     $('ser-box').innerHTML = '';
     const list = await findCovers(title, f.author.value.trim());
     if (!list.length) { $('cov-msg').textContent = "I couldn't find a cover for that title. Check the spelling, or add a photo."; return; }
-    $('cov-msg').textContent = 'Tap the cover that matches her edition, then Save.';
+    $('cov-msg').textContent = 'Tap the cover that matches your edition, then Save.';
     $('cov-results').innerHTML = list.slice(0, 30).map(u => '<button type="button" data-url="' + esc(u) + '"><img alt="" loading="lazy" src="' + esc(u) + '"></button>').join('');
   });
   $('cov-results').addEventListener('click', e => {
@@ -3176,7 +3222,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   });
   // ---- cloud sync (Supabase) ----
   const SB_URL = 'https://ollrtczogeroxbfcowua.supabase.co', SB_KEY = 'sb_publishable_psyq9w6tbFwKetVOZYQzcA_DQGR0n3K';
-  const SYNC_KEYS = ['', '.gone', '.maps', '.lib', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'];
+  const SYNC_KEYS = ['', '.gone', '.palette', '.maps', '.lib', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'];
   let sync = {};
   try { sync = JSON.parse(localStorage.getItem(KEY + '.sync')) || {}; } catch (e) {}
   const protoSet = Storage.prototype.setItem, rawSet = (k, v) => protoSet.call(localStorage, k, v);
@@ -3219,7 +3265,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 16, 7:15 PM';
+  const APP_BUILD = 'Dec 16, 3:30 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
@@ -3307,6 +3353,34 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   }
   paintSync();
 
+  // ---- settings ----
+  const PALETTES = {classic:['Classic',['#ece5da','#b8475d','#1b1b1c','#c9a57c']],candle:['Candlelight',['#f6ead6','#a8621c','#3a2618','#c99b66']],cottage:['Cottage',['#eef0e6','#567a4a','#4a5a43','#b9a888']],cafe:['Café',['#efe4d8','#9c5f3c','#4b3226','#a87b57']],rainy:['Rainy day',['#e7ebef','#4f7fa3','#3b4752','#a9b4bd']],plum:['Plum and gold',['#efe7ee','#7d3d86','#3d2540','#b9977a']]};
+  let palette = localStorage.getItem(KEY + '.palette') || 'classic'; if (!PALETTES[palette]) palette = 'classic';
+  function applyPalette() { if (palette === 'classic') document.documentElement.removeAttribute('data-palette'); else document.documentElement.setAttribute('data-palette', palette); }
+  applyPalette();
+  function paintPal() { $('pal-row').innerHTML = Object.keys(PALETTES).map(k => '<button type="button" data-pal="' + k + '"' + (k === palette ? ' class="on"' : '') + '><i>' + PALETTES[k][1].map(c => '<b style="background:' + c + '"></b>').join('') + '</i>' + esc(PALETTES[k][0]) + '</button>').join(''); }
+  $('pal-row').addEventListener('click', e => { const b = e.target.closest('[data-pal]'); if (!b) return; palette = b.getAttribute('data-pal'); try { localStorage.setItem(KEY + '.palette', palette); } catch (er) {} applyPalette(); paintPal(); });
+  function paintSettings() {
+    const y = String(new Date().getFullYear());
+    paintPal();
+    $('set-name-v').textContent = $('shelf-title').textContent;
+    $('set-goal-v').textContent = goals[y] ? goals[y] + ' books in ' + y : 'No goal set for ' + y;
+    $('set-sound-v').textContent = jarSound ? 'On. Tap to turn off.' : 'Off. Tap to turn on.';
+    $('set-sync-v').textContent = $('sync').textContent;
+    $('set-ver').textContent = 'App version ' + APP_BUILD;
+  }
+  function openSettings() { paintSettings(); $('set-dlg').showModal(); }
+  $('set-open').addEventListener('click', openSettings);
+  $('set-open2').addEventListener('click', openSettings);
+  $('set-close').addEventListener('click', () => $('set-dlg').close());
+  $('set-dlg').addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t || !t.id) return;
+    if (['deco-btn', 'set-tabs', 'set-name', 'set-goal', 'fill-covers', 'sync-btn', 'wipe'].indexOf(t.id) >= 0) $('set-dlg').close();
+    if (t.id === 'set-tabs') { const h = document.createElement('button'); h.id = 'tabkey-open'; h.hidden = true; $('v-journal').appendChild(h); h.click(); h.remove(); }
+    else if (t.id === 'set-name') $('shelf-name').click();
+    else if (t.id === 'set-goal') goalBtn();
+    else if (t.id === 'set-sound') { $('jar-sound').click(); paintSettings(); }
+  }, true);
   // ---- book world map ----
   const MAPS_KEY = KEY + '.maps', LIB_KEY = KEY + '.lib';
   let WORLD = null, mapMode = 'real', mapAll = false, mapPick = null, mapVB = null, mapBase = null, mapFull = false;
@@ -3398,14 +3472,14 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       const k = 1; groups.forEach(g => { html += pinSvg(g, (g[0].geo[0] + 180) * K, (90 - g[0].geo[1]) * K, k); });
       svg.innerHTML = html; fitVB(Wd, Ht);
       const noPlace = list.filter(b => !b.world && !Array.isArray(b.geo));
-      info = (placed.length ? 'Her books have visited <b>' + hit.size + '</b> countr' + (hit.size === 1 ? 'y' : 'ies') + ' so far.' : 'No pins yet.') + (noPlace.length ? ' ' + noPlace.length + ' ' + (mapAll ? '' : 'read ') + 'book' + (noPlace.length === 1 ? ' has' : 's have') + ' no place yet. <button type="button" class="b" id="map-find">Look up places</button>' : '');
+      info = (placed.length ? 'Your books have visited <b>' + hit.size + '</b> countr' + (hit.size === 1 ? 'y' : 'ies') + ' so far.' : 'No pins yet.') + (noPlace.length ? ' ' + noPlace.length + ' ' + (mapAll ? '' : 'read ') + 'book' + (noPlace.length === 1 ? ' has' : 's have') + ' no place yet. <button type="button" class="b" id="map-find">Look up places</button>' : '');
       tray = noPlace.slice(0, 40).map(b => '<button type="button" data-mt="' + esc(b.id) + '">' + esc(b.title) + '</button>').join('');
       if (tray) tray = '<small>Tap a book to add where it is set, or an imaginary world:</small>' + tray;
     } else if (mapMode === 'fantasy') {
       const L = fantasyLayout(names); html = fantasySvg(L);
       names.forEach((nm, i) => { const s = L.isles[i], bs = list.filter(b => (b.world || '').trim() === nm); bs.forEach((b, j) => { const a = j / Math.max(1, bs.length) * Math.PI * 2 - Math.PI / 2, q = bs.length > 1 ? s.r * 0.5 : 0; html += pinSvg([b], s.x + Math.cos(a) * q * 1.2, s.y + Math.sin(a) * q, 1); }); });
       svg.innerHTML = html; fitVB(L.W, L.H);
-      info = names.length ? 'An original map for her made-up worlds. Each world gets its own island.' : 'No imaginary worlds yet. Open a fantasy book and fill in "Or imaginary world", like the name of its realm.';
+      info = names.length ? 'An original map for your made-up worlds. Each world gets its own island.' : 'No imaginary worlds yet. Open a fantasy book and fill in "Or imaginary world", like the name of its realm.';
       const nw = list.filter(b => !b.world && !Array.isArray(b.geo));
       tray = nw.length ? '<small>Set in a made-up world? Tap a book to name it:</small>' + nw.slice(0, 40).map(b => '<button type="button" data-mt="' + esc(b.id) + '">' + esc(b.title) + '</button>').join('') : '';
     } else {
@@ -3414,7 +3488,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       Object.keys(m.pins || {}).forEach(id => { const b = find(id); if (b) html += pinSvg([b], m.pins[id][0] * W, m.pins[id][1] * H, 1); });
       svg.innerHTML = html; fitVB(W, H);
       const mine = books.filter(b => norm(b.world) && norm(b.world) === norm(m.name)), cand = (mine.length ? mine : list).filter(b => !(m.pins || {})[b.id]);
-      info = mapPick ? 'Now tap the map where <b>' + esc((find(mapPick) || {}).title || '') + '</b> happens.' : 'Her own map photo. Tap a book below, then tap the map to pin it. <button type="button" class="b" id="map-del">Remove this map</button>';
+      info = mapPick ? 'Now tap the map where <b>' + esc((find(mapPick) || {}).title || '') + '</b> happens.' : 'Your own map photo. Tap a book below, then tap the map to pin it. <button type="button" class="b" id="map-del">Remove this map</button>';
       tray = cand.length ? cand.slice(0, 60).map(b => '<button type="button" data-mp="' + esc(b.id) + '"' + (mapPick === b.id ? ' class="on"' : '') + '>' + esc(b.title) + '</button>').join('') : '<small>Every book here has a pin.</small>';
     }
     $('map-info').innerHTML = info; $('map-tray').innerHTML = tray;
@@ -3469,7 +3543,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     $('map-all').addEventListener('change', e => { mapAll = e.target.checked; paintMap(); });
     $('v-map').addEventListener('click', e => {
       if (e.target.closest('#map-find')) { findPlaces(); return; }
-      if (e.target.closest('#map-del')) { if (!confirm('Remove this map photo and its pins? Her books stay on the shelf.')) return; saveMaps(loadMaps().filter(x => x.id !== mapMode)); mapMode = 'real'; paintMap(); return; }
+      if (e.target.closest('#map-del')) { if (!confirm('Remove this map photo and its pins? Your books stay on the shelf.')) return; saveMaps(loadMaps().filter(x => x.id !== mapMode)); mapMode = 'real'; paintMap(); return; }
       if (e.target.closest('#mc-x')) { $('map-card').hidden = true; return; }
       const mo = e.target.closest('[data-mo]'); if (mo) { const b = find(mo.getAttribute('data-mo')); if (b) openForm(b); return; }
       const mu = e.target.closest('[data-mu]'); if (mu) { const maps = loadMaps(), mm = maps.find(x => x.id === mapMode); if (mm && mm.pins) { delete mm.pins[mu.getAttribute('data-mu')]; saveMaps(maps); paintMap(); } return; }
@@ -3488,15 +3562,15 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     try {
       const r = await fetch('https://thunder.api.overdrive.com/v2/libraries/' + key + '/media?perPage=5&query=' + encodeURIComponent(b.title + ' ' + (b.author || '')));
       if (!r.ok) return null; const j = await r.json(); const items = (j.items || []).filter(x => norm(x.title).indexOf(norm(b.title).slice(0, 12)) >= 0);
-      if (!items.length) return {t: 'Not at her library yet', c: 'no'};
+      if (!items.length) return {t: 'Not at your library yet', c: 'no'};
       const av = items.find(x => x.isAvailable); if (av) return {t: 'Free to borrow now' + (av.type && av.type.name ? ' (' + av.type.name.toLowerCase() + ')' : ''), c: 'yes'};
       const w = Math.min(...items.map(x => +x.estimatedWaitDays || 999)); return {t: 'On the waitlist' + (w < 999 ? ', about ' + Math.max(1, Math.round(w / 7)) + ' week' + (Math.round(w / 7) > 1 ? 's' : '') : ''), c: 'wait'};
     } catch (e) { return null; }
   }
   async function paintLib(only) {
     const L = libGet(), key = L.key || '', list = only ? [only] : books.filter(b => b.status === 'tbr').sort((a, b) => (a.tbrOrder || 0) - (b.tbrOrder || 0));
-    $('lib-key').value = key; $('lib-help').textContent = key ? 'Checking ' + key + ' on Libby.' : 'Add her Libby library to see what’s free to borrow. Without it, the buttons search OverDrive instead.';
-    $('lib-list').innerHTML = list.length ? list.map(b => '<div class="lib-row"><div><b>' + esc(b.title) + '</b><small>' + esc(b.author || '') + '</small><small class="lib-st" data-ls="' + esc(b.id) + '">' + (key ? 'Checking…' : '') + '</small></div><a class="b" target="_blank" rel="noopener" href="' + esc(libbyUrl(key, b)) + '">' + (key ? 'Open in Libby' : 'Search OverDrive') + '</a></div>').join('') : '<p class="hint">Her TBR is empty.</p>';
+    $('lib-key').value = key; $('lib-help').textContent = key ? 'Checking ' + key + ' on Libby.' : 'Add your Libby library to see what’s free to borrow. Without it, the buttons search OverDrive instead.';
+    $('lib-list').innerHTML = list.length ? list.map(b => '<div class="lib-row"><div><b>' + esc(b.title) + '</b><small>' + esc(b.author || '') + '</small><small class="lib-st" data-ls="' + esc(b.id) + '">' + (key ? 'Checking…' : '') + '</small></div><a class="b" target="_blank" rel="noopener" href="' + esc(libbyUrl(key, b)) + '">' + (key ? 'Open in Libby' : 'Search OverDrive') + '</a></div>').join('') : '<p class="hint">Your TBR is empty.</p>';
     if (!key) return;
     for (const b of list.slice(0, 25)) { const s = await libStatus(key, b), el = document.querySelector('[data-ls="' + CSS.escape(b.id) + '"]'); if (el) { el.textContent = s ? s.t : 'Couldn’t check. Tap Open in Libby.'; el.className = 'lib-st ' + (s ? s.c : ''); } }
   }
@@ -3538,7 +3612,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const by = new Map(), miss = new Map();
     items.forEach(it => { const b = matchBook(it.book); if (!b) { miss.set(it.book, (miss.get(it.book) || 0) + 1); return; } const have = new Set((b.quotes || []).map(q => norm(q.t))); if (have.has(norm(it.t))) return; if (!by.has(b.id)) by.set(b.id, []); if (!by.get(b.id).some(x => norm(x.t) === norm(it.t))) by.get(b.id).push(it); });
     khFound = by; const total = [...by.values()].reduce((t, a) => t + a.length, 0);
-    $('kh-body').innerHTML = (total ? '<p>Found <b>' + total + '</b> new highlight' + (total === 1 ? '' : 's') + ' for ' + by.size + ' of her books.</p><ul class="kh-list">' + [...by.entries()].map(([id, a]) => '<li>' + esc(find(id).title) + ' <small>' + a.length + '</small></li>').join('') + '</ul>' : '<p>No new highlights to add' + (items.length ? '. They may already be in her notes.' : '. That file had no highlights I could read.') + '</p>') + (miss.size ? '<p class="hint">Not on her shelf, so skipped: ' + [...miss.keys()].slice(0, 8).map(esc).join(', ') + (miss.size > 8 ? ' and ' + (miss.size - 8) + ' more' : '') + '.</p>' : '');
+    $('kh-body').innerHTML = (total ? '<p>Found <b>' + total + '</b> new highlight' + (total === 1 ? '' : 's') + ' for ' + by.size + ' of your books.</p><ul class="kh-list">' + [...by.entries()].map(([id, a]) => '<li>' + esc(find(id).title) + ' <small>' + a.length + '</small></li>').join('') + '</ul>' : '<p>No new highlights to add' + (items.length ? '. They may already be in your notes.' : '. That file had no highlights I could read.') + '</p>') + (miss.size ? '<p class="hint">Not on your shelf, so skipped: ' + [...miss.keys()].slice(0, 8).map(esc).join(', ') + (miss.size > 8 ? ' and ' + (miss.size - 8) + ' more' : '') + '.</p>' : '');
     $('kh-add').hidden = !total; $('kh-add').textContent = 'Add ' + total + ' highlight' + (total === 1 ? '' : 's');
     $('kh-dlg').showModal();
   }
