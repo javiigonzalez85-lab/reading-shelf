@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-16 no want to read -->
+<!-- build 2026-12-16 deletes stay deleted -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -976,7 +976,12 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     (changed || []).forEach(b => db.doc('books/' + b.id).set(clean(b)).catch(() => showSync('A change did not save. Please try again.')));
     (deleted || []).forEach(id => db.doc('books/' + id).delete().catch(() => {}));
   }
-  const save = (changed, deleted) => { persist(changed, deleted); render(); };
+  const goneGet = () => { try { return JSON.parse(localStorage.getItem(KEY + '.gone') || '{}') || {}; } catch (e) { return {}; } };
+  const goneSet = g => { const cut = Date.now() - 90 * 864e5; Object.keys(g).forEach(k => { if (Date.parse(g[k]) < cut) delete g[k]; }); try { localStorage.setItem(KEY + '.gone', JSON.stringify(g)); } catch (e) {} };
+  const save = (changed, deleted) => {
+    if (deleted && deleted.length) { const g = goneGet(), t = new Date().toISOString(); deleted.forEach(id => { g[id] = t; }); goneSet(g); }
+    persist(changed, deleted); render();
+  };
 
   function spine(b, opt) {
     opt = opt || {};
@@ -2265,12 +2270,12 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('wipe').addEventListener('click', () => {
     if (!confirm('Erase every book, your reading goal and your decorations on this phone? This can\'t be undone. Download a backup first if you want to keep anything.')) return;
     if (!confirm('Are you sure? Your shelf will be empty.')) return;
-    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo', KEY + '.lore', KEY + '.season', KEY + '.sound', KEY + '.pet', KEY + '.badges', KEY + '.room', KEY + '.time', KEY + '.scene', KEY + '.sync'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo', KEY + '.lore', KEY + '.season', KEY + '.sound', KEY + '.pet', KEY + '.badges', KEY + '.room', KEY + '.time', KEY + '.scene', KEY + '.gone', KEY + '.sync'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
     location.reload();
   });
   $('export').addEventListener('click', () => {
     const extras = {};
-    ['.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'].forEach(k => { const v = localStorage.getItem(KEY + k); if (v != null) extras[k] = v; });
+    ['.gone', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'].forEach(k => { const v = localStorage.getItem(KEY + k); if (v != null) extras[k] = v; });
     const text = JSON.stringify({app: 'reading-shelf', v: 2, saved: new Date().toISOString(), books, extras}, null, 2), name = 'reading-shelf-backup-' + today() + '.json';
     const url = URL.createObjectURL(new Blob([text], {type: 'application/json'}));
     const a = document.createElement('a'); a.href = url; a.download = name;
@@ -2293,6 +2298,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
           if (i >= 0) books[i] = d; else books.push(d);
           changed.push(d);
         });
+        { const g = goneGet(); changed.forEach(x => { delete g[x.id]; }); goneSet(g); }
         save(changed);
         if (full && raw.extras && typeof raw.extras === 'object') {
           Object.keys(raw.extras).forEach(k => { if (/^\.[a-z]+$/.test(k) && typeof raw.extras[k] === 'string') { try { localStorage.setItem(KEY + k, raw.extras[k]); } catch (er) {} } });
@@ -3086,7 +3092,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   });
   // ---- cloud sync (Supabase) ----
   const SB_URL = 'https://ollrtczogeroxbfcowua.supabase.co', SB_KEY = 'sb_publishable_psyq9w6tbFwKetVOZYQzcA_DQGR0n3K';
-  const SYNC_KEYS = ['', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'];
+  const SYNC_KEYS = ['', '.gone', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'];
   let sync = {};
   try { sync = JSON.parse(localStorage.getItem(KEY + '.sync')) || {}; } catch (e) {}
   const protoSet = Storage.prototype.setItem, rawSet = (k, v) => protoSet.call(localStorage, k, v);
@@ -3121,14 +3127,15 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return n;
   }
   const parseBooks = raw => { try { const a = JSON.parse(raw || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
-  function mergeBooks(localRaw, remoteRaw) {
-    const a = parseBooks(localRaw), b = parseBooks(remoteRaw);
+  function mergeBooks(localRaw, remoteRaw, gone) {
+    gone = gone || {};
+    const a = parseBooks(localRaw).filter(x => !(x && gone[x.id])), b = parseBooks(remoteRaw).filter(x => !(x && gone[x.id]));
     const byId = {}; b.forEach(x => { if (x && x.id) byId[x.id] = x; });
     a.forEach(x => { if (!x || !x.id) return; const r = byId[x.id], m = Object.assign({}, x); if (r) fillPics(m, r); byId[x.id] = m; });
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 16, 6:00 PM';
+  const APP_BUILD = 'Dec 16, 6:15 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
@@ -3154,7 +3161,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       sync.waiting = false;
       if (row && row.updated_at !== sync.last) {
         if (sync.dirty) {
-          const mine = snapshot(), m2 = Object.assign({}, row.data, mine); m2[''] = mergeBooks(mine[''], row.data['']);
+          const mine = snapshot(), m2 = Object.assign({}, row.data, mine); let g1 = {}, g2 = {}; try { g1 = JSON.parse(mine['.gone'] || '{}') || {}; } catch (e) {} try { g2 = JSON.parse(row.data['.gone'] || '{}') || {}; } catch (e) {} const gone = Object.assign({}, g2, g1); m2['.gone'] = JSON.stringify(gone); m2[''] = mergeBooks(mine[''], row.data[''], gone);
           applyRemote(m2); merged = true;
         } else { const data = Object.assign({}, row.data), fixed = keepLocalPics(row.data[''], localStorage.getItem(KEY)); if (fixed) { data[''] = fixed; sync.dirty = true; } applyRemote(data); sync.last = row.updated_at; sync.at2 = Date.now(); saveSync(); syncBusy = false; uiReload(); return; }
       }
