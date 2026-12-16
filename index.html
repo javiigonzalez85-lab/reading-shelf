@@ -1644,7 +1644,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const tr = topOf([].concat(...read.map(b => b.tropes || [])));
     if (tr.length) S.push('<small>Your top tropes</small><ol class="wr-list">' + tr.slice(0, 5).map(t => '<li>' + esc(t[0]) + ' <span style="opacity:.7;font-size:15px">×' + t[1] + '</span></li>').join('') + '</ol>');
     const md = topOf([].concat(...read.map(b => b.moods || [])));
-    if (md.length) S.push('<small>Your reading mood was</small><h2>' + esc(md[0][0]) + '</h2><p>' + md.length + ' moods in all' + (md[1] ? ', with ' + esc(md[1][0]) + ' close behind.' : '.') + '</p>');
+    if (md.length) S.push('<small>Your reading mood was</small><h2>' + esc(md[0][0]) + '</h2>' + (md[1] ? '<p>with ' + esc(md[1][0]) + ' close behind.</p>' : ''));
     const spicy = read.filter(b => +b.spice > 0).sort((a, b) => b.spice - a.spice)[0];
     if (spicy) S.push('<small>Spiciest read 🌶️</small>' + wrCov(spicy) + '<h2 style="font-size:28px;margin:4px 0">' + esc(spicy.title) + '</h2><p>' + '🌶️'.repeat(+spicy.spice) + '</p>');
     const longest = read.filter(b => +b.pages > 0).sort((a, b) => b.pages - a.pages)[0];
@@ -1658,7 +1658,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const rated = read.filter(b => b.rating > 0).sort((a, b) => b.rating - a.rating);
     const fives = rated.filter(b => b.rating === (rated[0] && rated[0].rating));
     if (fives.length) S.push('<small>Your favorite' + (fives.length > 1 ? 's' : '') + ' (' + fives[0].rating + '★)</small>' + (fives.length === 1 ? wrCov(fives[0]) + '<h2 style="font-size:28px;margin:4px 0">' + esc(fives[0].title) + '</h2>' : '<div class="wr-covs">' + fives.slice(0, 12).map(b => wrCov(b, '').replace('<div class="">', '<span>').replace(/<\/div>$/, '</span>')).join('') + '</div>'));
-    S.push('<small>' + yr + ' Wrapped</small><h2>' + read.length + ' books.<br>What a year.</h2><div class="wr-covs">' + read.slice(-12).map(b => wrCov(b, '').replace('<div class="">', '<span>').replace(/<\/div>$/, '</span>')).join('') + '</div><button type="button" class="wr-end" id="wr-done">Done</button>');
+    S.push('<small>' + yr + ' Wrapped</small><h2>' + read.length + ' book' + (read.length === 1 ? '' : 's') + '.<br>What a year.</h2><div class="wr-covs">' + read.slice(-12).map(b => wrCov(b, '').replace('<div class="">', '<span>').replace(/<\/div>$/, '</span>')).join('') + '</div><button type="button" class="wr-end" id="wr-done">Done</button>');
     return S;
   }
   function wrShow(i) {
