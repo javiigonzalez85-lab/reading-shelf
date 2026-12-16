@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-16 reading room sounds -->
+<!-- build 2026-12-16 melodic room sounds -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -2351,32 +2351,108 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     play(); G.timers.push(setInterval(play, len * 0.8 * 1000));
   }
   function plucks(G, scale, lo, hi, opt) { const e = opt.echo ? echo(G, opt.echo, 0.38) : null; every(G, lo, hi, () => { const n = scale[Math.floor(Math.random() * scale.length)]; tone(G, midi(n), {type: opt.type || 'triangle', len: opt.len || 1.8, vol: opt.vol || 0.06, echo: e, lp: opt.lp}); if (opt.pair && Math.random() < 0.35) tone(G, midi(scale[Math.floor(Math.random() * scale.length)]), {type: opt.type || 'triangle', len: opt.len || 1.8, vol: (opt.vol || 0.06) * 0.7, echo: e, delay: 0.18 + Math.random() * 0.2, lp: opt.lp}); }); }
+  function voice(G, kind, m, o) {
+    const f = midi(m), d = o.delay || 0, v = o.vol, len = o.len, e = o.out;
+    if (kind === 'piano') { tone(G, f, {len, vol: v, delay: d, echo: e}); tone(G, f * 2, {len: len * 0.55, vol: v * 0.35, delay: d, echo: e}); tone(G, f * 3, {len: len * 0.25, vol: v * 0.12, delay: d}); }
+    else if (kind === 'harp') { tone(G, f, {type: 'triangle', len, vol: v, delay: d, echo: e, lp: 3400}); tone(G, f * 2, {len: len * 0.35, vol: v * 0.25, delay: d}); }
+    else if (kind === 'box') { tone(G, f, {len, vol: v, delay: d, echo: e, detune: o.detune || 0}); tone(G, f * 4.2, {len: len * 0.25, vol: v * 0.22, delay: d}); }
+    else if (kind === 'horn') tone(G, f, {type: 'sawtooth', attack: 0.4, hold: o.hold || 0.8, len, vol: v, delay: d, lp: 1100, echo: e});
+    else if (kind === 'pad') [-7, 7].forEach(dt => tone(G, f, {type: 'triangle', attack: o.attack || 1.2, hold: o.hold || 1, len, vol: v, delay: d, detune: dt, lp: 1800}));
+    else if (kind === 'bass') tone(G, f, {type: 'triangle', len, vol: v, delay: d, lp: 1000});
+    else if (kind === 'squeeze') [-9, 9].forEach(dt => tone(G, f, {type: 'square', attack: 0.15, hold: o.hold || 0.8, len, vol: v, delay: d, detune: dt, lp: 1000}));
+  }
+  function seq(G, beat, fn) { let s = 0; const t = () => { try { fn(s++); } catch (e) {} }; t(); G.timers.push(setInterval(t, beat * 1000)); }
+  const pick = a => a[Math.floor(Math.random() * a.length)];
   const L = {
     wind: (G, a, b) => swell(G, noise(G, 'brown', [['bandpass', 420, 0.6]], a), a, b, 5000),
-    rain: (G, v) => { noise(G, 'white', [['highpass', 900], ['lowpass', 6500]], v); every(G, 60, 400, () => tone(G, 1400 + Math.random() * 2600, {len: 0.05, vol: v * 0.25})); },
-    thunder: G => every(G, 18000, 40000, () => burst(G, 4, 0.5, ['lowpass', 140], 'brown')),
-    birds: (G, v) => every(G, 2500, 7000, () => { const f = 2200 + Math.random() * 1800; for (let k = 0; k < 2 + Math.floor(Math.random() * 3); k++) tone(G, f, {len: 0.09, vol: v, drop: 1.25, delay: k * 0.13}); }),
-    drone: (G, notes, v, type) => notes.forEach(m => [-4, 4].forEach(dt => { const c = actx, o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(); o.type = type || 'sawtooth'; o.frequency.value = midi(m); o.detune.value = dt; f.type = 'lowpass'; f.frequency.value = 280; g.gain.value = v; o.connect(f); f.connect(g); g.connect(G.g); o.start(); G.nodes.push(o, f, g); })),
-    drum: (G, lo, hi) => every(G, lo, hi, () => { tone(G, 70, {len: 1.4, vol: 0.32, drop: 0.5}); if (Math.random() < 0.5) tone(G, 70, {len: 1.2, vol: 0.2, drop: 0.5, delay: 0.45}); }),
-    tick: G => { let k = 0; G.timers.push(setInterval(() => burst(G, 0.03, (k++ % 2 ? 0.05 : 0.07), ['bandpass', k % 2 ? 3200 : 2600, 8]), 1000)); },
-    murmur: (G, v) => [380, 620, 900].forEach(f => swell(G, noise(G, 'brown', [['bandpass', f, 3]], v), v * 0.3, v, 700)),
-    clink: G => every(G, 2500, 9000, () => { const f = 2600 + Math.random() * 1500; [1, 2.7].forEach(h => tone(G, f * h, {len: 0.5, vol: 0.025 / h})); }),
-    waves: G => { const g = noise(G, 'brown', [['lowpass', 900]], 0.1); const f = () => { const t = actx.currentTime; g.gain.setTargetAtTime(0.55, t, 1.6); g.gain.setTargetAtTime(0.08, t + 3.5, 1.8); G.timers.push(setTimeout(f, 7000 + Math.random() * 3000)); }; f(); },
-    creak: G => every(G, 6000, 14000, () => tone(G, 110 + Math.random() * 60, {type: 'sawtooth', len: 0.6, vol: 0.02, drop: 1.4, lp: 600})),
-    gull: G => every(G, 9000, 20000, () => { tone(G, 1500, {len: 0.35, vol: 0.03, drop: 0.7}); tone(G, 1400, {len: 0.3, vol: 0.025, drop: 0.7, delay: 0.4}); }),
-    owl: G => every(G, 9000, 18000, () => { tone(G, midi(64), {len: 0.4, vol: 0.06, attack: 0.08, drop: 0.92}); tone(G, midi(62), {len: 0.7, vol: 0.06, attack: 0.08, drop: 0.92, delay: 0.55}); }),
-    crickets: G => every(G, 600, 1600, () => { for (let k = 0; k < 3; k++) tone(G, 4300, {len: 0.03, vol: 0.012, delay: k * 0.06}); })
+    rain: (G, v) => { noise(G, 'white', [['highpass', 1200], ['lowpass', 5000]], v); every(G, 120, 600, () => tone(G, 1400 + Math.random() * 2400, {len: 0.06, vol: 0.04})); },
+    thunder: G => every(G, 20000, 45000, () => burst(G, 4, 0.35, ['lowpass', 160], 'brown')),
+    birds: (G, v) => every(G, 2000, 6000, () => { const f = 2400 + Math.random() * 1600, n = 2 + Math.floor(Math.random() * 3); for (let k = 0; k < n; k++) tone(G, f, {len: 0.1, vol: v, drop: 1.3, delay: k * 0.14}); }),
+    tick: (G, v) => { let k = 0; G.timers.push(setInterval(() => { k++; tone(G, k % 2 ? 2000 : 1500, {len: 0.04, vol: v}); burst(G, 0.025, v, ['bandpass', 3000, 6]); }, 1000)); },
+    murmur: (G, v) => [420, 700].forEach(f => swell(G, noise(G, 'brown', [['bandpass', f, 4]], v), v * 0.3, v, 800)),
+    clink: (G, v) => every(G, 3000, 9000, () => { const f = 2600 + Math.random() * 1400; tone(G, f, {len: 0.6, vol: v}); tone(G, f * 2.7, {len: 0.4, vol: v * 0.4}); }),
+    waves: (G, v) => { const g = noise(G, 'brown', [['lowpass', 1100]], v * 0.2); const f = () => { const t = actx.currentTime; g.gain.setTargetAtTime(v, t, 1.5); g.gain.setTargetAtTime(v * 0.15, t + 3.5, 1.8); G.timers.push(setTimeout(f, 7500 + Math.random() * 3000)); }; f(); },
+    creak: G => every(G, 7000, 15000, () => tone(G, 160 + Math.random() * 80, {type: 'sawtooth', len: 0.7, vol: 0.04, drop: 1.4, lp: 900})),
+    gull: G => every(G, 8000, 18000, () => { tone(G, 1600, {len: 0.35, vol: 0.08, drop: 0.7}); tone(G, 1500, {len: 0.3, vol: 0.06, drop: 0.7, delay: 0.4}); }),
+    owl: G => every(G, 8000, 16000, () => { tone(G, midi(66), {len: 0.45, vol: 0.14, attack: 0.08, drop: 0.92}); tone(G, midi(64), {len: 0.8, vol: 0.14, attack: 0.08, drop: 0.92, delay: 0.6}); }),
+    crickets: G => every(G, 700, 1800, () => { for (let k = 0; k < 3; k++) tone(G, 4200, {len: 0.035, vol: 0.03, delay: k * 0.07}); })
   };
   const SCENES = {
     quiet: () => {},
-    rain: G => { L.rain(G, 0.22); L.wind(G, 0.05, 0.15); L.thunder(G); },
-    fantasy: G => { L.wind(G, 0.03, 0.09); L.birds(G, 0.012); pad(G, [[50, 57, 62, 66], [52, 59, 64, 68], [54, 61, 66, 69], [47, 54, 62, 66]], {vol: 0.022}); plucks(G, [74, 76, 78, 81, 83, 86, 88], 900, 2600, {echo: 0.42, vol: 0.045, pair: true}); },
-    world: G => { L.wind(G, 0.1, 0.32); L.drone(G, [38, 45], 0.03); L.drum(G, 7000, 13000); pad(G, [[50, 57, 62], [48, 55, 60], [46, 53, 58], [45, 52, 57]], {type: 'sawtooth', vol: 0.012, lp: 700, len: 12}); },
-    mystery: G => { L.rain(G, 0.09); L.tick(G); L.drone(G, [33, 40], 0.025); plucks(G, [57, 60, 64, 65, 69, 70, 72], 3500, 8000, {type: 'sine', len: 2.6, vol: 0.05, echo: 0.55}); },
-    romance: G => { L.rain(G, 0.04); pad(G, [[53, 57, 60, 64], [48, 52, 55, 59], [45, 52, 55, 60], [46, 50, 53, 57]], {type: 'sine', vol: 0.03, len: 10}); plucks(G, [72, 74, 76, 77, 79, 81, 84], 1600, 4000, {type: 'sine', len: 2.4, vol: 0.04, echo: 0.36}); },
-    cafe: G => { L.murmur(G, 0.13); L.clink(G); plucks(G, [62, 65, 67, 69, 72, 74, 77], 1200, 3200, {type: 'triangle', len: 1.4, vol: 0.03, lp: 2200, pair: true}); },
-    sea: G => { L.waves(G); L.wind(G, 0.03, 0.1); L.creak(G); L.gull(G); },
-    spooky: G => { L.wind(G, 0.08, 0.25); L.owl(G); L.crickets(G); L.drone(G, [31, 37], 0.02, 'triangle'); }
+    rain: G => {
+      L.rain(G, 0.06); L.thunder(G);
+      const e = echo(G, 0.5, 0.35), ch = [[48, 52, 55, 60], [45, 48, 52, 57], [41, 45, 48, 53], [43, 47, 50, 55]];
+      seq(G, 0.75, s => { const c = ch[Math.floor(s / 8) % 4]; if (s % 8 === 0) voice(G, 'piano', c[0] + 12, {vol: 0.09, len: 4, out: e}); if (s % 2 === 1 && Math.random() < 0.75) voice(G, 'piano', c[1 + (s % 3)] + 24, {vol: 0.07, len: 2.5, out: e}); });
+    },
+    fantasy: G => {
+      L.wind(G, 0.015, 0.04); L.birds(G, 0.05);
+      const e = echo(G, 0.42, 0.35), ch = [[62, 66, 69, 74], [59, 62, 66, 71], [55, 59, 62, 67], [57, 61, 64, 69]], pat = [0, 1, 2, 3, 2, 1, 2, 1];
+      seq(G, 0.3, s => {
+        const c = ch[Math.floor(s / 16) % 4];
+        voice(G, 'harp', c[pat[s % 8]] + 12, {vol: 0.1, len: 2.2, out: e});
+        if (s % 16 === 0) { voice(G, 'pad', c[0], {vol: 0.035, len: 3, hold: 2.5}); voice(G, 'pad', c[2], {vol: 0.03, len: 3, hold: 2.5}); voice(G, 'bass', c[0] - 12, {vol: 0.13, len: 4}); }
+        if (s % 8 === 6 && Math.random() < 0.5) voice(G, 'box', c[3] + 12, {vol: 0.06, len: 1.6, out: e});
+      });
+    },
+    world: G => {
+      L.wind(G, 0.03, 0.09);
+      const e = echo(G, 0.5, 0.3), ch = [[50, 53, 57], [46, 50, 53], [53, 57, 60], [48, 52, 55]];
+      seq(G, 0.5, s => {
+        const c = ch[Math.floor(s / 8) % 4];
+        if (s % 8 === 0) c.forEach(n => voice(G, 'horn', n, {vol: 0.045, len: 2, hold: 2.6, out: e}));
+        if (s % 4 === 0 || s % 8 === 6) { tone(G, 120, {len: 0.5, vol: s % 4 === 0 ? 0.3 : 0.18, drop: 0.5}); burst(G, 0.08, 0.15, ['lowpass', 700], 'white'); }
+        voice(G, 'harp', (s % 2 ? c[2] : c[0]) + 12, {vol: 0.05, len: 0.6});
+      });
+    },
+    mystery: G => {
+      L.rain(G, 0.025); L.tick(G, 0.08);
+      const e = echo(G, 0.6, 0.4), ch = [[57, 60, 64], [53, 57, 60], [50, 53, 57], [52, 56, 59]];
+      seq(G, 0.95, s => {
+        const c = ch[Math.floor(s / 4) % 4];
+        if (s % 4 === 0) { voice(G, 'piano', c[0], {vol: 0.1, len: 3.5, out: e}); voice(G, 'pad', c[1] - 12, {vol: 0.02, len: 3, hold: 2}); }
+        if (s % 4 === 2) voice(G, 'piano', c[2] + 12, {vol: 0.08, len: 3, out: e});
+        if (Math.random() < 0.3) voice(G, 'piano', pick([69, 72, 76, 75, 71, 68]) + 12, {vol: 0.06, len: 2.5, out: e, delay: 0.45});
+      });
+    },
+    romance: G => {
+      L.rain(G, 0.015);
+      const e = echo(G, 0.45, 0.3), ch = [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]], pat = [1, 2, 3, 2];
+      seq(G, 0.45, s => {
+        const c = ch[Math.floor(s / 8) % 4];
+        if (s % 8 === 0) voice(G, 'piano', c[0], {vol: 0.1, len: 3.5, out: e});
+        voice(G, 'piano', c[pat[s % 4]] + 12, {vol: 0.06, len: 1.8, out: e});
+        if (s % 4 === 0 && Math.random() < 0.55) voice(G, 'piano', pick([72, 74, 76, 77, 79, 81]) + 12, {vol: 0.06, len: 2.4, out: e, delay: 0.02});
+      });
+    },
+    cafe: G => {
+      L.murmur(G, 0.03); L.clink(G, 0.05);
+      const ch = [[50, 53, 57, 60], [55, 59, 62, 65], [48, 52, 55, 59], [57, 61, 64, 67]];
+      seq(G, 0.42, s => {
+        const c = ch[Math.floor(s / 8) % 4], walk = [c[0], c[1], c[2], c[1] + 1];
+        voice(G, 'bass', walk[s % 4] - 12, {vol: 0.14, len: 0.5});
+        if (s % 2 === 1 && Math.random() < 0.8) c.slice(1).forEach(n => voice(G, 'piano', n + 12, {vol: 0.035, len: 0.7, delay: 0.12}));
+        if (s % 4 === 0 && Math.random() < 0.4) voice(G, 'piano', pick([74, 77, 79, 81, 84]), {vol: 0.05, len: 1});
+      });
+    },
+    sea: G => {
+      L.waves(G, 0.3); L.creak(G); L.gull(G);
+      every(G, 15000, 30000, () => voice(G, 'box', 69, {vol: 0.12, len: 3}));
+      const ch = [[50, 53, 57], [55, 58, 62], [57, 61, 64], [50, 53, 57]];
+      seq(G, 0.6, s => {
+        const c = ch[Math.floor(s / 8) % 4];
+        if (s % 8 === 0) c.forEach(n => voice(G, 'squeeze', n, {vol: 0.02, len: 1.4, hold: 2.6}));
+        if (s % 2 === 0 && Math.random() < 0.45) voice(G, 'squeeze', pick(c) + 12, {vol: 0.02, len: 0.6, hold: 0.3});
+      });
+    },
+    spooky: G => {
+      L.wind(G, 0.02, 0.06); L.owl(G); L.crickets(G);
+      const tune = [64, 67, 71, 72, 71, 67, 64, 63, 64, 67, 71, 76, 75, 71, 67, 66];
+      seq(G, 0.5, s => {
+        const i = s % 24; if (i >= 16) return;
+        voice(G, 'box', tune[i] + 12, {vol: 0.07, len: 1.4}); voice(G, 'box', tune[i] + 12, {vol: 0.035, len: 1.4, detune: 30});
+        if (i === 0) voice(G, 'pad', 52, {vol: 0.02, len: 3, hold: 4});
+      });
+    }
   };
   function ambOut() { const c = ac(); if (!c) return null; if (!amb.out) { amb.out = c.createGain(); amb.out.connect(c.destination); } amb.out.gain.setTargetAtTime(roomPref.vol, c.currentTime, 0.1); return c; }
   function startScene(k) {
@@ -2389,10 +2465,9 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   function startFire() {
     const c = ambOut(); if (!c) return; stopGroup(amb.fire);
     const G = group(c, amb.out);
-    swell(G, noise(G, 'brown', [['lowpass', 520]], 0.25), 0.15, 0.32, 1500);
-    noise(G, 'white', [['bandpass', 1800, 0.7]], 0.008);
-    every(G, 35, 260, () => burst(G, 0.012 + Math.random() * 0.03, 0.08 + Math.random() * 0.28, ['highpass', 1500 + Math.random() * 3000]));
-    every(G, 1500, 5000, () => burst(G, 0.07, 0.5, ['bandpass', 900 + Math.random() * 1200, 1.5]));
+    swell(G, noise(G, 'brown', [['lowpass', 380]], 0.06), 0.03, 0.08, 1500);
+    every(G, 90, 650, () => burst(G, 0.006 + Math.random() * 0.02, 0.03 + Math.random() * 0.12, ['highpass', 2500 + Math.random() * 2500]));
+    every(G, 3000, 8000, () => burst(G, 0.05, 0.22, ['bandpass', 1200 + Math.random() * 1200, 2]));
     G.g.gain.setTargetAtTime(0.9, c.currentTime, 0.6); amb.fire = G;
   }
   function stopAmb() { stopGroup(amb.scene, 1.2); stopGroup(amb.fire, 1.2); amb.scene = amb.fire = null; }
