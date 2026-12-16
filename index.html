@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-16 melodic room sounds -->
+<!-- build 2026-12-16 cozy room -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -185,6 +185,17 @@ nav .new svg{width:30px;height:30px;padding:12px;box-sizing:content-box;backgrou
 #room{padding:0;border:0;width:min(560px,100vw);max-width:100vw;border-radius:18px;overflow:hidden;background:#2a2230;color:#fff}
 #room-scene{position:relative;width:100%;aspect-ratio:6/5;overflow:hidden}
 #room-scene .fire{display:none}#room-scene.lit .fire{display:inline}
+#room-scene .blinds{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(.06);transition:transform 1.2s ease}
+#room-scene.shut .blinds{transform:scaleY(1)}
+#room-scene .beam{transition:opacity 1.2s}#room-scene.shut .beam{opacity:0}
+.room-dim{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 60% at 45% 62%,rgba(255,170,90,.08),rgba(18,8,16,.5) 100%);transition:background 1.2s}
+#room-scene.day .room-dim{background:radial-gradient(ellipse 70% 60% at 45% 62%,rgba(255,170,90,.05),rgba(30,15,20,.32) 100%)}
+#room-scene.day.shut .room-dim{background:radial-gradient(ellipse 70% 60% at 45% 62%,rgba(255,170,90,.1),rgba(18,8,16,.52) 100%)}
+#room-scene .cflame{transform-box:fill-box;transform-origin:50% 100%;animation:cfl .45s ease-in-out infinite alternate}
+#room-scene .cglow{animation:glow 1.4s ease-in-out infinite alternate}
+#room-scene .bulb{animation:twk 2.4s ease-in-out infinite alternate}
+@keyframes cfl{0%{transform:scale(1,1) rotate(-2deg)}100%{transform:scale(.9,1.12) rotate(3deg)}}
+@keyframes twk{from{opacity:.45}to{opacity:1}}
 #room-scene .fl{transform-box:fill-box;transform-origin:50% 100%;animation:flick .9s ease-in-out infinite alternate}
 #room-scene .f2{animation-duration:.7s;animation-delay:-.3s}#room-scene .f3{animation-duration:.5s}
 #room-scene .glow{animation:glow 1.3s ease-in-out infinite alternate}
@@ -195,8 +206,9 @@ nav .new svg{width:30px;height:30px;padding:12px;box-sizing:content-box;backgrou
 .sndrow{display:flex;gap:6px;overflow-x:auto;max-width:100%;padding:2px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .sndrow::-webkit-scrollbar{display:none}
 .sndrow button,#room-fire{flex:none;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:6px 11px;font:500 13px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
-.sndrow button.on,#room-fire.on{background:#ff9a3c;border-color:#ff9a3c;color:#2a1608}
-@media (prefers-reduced-motion:reduce){#room-scene .fl,#room-scene .glow,#room-scene .candle,#room-scene.lit::after{animation:none}}
+#room-blinds{flex:none;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:6px 11px;font:500 13px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}#room-blinds[hidden]{display:none}
+.sndrow button.on,#room-blinds.on,#room-fire.on{background:#ff9a3c;border-color:#ff9a3c;color:#2a1608}
+@media (prefers-reduced-motion:reduce){#room-scene .fl,#room-scene .glow,#room-scene .candle,#room-scene.lit::after,#room-scene .cflame,#room-scene .cglow,#room-scene .bulb{animation:none}}
 #room-scene>svg{position:absolute;inset:0;width:100%;height:100%}
 .room-pet{position:absolute;width:24%;aspect-ratio:62/52}
 .room-pet svg{width:100%;height:100%;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
@@ -740,7 +752,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     <div id="room-book" style="font:600 16px Fraunces,Georgia,serif"></div>
     <div id="room-time" style="font:700 34px Inter,system-ui,sans-serif;letter-spacing:.04em">0:00</div>
     <div class="sndrow" id="room-snd" role="group" aria-label="Ambient sound"></div>
-    <div style="display:flex;gap:10px;align-items:center;justify-content:center;width:100%"><button type="button" class="b" id="room-fire">🔥 Fire on</button><label style="display:flex;align-items:center;gap:6px;font-size:13px;opacity:.85">🔈<input type="range" id="room-vol" min="0" max="100" value="70" aria-label="Volume" style="width:110px">🔊</label></div>
+    <div style="display:flex;gap:10px;align-items:center;justify-content:center;width:100%"><button type="button" class="b" id="room-fire">🔥 Fire on</button><button type="button" class="b" id="room-blinds">🪟 Close the blinds</button><label style="display:flex;align-items:center;gap:6px;font-size:13px;opacity:.85">🔈<input type="range" id="room-vol" min="0" max="100" value="70" aria-label="Volume" style="width:110px">🔊</label></div>
     <div style="font-size:12px;opacity:.75">Your buddy naps by the fire while you read. Stay 5 minutes or more for a treat.</div>
     <div style="display:flex;gap:8px"><button type="button" class="b" id="room-close">Leave</button><button type="button" class="b p" id="room-done">I’m done reading</button></div>
   </div>
@@ -2298,7 +2310,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     sea: ['🌊', 'Sea voyage'],
     spooky: ['🦉', 'Spooky woods']
   };
-  let roomPref = {snd: 'fantasy', fire: true, vol: 0.7};
+  let roomPref = {snd: 'fantasy', fire: true, vol: 0.7, blinds: false};
   try { const rp = JSON.parse(localStorage.getItem(KEY + '.room')); if (rp && typeof rp === 'object') roomPref = Object.assign(roomPref, rp); } catch (e) {}
   if (!AMB[roomPref.snd]) roomPref.snd = 'fantasy';
   const saveRoomPref = () => { try { localStorage.setItem(KEY + '.room', JSON.stringify(roomPref)); } catch (e) {} };
@@ -2481,30 +2493,65 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('room-snd').addEventListener('click', e => { const x = e.target.closest('[data-snd]'); if (!x) return; roomPref.snd = x.getAttribute('data-snd'); saveRoomPref(); paintAmb(); startScene(roomPref.snd); });
   $('room-fire').addEventListener('click', () => { roomPref.fire = !roomPref.fire; saveRoomPref(); paintAmb(); if (roomPref.fire) startFire(); else { stopGroup(amb.fire); amb.fire = null; } });
   $('room-vol').addEventListener('input', e => { roomPref.vol = (+e.target.value || 0) / 100; saveRoomPref(); if (amb.out && actx) amb.out.gain.setTargetAtTime(roomPref.vol, actx.currentTime, 0.05); });
+  function candleSvg(x, y, h, w, col, delay) {
+    return '<circle cx="' + x + '" cy="' + (y - h - 5) + '" r="' + (14 + w) + '" fill="url(#cg)" class="cglow" style="animation-delay:' + delay + 's"/>'
+      + '<rect x="' + (x - w / 2) + '" y="' + (y - h) + '" width="' + w + '" height="' + h + '" rx="1.5" fill="' + col + '"/><path d="M' + (x - w / 2) + ' ' + (y - h + 1) + ' q' + (w / 4) + ' 3 ' + (w / 2) + ' 0" stroke="rgba(255,255,255,.35)" fill="none"/>'
+      + '<path class="cflame" style="animation-delay:' + delay + 's" d="M' + x + ' ' + (y - h - 9) + ' C' + (x + 3.2) + ' ' + (y - h - 4) + ' ' + (x + 2.4) + ' ' + (y - h) + ' ' + x + ' ' + (y - h) + ' C' + (x - 2.4) + ' ' + (y - h) + ' ' + (x - 3.2) + ' ' + (y - h - 4) + ' ' + x + ' ' + (y - h - 9) + ' Z" fill="#ffd36b"/>'
+      + '<path d="M' + x + ' ' + (y - h - 5) + ' c1 1.5 1 3.5 0 4.5 c-1 -1 -1 -3 0 -4.5 Z" fill="#fff6d0"/>';
+  }
   function paintRoom() {
     const r = books.find(b => b.status === 'reading');
     const night = (h => h >= 19 || h < 7)(new Date().getHours());
     const p1 = petSvg(pet.type, pet.wear), p2 = pet.pet2 ? petSvg(pet.pet2.type, pet.pet2.wear) : '';
-    $('room-scene').innerHTML = '<svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
-      + '<rect width="360" height="300" fill="' + (night ? '#3b2f4a' : '#f3e0c8') + '"/><rect y="225" width="360" height="75" fill="' + (night ? '#4a3527' : '#a9764c') + '"/>'
-      + '<rect x="214" y="34" width="110" height="96" rx="6" fill="' + (night ? '#1c2340' : '#bfe3f5') + '" stroke="#6b4a33" stroke-width="7"/><path d="M269 34 V130 M214 82 H324" stroke="#6b4a33" stroke-width="5"/>'
-      + (night ? '<circle cx="300" cy="58" r="10" fill="#fff6c9"/><circle cx="295" cy="55" r="9" fill="#1c2340"/><circle cx="236" cy="52" r="1.6" fill="#fff"/><circle cx="252" cy="104" r="1.3" fill="#fff"/><circle cx="310" cy="110" r="1.5" fill="#fff"/>' : '<circle cx="298" cy="58" r="12" fill="#ffd54f"/><ellipse cx="244" cy="108" rx="18" ry="7" fill="#fff"/>')
-      + '<path d="M207 30 C220 60 214 110 222 140 L207 140 Z M331 30 C318 60 324 110 316 140 L331 140 Z" fill="#c9566d" opacity=".85"/>'
-      + '<rect x="0" y="112" width="86" height="124" fill="#8c5a3c"/><rect x="-4" y="104" width="94" height="12" rx="2" fill="#6b4a33"/>'
-      + '<path d="M0 124h86M0 146h86M0 168h86M0 190h86M0 212h86M20 112v12M58 124v22M28 146v22M66 168v22M18 190v22M52 212v24" stroke="#734a30" stroke-width="2"/>'
-      + '<path d="M14 236 V170 Q43 140 72 170 V236 Z" fill="#1a1210"/>'
-      + '<g class="fire"><ellipse cx="43" cy="226" rx="26" ry="9" fill="#ff9a3c" opacity=".35" class="glow"/>'
+    const bulbs = []; for (let i = 0; i <= 12; i++) { const x = 96 + i * 21.5, y = 14 + Math.sin(i / 12 * Math.PI) * 14 + (i % 2) * 2; bulbs.push('<circle cx="' + x.toFixed(1) + '" cy="' + (y + 4).toFixed(1) + '" r="3" fill="' + ['#ffd36b', '#ffb4a8', '#fff1b8', '#ffcf8a'][i % 4] + '" class="bulb" style="animation-delay:' + (i * 0.37 % 2.4).toFixed(2) + 's"/>'); }
+    const slats = []; for (let i = 0; i < 11; i++) slats.push('<rect x="212" y="' + (32 + i * 9) + '" width="114" height="8" rx="1.5" fill="#e8d8c0" stroke="#c9b394" stroke-width=".6"/>');
+    $('room-scene').innerHTML = '<svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>'
+      + '<radialGradient id="cg"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".55"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient>'
+      + '<linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4" stop-opacity=".35"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></linearGradient>'
+      + '<pattern id="wp" width="18" height="300" patternUnits="userSpaceOnUse"><rect width="9" height="300" fill="rgba(255,255,255,.035)"/></pattern></defs>'
+      + '<rect width="360" height="300" fill="' + (night ? '#3a2733' : '#5a3d44') + '"/><rect width="360" height="226" fill="url(#wp)"/>'
+      + '<rect y="224" width="360" height="76" fill="#3d2a1e"/><path d="M0 240h360M0 260h360M0 282h360M70 224v16M190 224v16M300 224v16M130 240v20M250 240v20M40 260v22M170 260v22M320 260v22" stroke="#33231a" stroke-width="2"/>'
+      // window
+      + '<rect x="214" y="34" width="110" height="96" rx="6" fill="' + (night ? '#141a33' : '#9cc6d9') + '" stroke="#5a3d2a" stroke-width="7"/>'
+      + (night ? '<circle cx="300" cy="58" r="10" fill="#fff6c9"/><circle cx="295" cy="55" r="9" fill="#141a33"/><circle cx="236" cy="52" r="1.6" fill="#fff"/><circle cx="252" cy="104" r="1.3" fill="#fff"/><circle cx="310" cy="110" r="1.5" fill="#fff"/><circle cx="262" cy="70" r="1" fill="#fff"/>' : '<circle cx="298" cy="58" r="12" fill="#ffe08a"/><ellipse cx="244" cy="108" rx="18" ry="7" fill="#f4f4f4"/><ellipse cx="258" cy="104" rx="12" ry="6" fill="#f4f4f4"/>')
+      + '<path d="M269 34 V130 M214 82 H324" stroke="#5a3d2a" stroke-width="5"/>'
+      + '<g class="blinds">' + slats.join('') + '<rect x="210" y="28" width="118" height="6" rx="2" fill="#bfa47f"/></g>'
+      + '<path d="M207 26 C221 60 213 110 223 142 L205 142 Z M331 26 C317 60 325 110 315 142 L333 142 Z" fill="#8e3a4f"/><rect x="198" y="22" width="142" height="6" rx="3" fill="#6b4a33"/>'
+      + (night ? '' : '<path class="beam" d="M216 130 L322 130 L300 290 L130 290 Z" fill="url(#beam)"/>')
+      // fairy lights and picture
+      + '<path d="M96 18 Q225 50 354 18" stroke="#3a2a22" stroke-width="1.2" fill="none"/>' + bulbs.join('')
+      + '<rect x="140" y="46" width="52" height="40" rx="3" fill="#2b2238" stroke="#c9a06a" stroke-width="4"/><circle cx="178" cy="58" r="5" fill="#fff6c9"/><path d="M144 82 L158 66 L168 76 L176 70 L188 82 Z" fill="#4c5f7a"/>'
+      // fireplace
+      + '<rect x="0" y="112" width="86" height="124" fill="#7a4c33"/><rect x="-4" y="104" width="94" height="12" rx="2" fill="#5a3d2a"/>'
+      + '<path d="M0 124h86M0 146h86M0 168h86M0 190h86M0 212h86M20 112v12M58 124v22M28 146v22M66 168v22M18 190v22M52 212v24" stroke="#653f2a" stroke-width="2"/>'
+      + '<path d="M14 236 V170 Q43 140 72 170 V236 Z" fill="#140e0c"/>'
+      + '<g class="fire"><ellipse cx="43" cy="226" rx="30" ry="11" fill="#ff9a3c" opacity=".4" class="glow"/>'
       + '<path class="fl f1" d="M24 230 C20 214 30 206 30 192 C38 202 34 212 40 214 C40 200 48 192 46 176 C58 192 62 206 58 220 C62 216 64 210 64 206 C70 216 66 226 62 230 Z" fill="#ff7a1a"/>'
       + '<path class="fl f2" d="M30 230 C28 220 34 214 36 206 C40 214 40 218 44 220 C44 210 50 204 50 196 C56 208 58 218 54 230 Z" fill="#ffb52e"/>'
       + '<path class="fl f3" d="M36 230 C36 224 40 220 42 214 C46 220 48 224 46 230 Z" fill="#fff0a0"/></g>'
-      + '<rect x="18" y="228" width="50" height="7" rx="3" fill="#5a3a22" transform="rotate(-6 43 231)"/><rect x="20" y="228" width="48" height="7" rx="3" fill="#6b4528" transform="rotate(7 43 231)"/>'
-      + '<rect x="6" y="92" width="12" height="12" fill="#e9c46a"/><rect x="20" y="86" width="9" height="18" fill="#3e5c76"/><path d="M62 104 v-12 h14 v12" fill="#f4f1ea"/><circle cx="69" cy="88" r="3" fill="#ffd54f" class="candle"/>'
-      + '<ellipse cx="190" cy="262" rx="150" ry="20" fill="#d9658a" opacity=".45"/>'
-      + '<rect x="96" y="150" width="150" height="70" rx="18" fill="#7a4e8c"/><rect x="86" y="128" width="34" height="100" rx="14" fill="#8b5ca0"/><rect x="222" y="128" width="34" height="100" rx="14" fill="#8b5ca0"/><rect x="108" y="100" width="126" height="70" rx="22" fill="#8b5ca0"/><rect x="110" y="170" width="122" height="30" rx="10" fill="#a06fb6"/><rect x="100" y="226" width="10" height="14" fill="#4a2f20"/><rect x="232" y="226" width="10" height="14" fill="#4a2f20"/>'
-      + '<rect x="282" y="196" width="40" height="8" fill="#b8475d"/><rect x="286" y="188" width="34" height="8" fill="#3e5c76"/><rect x="280" y="180" width="38" height="8" fill="#e9c46a"/><rect x="300" y="160" width="16" height="20" rx="3" fill="#fff"/><path d="M316 165 q7 3 0 10" stroke="#fff" stroke-width="3" fill="none"/><path d="M305 154 q-4 -6 1 -12 M311 154 q-4 -6 1 -12" stroke="#fff" stroke-width="2" fill="none" opacity=".7" class="steam"/>'
-      + '</svg><div class="room-pet sleep" style="left:34%;top:46%">' + p1 + '</div>' + (p2 ? '<div class="room-pet sleep" style="left:52%;top:48%;transform:scaleX(-1)">' + p2 + '</div>' : '') + '<div class="room-z">Zzz</div>';
+      + '<rect x="18" y="228" width="50" height="7" rx="3" fill="#4a2f1c" transform="rotate(-6 43 231)"/><rect x="20" y="228" width="48" height="7" rx="3" fill="#5a3a22" transform="rotate(7 43 231)"/>'
+      + candleSvg(10, 104, 16, 6, '#f4ecdc', 0) + candleSvg(22, 104, 10, 6, '#e8c9a0', 0.6) + candleSvg(74, 104, 20, 7, '#f4ecdc', 1.1)
+      + '<path d="M36 104 c0 -10 14 -10 14 0" fill="#6aa84f"/><path d="M40 98 l3 -6 l3 6" fill="#8bc28a"/>'
+      // rug
+      + '<ellipse cx="185" cy="262" rx="150" ry="22" fill="#8a3a52"/><ellipse cx="185" cy="262" rx="132" ry="16" fill="none" stroke="#d9a36a" stroke-width="2" stroke-dasharray="5 5"/><ellipse cx="185" cy="262" rx="100" ry="10" fill="none" stroke="#c46e86" stroke-width="2"/>'
+      // armchair with blanket and cushion
+      + '<rect x="96" y="150" width="150" height="70" rx="18" fill="#5c3050"/><rect x="86" y="128" width="34" height="100" rx="14" fill="#6d3b5c"/><rect x="222" y="128" width="34" height="100" rx="14" fill="#6d3b5c"/><rect x="108" y="100" width="126" height="70" rx="22" fill="#6d3b5c"/><rect x="110" y="170" width="122" height="30" rx="10" fill="#7d4a6c"/><rect x="100" y="226" width="10" height="14" fill="#3a2418"/><rect x="232" y="226" width="10" height="14" fill="#3a2418"/>'
+      + '<path d="M212 104 C232 104 244 118 246 150 L248 218 L226 222 L222 150 C220 130 214 118 206 112 Z" fill="#d9a36a"/><path d="M226 140 l6 6 6 -6 M226 160 l6 6 6 -6 M227 180 l6 6 6 -6 M228 200 l6 6 6 -6" stroke="#b98245" stroke-width="2" fill="none"/>'
+      + '<rect x="122" y="112" width="34" height="30" rx="10" fill="#c46e86" transform="rotate(-10 139 127)"/><path d="M139 131 c-6 -4 -6 -9 -2.5 -9.5 c1.5 -.2 2.5 1 2.5 2 c0 -1 1 -2.2 2.5 -2 c3.5 .5 3.5 5.5 -2.5 9.5 Z" fill="#f4c1cf" transform="rotate(-10 139 127)"/>'
+      // books, mug, candles on the right
+      + '<rect x="282" y="210" width="40" height="8" fill="#b8475d"/><rect x="286" y="202" width="34" height="8" fill="#3e5c76"/><rect x="280" y="194" width="38" height="8" fill="#c9a24e"/><rect x="302" y="176" width="16" height="18" rx="3" fill="#efe4d6"/><path d="M318 180 q7 3 0 10" stroke="#efe4d6" stroke-width="3" fill="none"/><path d="M307 170 q-4 -6 1 -12 M313 170 q-4 -6 1 -12" stroke="#fff" stroke-width="2" fill="none" opacity=".55" class="steam"/>'
+      + candleSvg(290, 194, 12, 7, '#f4ecdc', 0.3)
+      + candleSvg(266, 240, 22, 9, '#f2d8b8', 0.9) + candleSvg(280, 240, 14, 8, '#f4ecdc', 1.6) + candleSvg(338, 262, 14, 8, '#e8c9a0', 0.2)
+      + '<path d="M342 200 c-10 -20 -4 -44 6 -54 c-2 18 4 30 0 54 Z" fill="#4f7a49"/><path d="M350 200 c4 -18 12 -30 18 -36 c-4 16 -6 26 -10 36 Z" fill="#628f58"/><rect x="334" y="198" width="26" height="22" rx="4" fill="#8c5a3c"/>'
+      + '</svg><div class="room-pet sleep" style="left:34%;top:46%">' + p1 + '</div>' + (p2 ? '<div class="room-pet sleep" style="left:52%;top:48%;transform:scaleX(-1)">' + p2 + '</div>' : '') + '<div class="room-z">Zzz</div><div class="room-dim"></div>';
+    $('room-scene').classList.toggle('day', !night);
+    $('room-scene').classList.toggle('shut', !!roomPref.blinds && !night);
+    $('room-blinds').hidden = night;
+    $('room-blinds').textContent = roomPref.blinds ? '🪟 Open the blinds' : '🪟 Close the blinds';
+    $('room-blinds').classList.toggle('on', !!roomPref.blinds);
     $('room-book').textContent = r ? 'Reading ' + r.title + (r.pages && r.page ? ', page ' + r.page + ' of ' + r.pages : '') : 'Cozy reading time';
   }
+  $('room-blinds').addEventListener('click', () => { roomPref.blinds = !roomPref.blinds; saveRoomPref(); $('room-scene').classList.toggle('shut', roomPref.blinds); $('room-blinds').textContent = roomPref.blinds ? '🪟 Open the blinds' : '🪟 Close the blinds'; $('room-blinds').classList.toggle('on', roomPref.blinds); });
   function roomTime() { const s = Math.floor((Date.now() - roomStart) / 1000); $('room-time').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
   function openRoom() { roomStart = Date.now(); paintRoom(); paintAmb(); roomTime(); clearInterval(roomTick); roomTick = setInterval(roomTime, 1000); $('room').showModal(); startScene(roomPref.snd); if (roomPref.fire) startFire(); }
   function closeRoom(done) {
