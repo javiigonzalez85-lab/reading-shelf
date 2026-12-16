@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-16 read dates and treats -->
+<!-- build 2026-12-16 pick read dates -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -153,6 +153,7 @@ nav .new svg{width:30px;height:30px;padding:12px;box-sizing:content-box;backgrou
 @media (max-width:600px){.scene-band{height:84px}#scene-top{margin-bottom:-34px}}
 .treat-badge{position:absolute;left:10px;top:10px;z-index:5;background:rgba(255,255,255,.92);color:#3a2420;font:600 14px Inter,system-ui,sans-serif;border-radius:999px;padding:6px 12px;box-shadow:0 2px 6px rgba(0,0,0,.18);pointer-events:none}
 .treat-big{align-self:center;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--cardink);font:600 16px Inter,system-ui,sans-serif;border-radius:999px;padding:8px 16px}
+.yr-pick{display:grid;gap:6px;margin-top:10px;max-height:320px;overflow:auto}.yr-pick label{display:flex;align-items:center;justify-content:space-between;gap:8px}.yr-pick span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.yr-pick input{font:inherit;padding:4px 6px;border-radius:8px;border:1px solid var(--line,#ccc)}
 .yr-fix{background:color-mix(in srgb,var(--accent) 12%,var(--card));color:var(--cardink);border-radius:14px;padding:12px 14px;margin:8px 0 12px;font-size:14px}
 /* seasonal themes */
 .season-row{display:flex;gap:6px;flex-wrap:wrap}
@@ -860,6 +861,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
 
 <script>
 {
+  let yrPick = false;
   const KEY = 'readingShelf.v1';
   let mem = null;
   let goals = {};
@@ -1998,7 +2000,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     let h = '<div class="yr-top"><h2>My year in books</h2><select id="yr-sel" aria-label="Year">' + years.map(y => '<option' + (y === reviewYear ? ' selected' : '') + '>' + y + '</option>').join('') + '</select></div>';
     const undated = books.filter(b => b.status === 'read' && !/^\d{4}-\d{2}-\d{2}/.test(b.finishedOn || ''));
     const otherYrs = books.filter(b => b.status === 'read' && /^\d{4}/.test(b.finishedOn || '') && (b.finishedOn || '').slice(0, 4) !== now);
-    if (reviewYear === now && undated.length) h += '<div class="yr-fix"><b>' + undated.length + ' read book' + (undated.length === 1 ? ' has' : 's have') + ' no finished date</b>, so ' + (undated.length === 1 ? 'it doesn’t' : 'they don’t') + ' count in ' + now + ' yet.<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="b p" id="yr-undated-now">Count ' + (undated.length === 1 ? 'it' : 'them') + ' in ' + now + '</button><button type="button" class="b" id="yr-undated-edit">Pick dates one by one</button></div></div>';
+    if (reviewYear === now && undated.length) h += '<div class="yr-fix"><b>' + undated.length + ' read book' + (undated.length === 1 ? ' has' : 's have') + ' no finished date</b>, so ' + (undated.length === 1 ? 'it doesn’t' : 'they don’t') + ' count in ' + now + ' yet.<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="b p" id="yr-undated-now">Count ' + (undated.length === 1 ? 'it' : 'them') + ' in ' + now + '</button><button type="button" class="b" id="yr-undated-edit">' + (yrPick ? 'Hide the list' : 'Pick dates one by one') + '</button></div>' + (yrPick ? '<div class="yr-pick">' + undated.map(b => '<label><span>' + esc(b.title) + '</span><input type="date" data-yd="' + esc(b.id) + '" max="' + today() + '" aria-label="Finished date for ' + esc(b.title) + '"></label>').join('') + '</div>' : '') + '</div>';
     if (reviewYear === now && otherYrs.length) h += '<p class="hint" style="margin:6px 0">' + otherYrs.length + ' read book' + (otherYrs.length === 1 ? ' has a finished date' : 's have finished dates') + ' in another year. Pick that year above to see ' + (otherYrs.length === 1 ? 'it' : 'them') + ', or tap a book to change its date.</p>';
     if (!read.length && !dnf.length) { el.innerHTML = h + '<p class="hint">No finished books in ' + reviewYear + ' yet. Tap "Finished it!" on a book and it shows up here.</p>' + extrasHtml(); return; }
     h += '<div class="yr-stats">'
@@ -2023,7 +2025,12 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const und = books.filter(b => b.status === 'read' && !/^\d{4}-\d{2}-\d{2}/.test(b.finishedOn || ''));
     if (!und.length) return;
     if (t.id === 'yr-undated-now') { const d = today(); und.forEach(b => { b.finishedOn = d; }); save(und); renderYear(); toast(und.length + ' book' + (und.length === 1 ? '' : 's') + ' now count in ' + d.slice(0, 4) + ' 📚'); }
-    else openForm(und[0]);
+    else { yrPick = !yrPick; renderYear(); }
+  });
+  document.addEventListener('change', e => {
+    const t = e.target.closest('[data-yd]'); if (!t || !/^\d{4}-\d{2}-\d{2}$/.test(t.value)) return;
+    const b = find(t.getAttribute('data-yd')); if (!b) return;
+    b.finishedOn = t.value; save([b]); renderYear(); toast(b.title + ' now counts in ' + t.value.slice(0, 4));
   });
 
   // ---- decorating ----
@@ -3070,7 +3077,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 16, 5:00 PM';
+  const APP_BUILD = 'Dec 16, 5:10 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
