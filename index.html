@@ -86,6 +86,71 @@ nav .new{color:var(--ink)}
 nav .new svg{width:30px;height:30px;padding:12px;box-sizing:content-box;background:var(--accent);color:#fff;border-radius:50%;margin-top:-26px;box-shadow:0 6px 16px rgba(0,0,0,.25);stroke-width:2.6}
 :root[data-theme="dark"] nav button,:root:not([data-theme="light"]) nav button{}
 </style>
+<style>
+/* barcode scanner */
+.scanbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;font:600 14px Inter,system-ui,sans-serif;padding:11px;border-radius:12px;border:1.5px dashed var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent);color:var(--accent);cursor:pointer}
+#scan video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;background:#000;display:block}
+.scanbox{position:relative}
+.scanbox::after{content:"";position:absolute;left:12%;right:12%;top:50%;height:2px;background:#ff3b5c;box-shadow:0 0 12px #ff3b5c;animation:scanl 1.6s ease-in-out infinite alternate}
+@keyframes scanl{from{transform:translateY(-38px)}to{transform:translateY(38px)}}
+/* character notes */
+.lore-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.lore-top select{flex:1;min-width:180px;font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid rgba(127,127,127,.35);background:var(--card);color:var(--cardink)}
+.lore{background:var(--card);color:var(--cardink);border-radius:14px;padding:12px 14px;box-shadow:0 3px 10px rgba(0,0,0,.08)}
+.lore h4{margin:12px 0 4px;font:600 14px Inter,system-ui,sans-serif;color:var(--cardmuted)}
+.lore h4:first-child{margin-top:0}
+.lrow{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.lrow b{font-family:Fraunces,Georgia,serif}
+.lrow .bk{flex:none;font-size:11px;color:var(--cardmuted);background:rgba(127,127,127,.14);border-radius:999px;padding:2px 7px;margin-top:2px}
+.lrow button{all:unset;cursor:pointer;color:var(--cardmuted);margin-left:auto;padding:0 4px}
+.spoil{font-size:12px;color:var(--cardmuted);margin:4px 0 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spoil button{all:unset;cursor:pointer;color:var(--accent);font-weight:600}
+.lore .tagadd input.sm{flex:0 0 64px}
+/* wrapped */
+#wrapped{padding:0;border:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;background:#000;color:#fff}
+#wrapped::backdrop{background:#000}
+.wr-bars{position:absolute;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:4px;z-index:3}
+.wr-bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
+.wr-bars i b{display:block;height:100%;width:0;background:#fff}
+.wr-bars i.done b{width:100%}
+.wr-bars i.on b{animation:wrbar 6s linear forwards}
+@keyframes wrbar{to{width:100%}}
+.wr-x{position:absolute;top:calc(22px + env(safe-area-inset-top));right:12px;z-index:4;background:rgba(0,0,0,.3);color:#fff;border:0;border-radius:50%;width:38px;height:38px;font-size:20px;cursor:pointer}
+.wr-slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:70px 28px 40px;box-sizing:border-box;animation:wrin .5s ease-out}
+@keyframes wrin{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.wr-slide small{font:600 14px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.wr-slide h2{font:700 clamp(30px,8vw,54px)/1.1 Fraunces,Georgia,serif;margin:14px 0}
+.wr-big{font:700 clamp(72px,24vw,140px)/1 Fraunces,Georgia,serif;margin:10px 0}
+.wr-slide p{font:500 18px/1.45 Inter,system-ui,sans-serif;max-width:420px;margin:6px 0;opacity:.95}
+.wr-cov{width:min(46vw,200px);aspect-ratio:2/3;border-radius:8px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.4);margin:14px 0;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font:600 18px Fraunces,Georgia,serif;padding:8px;box-sizing:border-box}
+.wr-cov img{width:100%;height:100%;object-fit:cover;display:block}
+.wr-covs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:460px;margin:12px 0}
+.wr-covs span{width:62px;aspect-ratio:2/3;border-radius:4px;overflow:hidden;background:rgba(255,255,255,.2);box-shadow:0 6px 14px rgba(0,0,0,.3)}
+.wr-covs img{width:100%;height:100%;object-fit:cover;display:block}
+.wr-list{list-style:none;padding:0;margin:10px 0;font:600 20px/1.6 Fraunces,Georgia,serif}
+.wr-tapl,.wr-tapr{position:absolute;top:0;bottom:0;z-index:2;background:none;border:0;cursor:pointer}
+.wr-tapl{left:0;width:33%}.wr-tapr{right:0;width:67%}
+.wr-end{position:relative;z-index:3;margin-top:16px;font:600 15px Inter,system-ui,sans-serif;background:#fff;color:#111;border:0;border-radius:999px;padding:12px 22px;cursor:pointer}
+/* seasonal themes */
+.season-row{display:flex;gap:6px;flex-wrap:wrap}
+.season-row button{font:500 13px Inter,system-ui,sans-serif;border:2px solid transparent;border-radius:999px;padding:7px 12px;cursor:pointer;background:rgba(127,127,127,.12);color:var(--cardink)}
+.season-row button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.garland{height:0;position:relative;z-index:3;pointer-events:none}
+.garland svg{position:absolute;left:-6px;right:-6px;top:-8px;width:calc(100% + 12px);height:34px;overflow:visible}
+#season-fx{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+#season-fx i{position:absolute;top:-30px;font-style:normal;animation:fall linear infinite;opacity:.85}
+@keyframes fall{to{transform:translate(var(--dx,30px),110vh) rotate(var(--rot,360deg))}}
+@media (prefers-reduced-motion:reduce){#season-fx{display:none}.wr-bars i.on b{animation:none;width:100%}}
+:root[data-season="winter"]{--wall:#e3ebf1;--ink:#1f2a33;--muted:#5b6b78;--floor:#b9c7d1;--case:#5a3b2a;--case2:#6b4733;--inside:#24160f;--board:#4a3022;--accent:#2f7d6d}
+:root[data-season="spooky"]{--wall:#251d2e;--ink:#f3e9ff;--muted:#bba9cf;--floor:#3d2a1e;--case:#140f18;--case2:#1f1725;--inside:#07050a;--board:#1b141f;--accent:#ff7a1a}
+:root[data-season="spring"]{--wall:#fbeef2;--ink:#3b2a30;--muted:#8a6f78;--floor:#cdb79d;--case:#efe3d3;--case2:#e3d3bf;--inside:#5e4b40;--board:#d8c5ae;--accent:#d9658a}
+:root[data-season="summer"]{--wall:#fff3d4;--ink:#2d2a22;--muted:#7a6e55;--floor:#e2c08f;--case:#2d6f86;--case2:#357e97;--inside:#173944;--board:#24596b;--accent:#f08a24}
+:root[data-season="autumn"]{--wall:#f4e4cf;--ink:#3a2619;--muted:#80634f;--floor:#9c6b43;--case:#6e3b1f;--case2:#7d4626;--inside:#2b160b;--board:#5c3119;--accent:#c4561c}
+:root[data-season="spooky"]{color-scheme:dark}
+:root[data-season="winter"],:root[data-season="spring"],:root[data-season="summer"],:root[data-season="autumn"]{color-scheme:light}
+:root[data-season="winter"] nav,:root[data-season="spring"] nav,:root[data-season="summer"] nav,:root[data-season="autumn"] nav{color-scheme:light}
+</style>
+<div id="season-fx" aria-hidden="true"></div>
 <nav><div class="in" id="tabs">
   <button data-tab="case" class="on" aria-label="Bookcase"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M7 7v3M10 6v4M14 15v4M17 14v5M7 16v3"/></svg><span>Bookcase</span></button>
   <button data-tab="library" aria-label="Physical and digital"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6v15H4zM10 7l5-1.5 4 13-5 1.5z"/></svg><span>Collection</span></button>
@@ -267,6 +332,7 @@ details.more[open] summary{margin-bottom:10px}
   <div class="view" id="v-case">
     <div class="ffbar" id="ffbar"></div>
     <div class="top" id="top"></div>
+    <div class="garland" id="garland" aria-hidden="true"></div>
     <div class="case"><div class="grid" id="grid"></div></div>
     <p class="hint">Tap a spine to see the cover, add a photo of the real spine, move it to another shelf or mark it read. A pink number is its place in the TBR, a green dot means read, and P, D or A means a physical, digital or audio copy.</p>
   </div>
@@ -396,6 +462,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       </div>
     </div>
     <div class="quick" id="quick"></div>
+    <button type="button" class="scanbtn" id="scan-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>Scan the barcode to fill this in</button>
     <label class="f">Title<input type="text" name="title" required autocomplete="off"></label>
     <label class="f">Author<input type="text" name="author" autocomplete="off"></label>
     <div class="row21">
@@ -530,6 +597,16 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     <button type="button" class="b p" id="wrap-save" style="align-self:center;padding:12px 22px">Save or share the picture</button>
   </div>
 </dialog>
+<dialog id="scan">
+  <div style="padding:18px;display:flex;flex-direction:column;gap:12px">
+    <div class="dacts"><h2 style="margin:0">Scan a book</h2><button type="button" class="b" id="scan-close" style="margin-left:auto">Close</button></div>
+    <div class="scanbox" id="scan-box"><video id="scan-video" playsinline muted></video></div>
+    <div id="scan-msg" style="text-align:center;font-size:14px;color:var(--cardmuted)">Point the camera at the barcode on the back cover.</div>
+    <div style="font-size:13px;color:var(--cardmuted)">No luck? Type the ISBN from the back cover or copyright page.</div>
+    <div class="tagadd"><input type="text" id="scan-isbn" inputmode="numeric" placeholder="ISBN, like 9781649374042" autocomplete="off"><button type="button" class="b p" id="scan-go">Look up</button></div>
+  </div>
+</dialog>
+<dialog id="wrapped" aria-label="My year Wrapped"></dialog>
 <dialog id="tabkey">
   <form id="tabkey-form" style="padding:18px;display:flex;flex-direction:column;gap:10px">
     <h2 style="margin:0">My tab colors</h2>
@@ -553,6 +630,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     <div class="dgrid" id="deco-top"></div>
     <div style="font-size:13px;color:var(--cardmuted);margin-top:6px">Inside the cubbies: pick a plant or decoration for any cubby.</div>
     <div id="deco-cubs"></div>
+    <div style="font-size:13px;color:var(--cardmuted);margin-top:6px">Season theme: colors, a garland and a little falling weather.</div>
+    <div class="season-row" id="season-row"></div>
     <span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="b" id="deco-clear">Clear everything</button><button type="button" class="b" id="deco-reset">Back to the original look</button></span>
   </div>
 </dialog>
@@ -709,6 +788,48 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   let quoteColor = '';
   const daysUntil = d => Math.round((new Date(d + 'T00:00:00') - new Date(new Date().toDateString())) / 86400000);
   function jCover(b) { const src = coverSrc(coverOf(b)); return '<span class="jc">' + (src ? '<img src="' + esc(src) + '" alt="">' : '') + '</span>'; }
+  let lore = {}, loreSel = '', loreAll = false;
+  try { const l = JSON.parse(localStorage.getItem(KEY + '.lore')); if (l && typeof l === 'object') lore = l; } catch (e) {}
+  const saveLore = () => { try { localStorage.setItem(KEY + '.lore', JSON.stringify(lore)); } catch (e) {} };
+  function loreOptions() {
+    const opts = collections().map(c => ({k: 'c:' + c.name, name: c.name, books: c.books}));
+    books.filter(b => !collKey(b.collection) && (b.status === 'reading' || b.status === 'read')).forEach(b => opts.push({k: 'b:' + b.id, name: b.title, books: [b]}));
+    return opts;
+  }
+  function lorePos(o) {
+    if (o.books.length < 2) return 0;
+    let pos = 0;
+    o.books.forEach(b => { const n = +b.seriesNo || 0; if (b.status === 'read' && n > pos) pos = n; if (b.status === 'reading' && n > pos) pos = n; });
+    return pos;
+  }
+  function loreHtml() {
+    const opts = loreOptions();
+    let h = '<div class="jsec">Characters and plot notes</div>';
+    if (!opts.length) return h + '<div class="jempty">Start reading a book or a series and you can keep notes on who is who here.</div>';
+    if (!opts.some(o => o.k === loreSel)) { const r = books.find(b => b.status === 'reading'); const pre = r && (collKey(r.collection) ? 'c:' + collections().find(c => collKey(c.name) === collKey(r.collection)).name : 'b:' + r.id); loreSel = opts.some(o => o.k === pre) ? pre : opts[0].k; }
+    const o = opts.find(x => x.k === loreSel), L = lore[loreSel] || {c: [], p: []}, pos = lorePos(o), series = o.books.length > 1;
+    const vis = x => loreAll || !series || !pos || !x.bk || x.bk <= pos;
+    const cs = (L.c || []).map((x, i) => ({x, i})).filter(e => vis(e.x)), ps = (L.p || []).map((x, i) => ({x, i})).filter(e => vis(e.x));
+    const hidden = (L.c || []).length + (L.p || []).length - cs.length - ps.length;
+    h += '<div class="lore-top"><select id="lore-sel" aria-label="Book or series">' + opts.map(x => '<option value="' + esc(x.k) + '"' + (x.k === loreSel ? ' selected' : '') + '>' + esc(x.name) + (x.books.length > 1 ? ' (series)' : '') + '</option>').join('') + '</select></div>';
+    h += '<div class="lore">';
+    if (series && pos) h += '<div class="spoil">🙈 Spoiler-safe: showing notes up to book ' + pos + '.' + (hidden ? ' ' + hidden + ' hidden.' : '') + ' <button type="button" id="lore-all">' + (loreAll ? 'Hide later books' : 'Show everything') + '</button></div>';
+    const bkTag = x => series && x.bk ? '<span class="bk">Book ' + x.bk + '</span>' : '';
+    h += '<h4>Characters</h4>' + (cs.length ? cs.map(e => '<div class="lrow">' + bkTag(e.x) + '<span><b>' + esc(e.x.n) + '</b>' + (e.x.d ? ': ' + esc(e.x.d) : '') + '</span><button type="button" data-lrm="c' + e.i + '" aria-label="Remove">×</button></div>').join('') : '<div class="jempty" style="color:var(--cardmuted)">No characters yet.</div>');
+    h += '<div class="tagadd"><input type="text" id="lc-n" placeholder="Name" maxlength="60" style="flex:0 0 32%"><input type="text" id="lc-d" placeholder="Who they are" maxlength="200">' + (series ? '<input type="number" class="sm" id="lc-b" min="1" inputmode="numeric" placeholder="Book" value="' + (pos || '') + '">' : '') + '<button type="button" class="b" id="lc-add">Add</button></div>';
+    h += '<h4>Plot notes</h4>' + (ps.length ? ps.map(e => '<div class="lrow">' + bkTag(e.x) + '<span>' + esc(e.x.t) + '</span><button type="button" data-lrm="p' + e.i + '" aria-label="Remove">×</button></div>').join('') : '<div class="jempty" style="color:var(--cardmuted)">No plot notes yet.</div>');
+    h += '<div class="tagadd"><input type="text" id="lp-t" placeholder="What happened, a theory, a place..." maxlength="400">' + (series ? '<input type="number" class="sm" id="lp-b" min="1" inputmode="numeric" placeholder="Book" value="' + (pos || '') + '">' : '') + '<button type="button" class="b" id="lp-add">Add</button></div>';
+    return h + '</div>';
+  }
+  function loreAdd(kind) {
+    const L = lore[loreSel] = lore[loreSel] || {c: [], p: []}; L.c = L.c || []; L.p = L.p || [];
+    const bkEl = $(kind === 'c' ? 'lc-b' : 'lp-b'), bk = bkEl ? Math.max(0, Math.round(+bkEl.value || 0)) : 0;
+    if (kind === 'c') { const n = $('lc-n').value.trim(); if (!n) { $('lc-n').focus(); return; } L.c.push({n: n.slice(0, 60), d: $('lc-d').value.trim().slice(0, 200), bk}); }
+    else { const t = $('lp-t').value.trim(); if (!t) { $('lp-t').focus(); return; } L.p.push({t: t.slice(0, 400), bk}); }
+    saveLore(); renderJournal();
+  }
+  document.addEventListener('change', e => { if (e.target.id === 'lore-sel') { loreSel = e.target.value; loreAll = false; renderJournal(); } });
+  document.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const id = e.target.id; if (id === 'lc-n' || id === 'lc-d' || id === 'lc-b') { e.preventDefault(); loreAdd('c'); } if (id === 'lp-t' || id === 'lp-b') { e.preventDefault(); loreAdd('p'); } });
   function renderJournal() {
     const el = $('v-journal'); if (!el) return;
     let h = '<h2>My reading journal</h2>';
@@ -717,6 +838,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     h += '<div class="jkey"><button type="button" data-qc=""' + (!quoteColor ? ' class="on"' : '') + ' style="--qc:#999">All</button>' + tabKey.map((t, i) => '<button type="button" data-qc="' + i + '"' + (quoteColor === String(i) ? ' class="on"' : '') + ' style="--qc:' + t.c + '">' + esc(t.n) + '</button>').join('') + '</div>';
     const qs = quotes.filter(x => quoteColor === '' || String(x.q.k) === quoteColor);
     h += qs.length ? qs.map(x => '<div class="quote" style="--qc:' + (tabKey[x.q.k] ? tabKey[x.q.k].c : '#ccc') + '"><p>“' + esc(x.q.t) + '”</p><small>' + esc(x.b.title) + (x.q.p ? ', page ' + x.q.p : '') + (tabKey[x.q.k] ? ' · ' + esc(tabKey[x.q.k].n) : '') + '</small> <button type="button" data-jb="' + esc(x.b.id) + '">Open book</button></div>').join('') : '<div class="jempty">' + (quotes.length ? 'No quotes with this tab yet.' : 'Open a book and add a line you loved under Quotes, book crushes and special editions.') + '</div>';
+    h += loreHtml();
     const crushes = []; books.forEach(b => (b.crushes || []).forEach(n => crushes.push({b, n})));
     h += '<div class="jsec">Book crush hall of fame 💘</div>';
     h += crushes.length ? '<div class="crushes">' + crushes.map(x => '<button type="button" class="crush" data-jb="' + esc(x.b.id) + '"><b>' + esc(x.n) + '</b><small>' + esc(x.b.title) + '</small></button>').join('') + '</div>' : '<div class="jempty">Add your favorite characters to a book and they will show up here.</div>';
@@ -979,6 +1101,10 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('crush-tags').addEventListener('click', e => { const x = e.target.closest('[data-crm]'); if (!x) return; draftCrushes.splice(+x.getAttribute('data-crm'), 1); paintMore(); });
   $('ed-tags').addEventListener('click', e => { const x = e.target.closest('[data-ed]'); if (!x) return; toggleIn(draftEd, x.getAttribute('data-ed')); paintMore(); });
   $('v-journal').addEventListener('click', e => {
+    if (e.target.closest('#lc-add')) { loreAdd('c'); return; }
+    if (e.target.closest('#lp-add')) { loreAdd('p'); return; }
+    if (e.target.closest('#lore-all')) { loreAll = !loreAll; renderJournal(); return; }
+    const lr = e.target.closest('[data-lrm]'); if (lr) { const v = lr.getAttribute('data-lrm'), L = lore[loreSel]; if (L) { (v[0] === 'c' ? L.c : L.p).splice(+v.slice(1), 1); saveLore(); renderJournal(); } return; }
     const qc = e.target.closest('[data-qc]'); if (qc) { quoteColor = qc.getAttribute('data-qc'); renderJournal(); return; }
     if (e.target.closest('#tabkey-open')) { $('tabkey-rows').innerHTML = tabKey.map((t, i) => '<label style="display:flex;gap:10px;align-items:center"><span class="qdot" style="--qc:' + t.c + ';width:22px;height:22px;margin:0"></span><input type="text" data-tk="' + i + '" value="' + esc(t.n) + '" maxlength="24" style="flex:1;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--field,transparent);color:var(--cardink)"></label>').join(''); $('tabkey').showModal(); return; }
     const jb = e.target.closest('[data-jb]'); if (jb) { const b = find(jb.getAttribute('data-jb')); if (b) openForm(b); }
@@ -1474,6 +1600,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const done = i => i === 12 || (card[i] && find(card[i]));
     const lines = LINES.filter(L => L.every(done)).length;
     h += '<div class="yr-sec">' + reviewYear + ' reading bingo' + (lines ? ' · ' + lines + ' bingo' + (lines > 1 ? 's' : '') + '! 🎉' : '') + '</div><div class="bingo">' + BINGO.map((q, i) => { if (i === 12) return '<button type="button" class="free" disabled>FREE</button>'; const b = card[i] && find(card[i]); const src = b ? coverSrc(coverOf(b)) : ''; return '<button type="button" data-bg="' + i + '"' + (b ? ' class="done" title="' + esc(b.title) + '"' : '') + '>' + (src ? '<img alt="" src="' + esc(src) + '">' : '') + '<span>' + esc(q) + '</span></button>'; }).join('') + '</div>';
+    h += '<div class="yr-sec">' + reviewYear + ' Wrapped ✨</div><p class="hint" style="margin:0 0 8px">Her year in books as a tap-through story.</p><button type="button" class="yrbtn p" id="wrapped-open">Play my Wrapped</button>';
     h += '<div class="yr-sec">Monthly wrap-up</div><p class="hint" style="margin:0 0 8px">A picture of the month’s reads to save or post.</p><button type="button" class="yrbtn p" id="wrap-open">Make my wrap-up</button>';
     return h;
   }
@@ -1491,11 +1618,62 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       $('bingo-dlg').showModal(); return;
     }
     if (e.target.closest('#wrap-open')) { openWrap(); return; }
+    if (e.target.closest('#wrapped-open')) { openWrapped(); return; }
   });
   function setBingo(v) { const c = bingo[reviewYear] = bingo[reviewYear] || {}; if (v) c[bingoIdx] = v; else delete c[bingoIdx]; try { localStorage.setItem(KEY + '.bingo', JSON.stringify(bingo)); } catch (e) {} $('bingo-dlg').close(); renderYear(); }
   $('bingo-form').addEventListener('submit', e => { e.preventDefault(); setBingo($('bingo-book').value); });
   $('bingo-clear').addEventListener('click', () => setBingo(''));
   $('bingo-cancel').addEventListener('click', () => $('bingo-dlg').close());
+  let wrSlides = [], wrI = 0, wrT = null;
+  const WRBG = ['linear-gradient(160deg,#ff5f8f,#7b2ff7)', 'linear-gradient(160deg,#ff9a3c,#ff3d77)', 'linear-gradient(160deg,#1fb5a8,#2b59c3)', 'linear-gradient(160deg,#b8475d,#3b1f4a)', 'linear-gradient(160deg,#f7b733,#fc4a1a)', 'linear-gradient(160deg,#5f2c82,#49a09d)', 'linear-gradient(160deg,#e94057,#8a2387)', 'linear-gradient(160deg,#11998e,#38ef7d)', 'linear-gradient(160deg,#c33764,#1d2671)', 'linear-gradient(160deg,#ee9ca7,#a46bb5)'];
+  const wrCov = (b, cls) => { const src = coverSrc(coverOf(b)); return '<div class="' + (cls || 'wr-cov') + '">' + (src ? '<img alt="" src="' + esc(src) + '">' : esc(b.title)) + '</div>'; };
+  const topOf = arr => { const m = new Map(); arr.forEach(x => { const k = String(x).trim(); if (k) m.set(k, (m.get(k) || 0) + 1); }); return [...m.entries()].sort((a, b) => b[1] - a[1]); };
+  function buildWrapped(yr) {
+    const read = books.filter(b => b.status === 'read' && (b.finishedOn || '').slice(0, 4) === yr).sort((a, b) => a.finishedOn.localeCompare(b.finishedOn));
+    const S = [];
+    const who = ($('shelf-title') && $('shelf-title').textContent) || 'My reading';
+    S.push('<small>' + esc(who) + '</small><h2>Your ' + yr + '<br>in books</h2><p>Tap to see how your reading year went.</p>');
+    if (!read.length) { S.push('<h2>No finished books in ' + yr + ' yet</h2><p>Tap “Finished it!” on a book and your Wrapped fills in.</p>'); return S; }
+    const pages = read.reduce((t, b) => t + (+b.pages || 0), 0);
+    S.push('<small>This year you finished</small><div class="wr-big">' + read.length + '</div><h2 style="margin-top:0">book' + (read.length === 1 ? '' : 's') + '</h2>' + (pages ? '<p>That’s <b>' + pages.toLocaleString() + '</b> pages, about ' + Math.max(1, Math.round(pages / 365)) + ' a day.</p>' : ''));
+    const days = readDays.filter(x => x.slice(0, 4) === yr).length, st = streaks();
+    if (days) S.push('<small>You showed up to read on</small><div class="wr-big">' + days + '</div><h2 style="margin-top:0">days</h2><p>Your longest streak was <b>' + st.best + '</b> day' + (st.best === 1 ? '' : 's') + ' in a row.</p>');
+    const mc = Array(12).fill(0); read.forEach(b => mc[+b.finishedOn.slice(5, 7) - 1]++);
+    const bm = mc.indexOf(Math.max(...mc));
+    S.push('<small>Your biggest month</small><h2>' + MONTHS[bm] + '</h2><p>You finished <b>' + mc[bm] + '</b> book' + (mc[bm] === 1 ? '' : 's') + ' that month.</p><div class="wr-covs">' + read.filter(b => +b.finishedOn.slice(5, 7) - 1 === bm).slice(0, 8).map(b => wrCov(b, '')).map(x => x.replace('<div class="">', '<span>').replace(/<\/div>$/, '</span>')).join('') + '</div>');
+    const tr = topOf([].concat(...read.map(b => b.tropes || [])));
+    if (tr.length) S.push('<small>Your top tropes</small><ol class="wr-list">' + tr.slice(0, 5).map(t => '<li>' + esc(t[0]) + ' <span style="opacity:.7;font-size:15px">×' + t[1] + '</span></li>').join('') + '</ol>');
+    const md = topOf([].concat(...read.map(b => b.moods || [])));
+    if (md.length) S.push('<small>Your reading mood was</small><h2>' + esc(md[0][0]) + '</h2><p>' + md.length + ' moods in all' + (md[1] ? ', with ' + esc(md[1][0]) + ' close behind.' : '.') + '</p>');
+    const spicy = read.filter(b => +b.spice > 0).sort((a, b) => b.spice - a.spice)[0];
+    if (spicy) S.push('<small>Spiciest read 🌶️</small>' + wrCov(spicy) + '<h2 style="font-size:28px;margin:4px 0">' + esc(spicy.title) + '</h2><p>' + '🌶️'.repeat(+spicy.spice) + '</p>');
+    const longest = read.filter(b => +b.pages > 0).sort((a, b) => b.pages - a.pages)[0];
+    if (longest) S.push('<small>Your longest book</small>' + wrCov(longest) + '<h2 style="font-size:28px;margin:4px 0">' + esc(longest.title) + '</h2><p><b>' + (+longest.pages).toLocaleString() + '</b> pages, and you finished it.</p>');
+    const au = topOf(read.map(b => b.author || ''));
+    if (au.length && au[0][1] > 1) S.push('<small>Your top author</small><h2>' + esc(au[0][0]) + '</h2><p>You read <b>' + au[0][1] + '</b> of their books this year.</p>');
+    const cr = [].concat(...read.map(b => (b.crushes || []).map(n => ({n, b}))));
+    if (cr.length) S.push('<small>Book crush of the year 💘</small><h2>' + esc(cr[0].n) + '</h2><p>from ' + esc(cr[0].b.title) + (cr.length > 1 ? ', plus ' + (cr.length - 1) + ' more in the hall of fame.' : '') + '</p>');
+    const aud = read.filter(b => b.audio).length, phys = read.filter(b => b.physical).length, dig = read.filter(b => b.digital).length;
+    S.push('<small>How you read</small><p style="font-size:22px;line-height:1.8">📖 ' + phys + ' physical<br>📱 ' + dig + ' digital' + (aud ? '<br>🎧 ' + aud + ' audiobook' + (aud === 1 ? '' : 's') : '') + '</p>');
+    const rated = read.filter(b => b.rating > 0).sort((a, b) => b.rating - a.rating);
+    const fives = rated.filter(b => b.rating === (rated[0] && rated[0].rating));
+    if (fives.length) S.push('<small>Your favorite' + (fives.length > 1 ? 's' : '') + ' (' + fives[0].rating + '★)</small>' + (fives.length === 1 ? wrCov(fives[0]) + '<h2 style="font-size:28px;margin:4px 0">' + esc(fives[0].title) + '</h2>' : '<div class="wr-covs">' + fives.slice(0, 12).map(b => wrCov(b, '').replace('<div class="">', '<span>').replace(/<\/div>$/, '</span>')).join('') + '</div>'));
+    S.push('<small>' + yr + ' Wrapped</small><h2>' + read.length + ' books.<br>What a year.</h2><div class="wr-covs">' + read.slice(-12).map(b => wrCov(b, '').replace('<div class="">', '<span>').replace(/<\/div>$/, '</span>')).join('') + '</div><button type="button" class="wr-end" id="wr-done">Done</button>');
+    return S;
+  }
+  function wrShow(i) {
+    clearTimeout(wrT); wrI = Math.max(0, Math.min(wrSlides.length - 1, i));
+    const d = $('wrapped');
+    d.innerHTML = '<div class="wr-bars">' + wrSlides.map((_, k) => '<i class="' + (k < wrI ? 'done' : k === wrI ? 'on' : '') + '"><b></b></i>').join('') + '</div><button type="button" class="wr-x" id="wr-x" aria-label="Close">×</button><button type="button" class="wr-tapl" aria-label="Back" id="wr-back"></button><button type="button" class="wr-tapr" aria-label="Next" id="wr-next"></button><div class="wr-slide" style="background:' + WRBG[wrI % WRBG.length] + '">' + wrSlides[wrI] + '</div>';
+    if (wrI < wrSlides.length - 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) wrT = setTimeout(() => wrShow(wrI + 1), 6000);
+  }
+  function openWrapped() { wrSlides = buildWrapped(reviewYear); $('wrapped').showModal(); wrShow(0); }
+  $('wrapped').addEventListener('click', e => {
+    if (e.target.closest('#wr-x') || e.target.closest('#wr-done')) { clearTimeout(wrT); $('wrapped').close(); return; }
+    if (e.target.closest('#wr-back')) { wrShow(wrI - 1); return; }
+    if (e.target.closest('#wr-next')) { if (wrI >= wrSlides.length - 1) { clearTimeout(wrT); $('wrapped').close(); } else wrShow(wrI + 1); }
+  });
+  $('wrapped').addEventListener('close', () => clearTimeout(wrT));
   function openWrap() {
     const now = new Date(), opts = [];
     for (let i = 0; i < 12; i++) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); opts.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')); }
@@ -1611,9 +1789,34 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     $('deco-prev').innerHTML = deco.top.length ? deco.top.map((k, i) => '<button type="button" data-pi="' + i + '" aria-label="Take off ' + esc(DECOR[k][0]) + '">' + decSvg(k) + '<span class="x">×</span></button>').join('') : '<span class="empty">Nothing on top</span>';
     $('deco-cubs').querySelectorAll('[data-cp]').forEach(el => { const k = deco.cub[el.getAttribute('data-cp')]; el.innerHTML = k && k !== 'none' && DECOR[k] ? decSvg(k) : ''; });
   }
+  const SEASONS = {classic: 'Classic', winter: '❄️ Cozy winter', spring: '🌸 Spring', summer: '☀️ Summer', autumn: '🍂 Autumn', spooky: '🎃 Spooky', auto: '🗓️ Match the month'};
+  let season = localStorage.getItem(KEY + '.season') || 'classic', seasonSaved = null;
+  if (!SEASONS[season]) season = 'classic';
+  const seasonFor = v => { if (v !== 'auto') return v; const m = new Date().getMonth(); return m === 9 ? 'spooky' : m === 11 || m <= 1 ? 'winter' : m <= 4 ? 'spring' : m <= 7 ? 'summer' : 'autumn'; };
+  const GAR = {
+    winter: (w) => { let g = '<path d="M0 6 Q' + w / 2 + ' 26 ' + w + ' 6" stroke="#2f6b3a" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M0 6 Q' + w / 2 + ' 26 ' + w + ' 6" stroke="#3f8a4c" stroke-width="4" fill="none" stroke-dasharray="3 5"/>'; const n = Math.max(6, Math.round(w / 34)); for (let i = 1; i < n; i++) { const t = i / n, x = t * w, y = 6 + 40 * t * (1 - t) * 1; g += '<circle cx="' + x.toFixed(1) + '" cy="' + (y + 4).toFixed(1) + '" r="3.6" fill="' + ['#ff4d5e', '#ffd54f', '#5ec8ff', '#fff'][i % 4] + '"/>'; } return g; },
+    spring: (w) => { let g = '<path d="M0 4 Q' + w / 2 + ' 24 ' + w + ' 4" stroke="#7aa86b" stroke-width="2.5" fill="none"/>'; const n = Math.max(6, Math.round(w / 30)); for (let i = 1; i < n; i++) { const t = i / n, x = t * w, y = 4 + 40 * t * (1 - t); const c = ['#f7a8c4', '#fff', '#ffd6e5', '#f4c95d'][i % 4]; g += '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')">' + [0, 72, 144, 216, 288].map(a => '<ellipse rx="3" ry="5.5" cy="-5" fill="' + c + '" transform="rotate(' + a + ')"/>').join('') + '<circle r="2.6" fill="#f4b400"/></g>'; } return g; },
+    flags: (cols) => (w) => { let g = '<path d="M0 3 Q' + w / 2 + ' 18 ' + w + ' 3" stroke="#5a4630" stroke-width="1.5" fill="none"/>'; const n = Math.max(6, Math.round(w / 26)); for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + .8) / n, x0 = t0 * w, x1 = t1 * w, y0 = 3 + 30 * t0 * (1 - t0), y1 = 3 + 30 * t1 * (1 - t1); g += '<path d="M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' L' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' L' + ((x0 + x1) / 2).toFixed(1) + ' ' + ((y0 + y1) / 2 + 16).toFixed(1) + ' Z" fill="' + cols[i % cols.length] + '"/>'; } return g; }
+  };
+  GAR.summer = GAR.flags(['#ff6b6b', '#ffd93d', '#4ecdc4', '#ff9f43', '#54a0ff']);
+  GAR.autumn = GAR.flags(['#c4561c', '#e0a030', '#8a3b12', '#d9822b', '#6e7b2f']);
+  GAR.spooky = GAR.flags(['#ff7a1a', '#3a2450', '#ff7a1a', '#1a1320', '#8bd450']);
+  const FX = {winter: ['❄', '#fff', 26, 9], spring: ['🌸', '', 14, 11], autumn: ['🍂', '', 14, 10], spooky: ['🦇', '', 7, 14], summer: null, classic: null};
+  function applySeason(v) {
+    const sn = seasonFor(v);
+    if (sn === 'classic') document.documentElement.removeAttribute('data-season'); else document.documentElement.setAttribute('data-season', sn);
+    const gEl = $('garland'), w = (gEl && gEl.parentElement && gEl.parentElement.clientWidth) || 360;
+    if (gEl) gEl.innerHTML = GAR[sn] ? '<svg viewBox="0 0 ' + w + ' 34" preserveAspectRatio="none">' + GAR[sn](w) + '</svg>' : '';
+    const fx = $('season-fx'), f = FX[sn];
+    fx.innerHTML = f ? Array.from({length: f[2]}, () => '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;font-size:' + (10 + Math.random() * 14).toFixed(0) + 'px;' + (f[1] ? 'color:' + f[1] + ';text-shadow:0 0 3px rgba(0,0,0,.2);' : '') + 'animation-duration:' + (f[3] + Math.random() * 8).toFixed(1) + 's;animation-delay:-' + (Math.random() * 16).toFixed(1) + 's;--dx:' + (Math.random() * 120 - 60).toFixed(0) + 'px;--rot:' + (Math.random() * 540 - 270).toFixed(0) + 'deg">' + f[0] + '</i>').join('') : '';
+  }
+  function paintSeason() { $('season-row').innerHTML = Object.keys(SEASONS).map(k => '<button type="button" data-season="' + k + '"' + (k === season ? ' class="on"' : '') + '>' + SEASONS[k] + '</button>').join(''); }
+  $('season-row').addEventListener('click', e => { const b = e.target.closest('[data-season]'); if (!b) return; season = b.getAttribute('data-season'); paintSeason(); applySeason(season); });
+  applySeason(season);
+  let gTimer = null; window.addEventListener('resize', () => { clearTimeout(gTimer); gTimer = setTimeout(() => applySeason(season), 200); });
   let decoSaved = null;
-  function openDeco() { decoSaved = JSON.stringify(deco); paintDeco(); $('deco').showModal(); }
-  function cancelDeco() { if (decoSaved) { deco = JSON.parse(decoSaved); decoSaved = null; } $('deco').close(); }
+  function openDeco() { decoSaved = JSON.stringify(deco); seasonSaved = season; paintSeason(); paintDeco(); $('deco').showModal(); }
+  function cancelDeco() { if (decoSaved) { deco = JSON.parse(decoSaved); decoSaved = null; } if (seasonSaved !== null) { season = seasonSaved; seasonSaved = null; applySeason(season); } $('deco').close(); }
   $('deco-btn').addEventListener('click', openDeco);
   const APPS = {
     kindle: ['kindle://', 'https://read.amazon.com/kindle-library'],
@@ -1664,7 +1867,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     paintPrev();
   });
   $('deco-reset').addEventListener('click', () => { deco = {top: DEF_TOP.slice(), cub: {}}; paintDeco(); });
-  $('deco-done').addEventListener('click', () => { decoSaved = null; saveDeco(); render(); $('deco').close(); });
+  $('deco-done').addEventListener('click', () => { decoSaved = null; seasonSaved = null; try { localStorage.setItem(KEY + '.season', season); } catch (e) {} saveDeco(); render(); $('deco').close(); });
   $('deco-cancel').addEventListener('click', cancelDeco);
   $('deco-clear').addEventListener('click', () => { const c = {}; Object.keys(deco.cub).forEach(n => { c[n] = 'none'; }); cubLists.forEach(x => { c[x.name] = 'none'; }); deco = {top: [], cub: c}; paintDeco(); });
   $('deco').addEventListener('cancel', e => { e.preventDefault(); cancelDeco(); });
@@ -1689,7 +1892,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('wipe').addEventListener('click', () => {
     if (!confirm('Erase every book, your reading goal and your decorations on this phone? This can\'t be undone. Download a backup first if you want to keep anything.')) return;
     if (!confirm('Are you sure? Your shelf will be empty.')) return;
-    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo', KEY + '.lore', KEY + '.season', KEY + '.sound'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
     location.reload();
   });
   $('export').addEventListener('click', () => {
@@ -1723,6 +1926,90 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   });
 
   render();
+
+  // ---- barcode scanner ----
+  let scanStream = null, scanTimer = null, scanReader = null, scanBusy = false;
+  const isbnOk = c => /^97[89]\d{10}$/.test(c) || /^\d{9}[\dX]$/i.test(c);
+  function stopScan() {
+    clearInterval(scanTimer); scanTimer = null;
+    try { if (scanReader && scanReader.reset) scanReader.reset(); } catch (e) {}
+    scanReader = null;
+    if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
+    const v = $('scan-video'); v.srcObject = null;
+  }
+  function loadZxing() {
+    return new Promise((res, rej) => {
+      if (window.ZXing) return res(window.ZXing);
+      const sc = document.createElement('script'); sc.src = 'https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js'; sc.crossOrigin = 'anonymous';
+      sc.onload = () => window.ZXing ? res(window.ZXing) : rej(); sc.onerror = rej; document.head.appendChild(sc);
+    });
+  }
+  async function startScan() {
+    $('scan-isbn').value = ''; scanBusy = false;
+    $('scan-msg').textContent = 'Starting the camera...';
+    $('scan-box').style.display = '';
+    $('scan').showModal();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('scan-box').style.display = 'none'; $('scan-msg').textContent = "This browser can't use the camera here. Type the ISBN below instead."; return; }
+    const v = $('scan-video');
+    try {
+      if ('BarcodeDetector' in window) {
+        const fm = await BarcodeDetector.getSupportedFormats().catch(() => []);
+        if (fm.indexOf('ean_13') >= 0) {
+          scanStream = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment', width: {ideal: 1280}}, audio: false});
+          v.srcObject = scanStream; await v.play();
+          const det = new BarcodeDetector({formats: ['ean_13', 'ean_8', 'upc_a']});
+          $('scan-msg').textContent = 'Point the camera at the barcode on the back cover.';
+          scanTimer = setInterval(async () => { if (scanBusy || v.readyState < 2) return; try { const r = await det.detect(v); const c = r.map(x => x.rawValue).find(isbnOk); if (c) gotCode(c); } catch (e) {} }, 250);
+          return;
+        }
+      }
+      const Z = await loadZxing();
+      const hints = new Map(); hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.UPC_A]);
+      scanReader = new Z.BrowserMultiFormatReader(hints, 300);
+      $('scan-msg').textContent = 'Point the camera at the barcode on the back cover.';
+      await scanReader.decodeFromConstraints({video: {facingMode: 'environment'}, audio: false}, v, r => { if (r && isbnOk(r.getText())) gotCode(r.getText()); });
+      scanStream = v.srcObject;
+    } catch (e) {
+      stopScan(); $('scan-box').style.display = 'none';
+      $('scan-msg').textContent = e && e.name === 'NotAllowedError' ? 'The camera is blocked for this page. Allow camera access in the browser settings, or type the ISBN below.' : "The camera didn't start. Type the ISBN below instead.";
+    }
+  }
+  function gotCode(c) { if (scanBusy) return; scanBusy = true; if (navigator.vibrate) navigator.vibrate(60); stopScan(); $('scan-box').style.display = 'none'; lookupIsbn(c); }
+  async function lookupIsbn(raw) {
+    const isbn = String(raw).replace(/[^0-9Xx]/g, '').toUpperCase();
+    if (!isbnOk(isbn)) { scanBusy = false; $('scan-msg').textContent = 'That doesn’t look like an ISBN. It has 10 or 13 digits, and the 13-digit ones start with 978 or 979.'; return; }
+    $('scan-msg').textContent = 'Found ' + isbn + '. Looking up the book...';
+    let info = null;
+    const d = await olJson(OL + '/search.json?isbn=' + isbn + '&fields=title,author_name,cover_i,number_of_pages_median&limit=1');
+    const doc = d && d.docs && d.docs[0];
+    if (doc && doc.title) info = {title: doc.title, author: (doc.author_name || [])[0] || '', pages: doc.number_of_pages_median || 0, cover: doc.cover_i ? olCover(doc.cover_i) : ''};
+    if (!info || !info.cover || !info.pages) {
+      try {
+        const r = await fetch('https://www.googleapis.com/books/v1/volumes?q=isbn:' + isbn);
+        const it = r.ok ? ((await r.json()).items || [])[0] : null;
+        const vi = it && it.volumeInfo;
+        if (vi) {
+          const l = vi.imageLinks, u = l && (l.thumbnail || l.smallThumbnail);
+          const g = {title: vi.title, author: (vi.authors || [])[0] || '', pages: vi.pageCount || 0, cover: u ? u.replace(/^http:/, 'https:').replace('&edge=curl', '').replace('zoom=1', 'zoom=2') : ''};
+          info = info ? {title: info.title, author: info.author || g.author, pages: info.pages || g.pages, cover: info.cover || g.cover} : g;
+        }
+      } catch (e) {}
+    }
+    if (!info) { scanBusy = false; $('scan-msg').textContent = "I couldn't find ISBN " + isbn + '. Type the title in by hand, or try another copy’s barcode.'; return; }
+    const f = $('bookform');
+    f.title.value = info.title; f.author.value = info.author;
+    if (info.pages && !f.pages.value) f.pages.value = info.pages;
+    if (info.cover && coverSrc({url: info.cover})) { draftCover = {url: info.cover}; $('cov-msg').textContent = 'Cover added from the barcode. Tap Save to keep it.'; }
+    else $('cov-msg').textContent = 'No cover online for this one. You can snap a photo of it.';
+    paintDialogCover();
+    $('scan').close();
+    toast('Found ' + info.title);
+  }
+  $('scan-btn').addEventListener('click', startScan);
+  $('scan-go').addEventListener('click', () => { stopScan(); $('scan-box').style.display = 'none'; scanBusy = true; lookupIsbn($('scan-isbn').value); });
+  $('scan-isbn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('scan-go').click(); } });
+  $('scan-close').addEventListener('click', () => { stopScan(); $('scan').close(); });
+  $('scan').addEventListener('close', stopScan);
 
   // ---- online covers ----
   const OL = 'https://openlibrary.org';
