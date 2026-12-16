@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-16 home screen app and sync -->
+<!-- build 2026-12-16 sync turned on -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -2926,7 +2926,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     showSync('Added ' + n + ' of ' + missing.length + ' missing covers.' + (n < missing.length ? ' Add the rest with a photo.' : ''));
   });
   // ---- cloud sync (Supabase) ----
-  const SB_URL = '', SB_KEY = '';
+  const SB_URL = 'https://ollrtczogeroxbfcowua.supabase.co', SB_KEY = 'sb_publishable_psyq9w6tbFwKetVOZYQzcA_DQGR0n3K';
   const SYNC_KEYS = ['', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time'];
   let sync = {};
   try { sync = JSON.parse(localStorage.getItem(KEY + '.sync')) || {}; } catch (e) {}
@@ -3003,7 +3003,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     paintSyncDlg(create ? 'Creating your account…' : 'Signing in…');
     try {
       if (create) {
-        const j = await sbAuth('signup', {email, password: pw});
+        const j = await sbAuth('signup?redirect_to=' + encodeURIComponent(location.origin + location.pathname), {email, password: pw});
         if (!j.access_token) { paintSyncDlg('Check your email and tap the confirm link once. Then come back here and tap Sign in.'); return; }
         keepSession(j);
       } else keepSession(await sbAuth('token?grant_type=password', {email, password: pw}));
