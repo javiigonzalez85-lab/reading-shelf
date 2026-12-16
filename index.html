@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-16 pick read dates -->
+<!-- build 2026-12-16 animated recap -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -128,6 +128,33 @@ nav .new svg{width:30px;height:30px;padding:12px;box-sizing:content-box;backgrou
 .wr-x{position:absolute;top:calc(22px + env(safe-area-inset-top));right:12px;z-index:4;background:rgba(0,0,0,.3);color:#fff;border:0;border-radius:50%;width:38px;height:38px;font-size:20px;cursor:pointer}
 .wr-slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:70px 28px 40px;box-sizing:border-box;animation:wrin .5s ease-out}
 @keyframes wrin{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+#wrapped{overflow:hidden}
+.wr-slide{background-size:220% 220%!important;animation:wrin .5s ease-out,wrbg 14s ease-in-out infinite alternate;overflow:hidden}
+@keyframes wrbg{0%{background-position:0% 30%}100%{background-position:100% 70%}}
+.wr-slide::before{content:"";position:absolute;inset:-20%;background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.22),transparent 40%),radial-gradient(circle at 85% 80%,rgba(255,215,140,.18),transparent 45%);pointer-events:none;animation:wrglow 9s ease-in-out infinite alternate}
+@keyframes wrglow{to{transform:translate(4%,-3%) scale(1.08)}}
+.wr-slide>*{position:relative;z-index:1;opacity:0;animation:wrup .7s cubic-bezier(.2,.8,.2,1) forwards}
+.wr-slide>*:nth-child(2){animation-delay:.1s}.wr-slide>*:nth-child(3){animation-delay:.35s}.wr-slide>*:nth-child(4){animation-delay:.6s}.wr-slide>*:nth-child(5){animation-delay:.85s}.wr-slide>*:nth-child(6){animation-delay:1.1s}.wr-slide>*:nth-child(7){animation-delay:1.35s}
+@keyframes wrup{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.wr-slide small{display:inline-block;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.16);backdrop-filter:blur(4px)}
+.wr-big{text-shadow:0 6px 30px rgba(0,0,0,.25)}
+.wr-cov{animation:wrup .7s cubic-bezier(.2,.8,.2,1) .35s forwards,wrfloat 5s ease-in-out 1.1s infinite alternate}
+@keyframes wrfloat{from{transform:rotate(-3deg) translateY(0)}to{transform:rotate(3deg) translateY(-10px)}}
+.wr-covs span{opacity:0;animation:wrpop .5s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes wrpop{from{opacity:0;transform:scale(.4) rotate(-12deg)}to{opacity:1;transform:none}}
+.wr-list li{opacity:0;animation:wrside .5s ease-out forwards}
+@keyframes wrside{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+.wr-mo{display:flex;align-items:flex-end;gap:5px;height:110px;width:min(86vw,380px);margin:14px 0 4px}
+.wr-mo div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font:600 11px Inter,system-ui,sans-serif;gap:4px}
+.wr-mo i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:rgba(255,255,255,.35);height:0;animation:wrgrow .9s cubic-bezier(.2,.8,.2,1) forwards}
+.wr-mo i.top{background:#ffd98a;box-shadow:0 0 16px rgba(255,217,138,.7)}
+@keyframes wrgrow{to{height:var(--h)}}
+.wr-slide>.wr-fx,.wr-slide>.wr-conf{position:absolute;inset:0;pointer-events:none;z-index:0;opacity:1;animation:none}
+.wr-fx b{position:absolute;bottom:-40px;font-size:var(--s,22px);opacity:.5;animation:wrdrift var(--d,12s) linear var(--w,0s) infinite}
+@keyframes wrdrift{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(-115vh) rotate(var(--r,180deg))}}
+.wr-conf i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:wrfall var(--d,3s) ease-in var(--w,0s) forwards}
+@keyframes wrfall{to{transform:translate(var(--x,0),110vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){.wr-slide,.wr-slide::before,.wr-slide>*,.wr-cov,.wr-covs span,.wr-list li,.wr-mo i{animation:none!important;opacity:1}.wr-mo i{height:var(--h)}.wr-fx,.wr-conf{display:none}}
 .wr-slide small{font:600 14px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
 .wr-slide h2{font:700 clamp(30px,8vw,54px)/1.1 Fraunces,Georgia,serif;margin:14px 0}
 .wr-big{font:700 clamp(72px,24vw,140px)/1 Fraunces,Georgia,serif;margin:10px 0}
@@ -1865,7 +1892,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('bingo-clear').addEventListener('click', () => setBingo(''));
   $('bingo-cancel').addEventListener('click', () => $('bingo-dlg').close());
   let wrSlides = [], wrI = 0, wrT = null;
-  const WRBG = ['linear-gradient(160deg,#ff5f8f,#7b2ff7)', 'linear-gradient(160deg,#ff9a3c,#ff3d77)', 'linear-gradient(160deg,#1fb5a8,#2b59c3)', 'linear-gradient(160deg,#b8475d,#3b1f4a)', 'linear-gradient(160deg,#f7b733,#fc4a1a)', 'linear-gradient(160deg,#5f2c82,#49a09d)', 'linear-gradient(160deg,#e94057,#8a2387)', 'linear-gradient(160deg,#11998e,#38ef7d)', 'linear-gradient(160deg,#c33764,#1d2671)', 'linear-gradient(160deg,#ee9ca7,#a46bb5)'];
+  const WRBG = ['linear-gradient(150deg,#2a1840,#5b3a86,#c8a35a)', 'linear-gradient(150deg,#4a1d3f,#a8476b,#f2b880)', 'linear-gradient(150deg,#10314a,#22707a,#8fd3b6)', 'linear-gradient(150deg,#3b1f4a,#7a4fa0,#e7a6c8)', 'linear-gradient(150deg,#3d2312,#b0602e,#f5cd7a)', 'linear-gradient(150deg,#1d2451,#4b5bb0,#b9a6f0)', 'linear-gradient(150deg,#45122b,#8a2f55,#e9a07a)', 'linear-gradient(150deg,#12352b,#2f7d5c,#d9e39b)', 'linear-gradient(150deg,#291b45,#6d3f8f,#f0c27a)', 'linear-gradient(150deg,#3a1630,#8c4a7a,#f3c8d6)'];
   const wrCov = (b, cls) => { const src = coverSrc(coverOf(b)); return '<div class="' + (cls || 'wr-cov') + '">' + (src ? '<img alt="" src="' + esc(src) + '">' : esc(b.title)) + '</div>'; };
   const topOf = arr => { const m = new Map(); arr.forEach(x => { const k = String(x).trim(); if (k) m.set(k, (m.get(k) || 0) + 1); }); return [...m.entries()].sort((a, b) => b[1] - a[1]); };
   function buildWrapped(yr) {
@@ -1875,12 +1902,12 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     S.push('<small>' + esc(who) + '</small><h2>Your ' + yr + '<br>in books</h2><p>Tap to see how your reading year went.</p>');
     if (!read.length) { S.push('<h2>No finished books in ' + yr + ' yet</h2><p>Tap “Finished it!” on a book and your Wrapped fills in.</p>'); return S; }
     const pages = read.reduce((t, b) => t + (+b.pages || 0), 0);
-    S.push('<small>This year you finished</small><div class="wr-big">' + read.length + '</div><h2 style="margin-top:0">book' + (read.length === 1 ? '' : 's') + '</h2>' + (pages ? '<p>That’s <b>' + pages.toLocaleString() + '</b> pages, about ' + Math.max(1, Math.round(pages / 365)) + ' a day.</p>' : ''));
+    S.push('<small>This year you finished</small><div class="wr-big" data-n="' + read.length + '">0</div><h2 style="margin-top:0">book' + (read.length === 1 ? '' : 's') + '</h2>' + (pages ? '<p>That’s <b>' + pages.toLocaleString() + '</b> pages, about ' + Math.max(1, Math.round(pages / 365)) + ' a day.</p>' : ''));
     const days = readDays.filter(x => x.slice(0, 4) === yr).length, st = streaks();
-    if (days) S.push('<small>You showed up to read on</small><div class="wr-big">' + days + '</div><h2 style="margin-top:0">days</h2><p>Your longest streak was <b>' + st.best + '</b> day' + (st.best === 1 ? '' : 's') + ' in a row.</p>');
+    if (days) S.push('<small>You showed up to read on</small><div class="wr-big" data-n="' + days + '">0</div><h2 style="margin-top:0">days</h2><p>Your longest streak was <b>' + st.best + '</b> day' + (st.best === 1 ? '' : 's') + ' in a row.</p>');
     const mc = Array(12).fill(0); read.forEach(b => mc[+b.finishedOn.slice(5, 7) - 1]++);
     const bm = mc.indexOf(Math.max(...mc));
-    S.push('<small>Your biggest month</small><h2>' + MONTHS[bm] + '</h2><p>You finished <b>' + mc[bm] + '</b> book' + (mc[bm] === 1 ? '' : 's') + ' that month.</p><div class="wr-covs">' + read.filter(b => +b.finishedOn.slice(5, 7) - 1 === bm).slice(0, 8).map(b => wrCov(b, '')).map(x => x.replace('<div class="">', '<span>').replace(/<\/div>$/, '</span>')).join('') + '</div>');
+    S.push('<small>Your biggest month</small><h2>' + MONTHS[bm] + '</h2><p>You finished <b>' + mc[bm] + '</b> book' + (mc[bm] === 1 ? '' : 's') + ' that month.</p><div class="wr-mo">' + mc.map((n, k) => '<div><i class="' + (k === bm ? 'top' : '') + '" style="--h:' + Math.max(4, n / mc[bm] * 100) + '%;animation-delay:' + (0.8 + k * 0.06).toFixed(2) + 's"></i>' + 'JFMAMJJASOND'[k] + '</div>').join('') + '</div><div class="wr-covs">' + read.filter(b => +b.finishedOn.slice(5, 7) - 1 === bm).slice(0, 8).map(b => wrCov(b, '')).map(x => x.replace('<div class="">', '<span>').replace(/<\/div>$/, '</span>')).join('') + '</div>');
     const tr = topOf([].concat(...read.map(b => b.tropes || [])));
     if (tr.length) S.push('<small>Your top tropes</small><ol class="wr-list">' + tr.slice(0, 5).map(t => '<li>' + esc(t[0]) + ' <span style="opacity:.7;font-size:15px">×' + t[1] + '</span></li>').join('') + '</ol>');
     const md = topOf([].concat(...read.map(b => b.moods || [])));
@@ -1904,8 +1931,23 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   function wrShow(i) {
     clearTimeout(wrT); wrI = Math.max(0, Math.min(wrSlides.length - 1, i));
     const d = $('wrapped');
-    d.innerHTML = '<div class="wr-bars">' + wrSlides.map((_, k) => '<i class="' + (k < wrI ? 'done' : k === wrI ? 'on' : '') + '"><b></b></i>').join('') + '</div><button type="button" class="wr-x" id="wr-x" aria-label="Close">×</button><button type="button" class="wr-tapl" aria-label="Back" id="wr-back"></button><button type="button" class="wr-tapr" aria-label="Next" id="wr-next"></button><div class="wr-slide" style="background:' + WRBG[wrI % WRBG.length] + '">' + wrSlides[wrI] + '</div>';
+    d.innerHTML = '<div class="wr-bars">' + wrSlides.map((_, k) => '<i class="' + (k < wrI ? 'done' : k === wrI ? 'on' : '') + '"><b></b></i>').join('') + '</div><button type="button" class="wr-x" id="wr-x" aria-label="Close">×</button><button type="button" class="wr-tapl" aria-label="Back" id="wr-back"></button><button type="button" class="wr-tapr" aria-label="Next" id="wr-next"></button><div class="wr-slide" style="background:' + WRBG[wrI % WRBG.length] + '">' + wrFx() + wrSlides[wrI] + (wrI === wrSlides.length - 1 ? wrConf() : '') + '</div>';
+    wrAnim(d);
     if (wrI < wrSlides.length - 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) wrT = setTimeout(() => wrShow(wrI + 1), 6000);
+  }
+  const WRFX = ['📚', '✨', '⭐', '📖', '🌙', '💫', '🔖'];
+  function wrFx() { let h = '<div class="wr-fx" aria-hidden="true">'; for (let k = 0; k < 12; k++) h += '<b style="left:' + (Math.random() * 96).toFixed(1) + '%;--s:' + (14 + Math.random() * 18).toFixed(0) + 'px;--d:' + (10 + Math.random() * 10).toFixed(1) + 's;--w:-' + (Math.random() * 18).toFixed(1) + 's;--r:' + (Math.random() > .5 ? '' : '-') + (90 + Math.random() * 270).toFixed(0) + 'deg">' + WRFX[k % WRFX.length] + '</b>'; return h + '</div>'; }
+  function wrConf() { const C = ['#ffd98a', '#f3a6c8', '#b9a6f0', '#8fd3b6', '#fff', '#c8a35a']; let h = '<div class="wr-conf" aria-hidden="true">'; for (let k = 0; k < 60; k++) h += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + C[k % C.length] + ';--x:' + ((Math.random() - .5) * 160).toFixed(0) + 'px;--d:' + (2.2 + Math.random() * 2).toFixed(2) + 's;--w:' + (Math.random() * .8).toFixed(2) + 's"></i>'; return h + '</div>'; }
+  function wrAnim(d) {
+    d.querySelectorAll('.wr-covs span').forEach((x, k) => { x.style.animationDelay = (0.7 + k * 0.08).toFixed(2) + 's'; });
+    d.querySelectorAll('.wr-list li').forEach((x, k) => { x.style.animationDelay = (0.6 + k * 0.15).toFixed(2) + 's'; });
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    d.querySelectorAll('.wr-big[data-n]').forEach(x => {
+      const n = +x.getAttribute('data-n'); if (still || n < 2 || typeof requestAnimationFrame !== 'function') { x.textContent = n.toLocaleString(); return; }
+      const t0 = performance.now() + 350, dur = Math.min(1600, 500 + n * 40);
+      const step = t => { const p = Math.max(0, Math.min(1, (t - t0) / dur)), e = 1 - Math.pow(1 - p, 3); x.textContent = Math.round(n * e).toLocaleString(); if (p < 1 && x.isConnected) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    });
   }
   function openWrapped() { wrSlides = buildWrapped(reviewYear); $('wrapped').showModal(); wrShow(0); }
   $('wrapped').addEventListener('click', e => {
@@ -3077,7 +3119,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 16, 5:10 PM';
+  const APP_BUILD = 'Dec 16, 5:25 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
