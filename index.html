@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-16 animated recap -->
+<!-- build 2026-12-16 no sync jumps -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -2243,7 +2243,13 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     window.scrollTo(0, 0);
   }
   tabBtns.forEach(t => t.addEventListener('click', () => showTab(t.getAttribute('data-tab'))));
-  showTab('case');
+  window.uiReload = () => {
+    try { const on = document.querySelector('[data-tab].on'); sessionStorage.setItem('readingShelf.ui', JSON.stringify({tab: on ? on.getAttribute('data-tab') : 'case', q: $('lib-search').value, y: scrollY})); } catch (e) {}
+    location.reload();
+  };
+  { let ui = null; try { ui = JSON.parse(sessionStorage.getItem('readingShelf.ui') || 'null'); sessionStorage.removeItem('readingShelf.ui'); } catch (e) {}
+    showTab(ui && document.getElementById('v-' + ui.tab) ? ui.tab : 'case');
+    if (ui) { if (ui.q) { $('lib-search').value = ui.q; setTimeout(render, 0); } if (ui.y) setTimeout(() => scrollTo(0, ui.y), 50); } }
 
   $('lib-filters').addEventListener('click', e => {
     const bt = e.target.closest('button'); if (!bt) return;
@@ -3119,7 +3125,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 16, 5:25 PM';
+  const APP_BUILD = 'Dec 16, 5:40 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
@@ -3127,17 +3133,27 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return n ? JSON.stringify(b) : null;
   }
   function applyRemote(data) { applying = true; try { SYNC_KEYS.forEach(k => { if (typeof data[k] === 'string') rawSet(KEY + k, data[k]); }); } finally { applying = false; } }
+  let lastAct = 0;
+  ['pointerdown', 'keydown', 'input', 'scroll', 'touchstart'].forEach(ev => addEventListener(ev, () => { lastAct = Date.now(); }, {passive: true, capture: true}));
+  function syncBusyUser() {
+    if (document.querySelector('dialog[open]:not(#sync-dlg)')) return true;
+    const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+    return Date.now() - lastAct < 45000;
+  }
+  setInterval(() => { if (sync.waiting && !syncBusyUser()) syncNow(); }, 10000);
   async function syncNow(manual) {
     if (!syncReady() || !sync.uid || syncBusy || !navigator.onLine) { paintSync(); return; }
     syncBusy = true; paintSync('Syncing…'); if (manual) sync.dirty = true;
     try {
       const rows = await sbRest('GET', '?select=data,updated_at&user_id=eq.' + sync.uid);
       const row = rows[0]; let merged = false; if (row) { sync.cloud = picCount(row.data['']); }
+      if (row && row.updated_at !== sync.last && !manual && syncBusyUser()) { sync.waiting = true; syncBusy = false; paintSync(); return; }
+      sync.waiting = false;
       if (row && row.updated_at !== sync.last) {
         if (sync.dirty) {
           const mine = snapshot(), m2 = Object.assign({}, row.data, mine); m2[''] = mergeBooks(mine[''], row.data['']);
           applyRemote(m2); merged = true;
-        } else { const data = Object.assign({}, row.data), fixed = keepLocalPics(row.data[''], localStorage.getItem(KEY)); if (fixed) { data[''] = fixed; sync.dirty = true; } applyRemote(data); sync.last = row.updated_at; sync.at2 = Date.now(); saveSync(); syncBusy = false; location.reload(); return; }
+        } else { const data = Object.assign({}, row.data), fixed = keepLocalPics(row.data[''], localStorage.getItem(KEY)); if (fixed) { data[''] = fixed; sync.dirty = true; } applyRemote(data); sync.last = row.updated_at; sync.at2 = Date.now(); saveSync(); syncBusy = false; uiReload(); return; }
       }
       if (sync.dirty || !row) {
         const now = new Date().toISOString();
@@ -3145,7 +3161,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
         await sbRest('POST', '', {user_id: sync.uid, data: snap, updated_at: now});
         sync.cloud = picCount(snap['']);
         sync.last = now; sync.dirty = false;
-        if (merged) { saveSync(); syncBusy = false; location.reload(); return; }
+        if (merged) { saveSync(); syncBusy = false; uiReload(); return; }
       }
       sync.at2 = Date.now(); sync.err = ''; saveSync(); paintSync();
       if (manual) { toast('Shelf synced ☁️'); if ($('sync-dlg').open) paintSyncDlg('Synced.'); }
