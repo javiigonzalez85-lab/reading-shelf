@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-16 sync dialog fix -->
+<!-- build 2026-12-16 sync keeps pictures -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -2954,10 +2954,25 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error('Cloud error ' + r.status + (j.code ? ' ' + j.code : '') + (j.message ? ': ' + j.message : '')); }
     return method === 'GET' ? r.json() : null;
   }
+  const COVER_F = ['coverData', 'coverUrl'], SPINE_F = ['spineData', 'spineId', 'spineR'];
+  function fillPics(to, from) {
+    let n = 0;
+    if (!to.coverData && !to.coverUrl && (from.coverData || from.coverUrl)) { COVER_F.forEach(k => { if (from[k] != null) to[k] = from[k]; }); n++; }
+    if (!to.spineData && !to.spineId && (from.spineData || from.spineId)) { SPINE_F.forEach(k => { if (from[k] != null) to[k] = from[k]; }); n++; }
+    return n;
+  }
+  const parseBooks = raw => { try { const a = JSON.parse(raw || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
   function mergeBooks(localRaw, remoteRaw) {
-    let a = [], b = []; try { a = JSON.parse(localRaw || '[]'); } catch (e) {} try { b = JSON.parse(remoteRaw || '[]'); } catch (e) {}
-    const byId = {}; b.forEach(x => { if (x && x.id) byId[x.id] = x; }); a.forEach(x => { if (x && x.id) byId[x.id] = x; });
+    const a = parseBooks(localRaw), b = parseBooks(remoteRaw);
+    const byId = {}; b.forEach(x => { if (x && x.id) byId[x.id] = x; });
+    a.forEach(x => { if (!x || !x.id) return; const r = byId[x.id], m = Object.assign({}, x); if (r) fillPics(m, r); byId[x.id] = m; });
     return JSON.stringify(Object.values(byId));
+  }
+  function keepLocalPics(remoteRaw, localRaw) {
+    const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
+    const b = parseBooks(remoteRaw); let n = 0;
+    b.forEach(x => { if (x && x.id && loc[x.id]) n += fillPics(x, loc[x.id]); });
+    return n ? JSON.stringify(b) : null;
   }
   function applyRemote(data) { applying = true; try { SYNC_KEYS.forEach(k => { if (typeof data[k] === 'string') rawSet(KEY + k, data[k]); }); } finally { applying = false; } }
   async function syncNow(manual) {
@@ -2970,7 +2985,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
         if (sync.dirty) {
           const mine = snapshot(), m2 = Object.assign({}, row.data, mine); m2[''] = mergeBooks(mine[''], row.data['']);
           applyRemote(m2); merged = true;
-        } else { applyRemote(row.data); sync.last = row.updated_at; sync.at2 = Date.now(); saveSync(); syncBusy = false; location.reload(); return; }
+        } else { const data = Object.assign({}, row.data), fixed = keepLocalPics(row.data[''], localStorage.getItem(KEY)); if (fixed) { data[''] = fixed; sync.dirty = true; } applyRemote(data); sync.last = row.updated_at; sync.at2 = Date.now(); saveSync(); syncBusy = false; location.reload(); return; }
       }
       if (sync.dirty || !row) {
         const now = new Date().toISOString();
