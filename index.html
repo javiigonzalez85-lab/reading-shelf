@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-16 sync picture check -->
+<!-- build 2026-12-16 read dates and treats -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -151,6 +151,9 @@ nav .new svg{width:30px;height:30px;padding:12px;box-sizing:content-box;backgrou
 .scene-side svg{width:100%;height:100%;display:block}
 @media (min-width:1160px){.has-scene .scene-side{display:block}}
 @media (max-width:600px){.scene-band{height:84px}#scene-top{margin-bottom:-34px}}
+.treat-badge{position:absolute;left:10px;top:10px;z-index:5;background:rgba(255,255,255,.92);color:#3a2420;font:600 14px Inter,system-ui,sans-serif;border-radius:999px;padding:6px 12px;box-shadow:0 2px 6px rgba(0,0,0,.18);pointer-events:none}
+.treat-big{align-self:center;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--cardink);font:600 16px Inter,system-ui,sans-serif;border-radius:999px;padding:8px 16px}
+.yr-fix{background:color-mix(in srgb,var(--accent) 12%,var(--card));color:var(--cardink);border-radius:14px;padding:12px 14px;margin:8px 0 12px;font-size:14px}
 /* seasonal themes */
 .season-row{display:flex;gap:6px;flex-wrap:wrap}
 .season-row button{font:500 13px Inter,system-ui,sans-serif;border:2px solid transparent;border-radius:999px;padding:7px 12px;cursor:pointer;background:rgba(127,127,127,.12);color:var(--cardink)}
@@ -483,12 +486,14 @@ details.more[open] summary{margin-bottom:10px}
         <g id="pl-yarn"><circle cx="250" cy="246" r="8" fill="#f7a8c4"/><path d="M244 242c4 2 8 2 12 0M243 247c5 2 10 2 14 0M246 252c3 1 6 1 9 0" stroke="#d9658a" stroke-width="1.3" fill="none"/></g>
       </svg>
       <button type="button" id="pl-ball" aria-label="Throw the ball"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#ff6b6b"/><path d="M2 8q8 4 16 0M3 13q7 3 14 0" stroke="#fff" stroke-width="1.6" fill="none"/></svg></button>
+      <div class="treat-badge" id="pl-treats" aria-live="polite"></div>
       <div class="petw ppet" id="pp1"><div class="bubble"></div><div class="pbody"></div></div>
       <div class="petw ppet hide" id="pp2"><div class="bubble"></div><div class="pbody"></div></div>
     </div>
     <div class="playhint">Tap the ball to play, the bowl to feed, the bed for a nap, or your buddy for a cuddle.</div>
     <div class="petpanel">
     <div class="dacts"><h2 style="margin:0" id="pet-title">Reading buddy</h2></div>
+    <div class="treat-big" id="pet-treats"></div>
     <div class="petcard"><div class="pv" id="pet-prev"></div><div style="flex:1">
       <div style="font-size:13px;color:var(--cardmuted)">Tummy</div><div class="meter"><i id="pet-full"></i></div>
       <div style="font-size:13px;color:var(--cardmuted);margin-top:8px">Happiness</div><div class="meter hap"><i id="pet-hap"></i></div>
@@ -1153,6 +1158,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
         + (nx ? '<button type="button" class="nlink" data-start="' + esc(nx.id) + '">Start reading it</button>' : '<button type="button" class="nlink" data-add="reading">Add a book</button>') + '</div></div>';
     }
     $('st-year').textContent = readYear;
+    { const und = read.filter(b => !/^\d{4}-\d{2}-\d{2}/.test(b.finishedOn || '')).length, sm = $('st-year').nextElementSibling; if (sm) sm.innerHTML = 'read this year' + (und ? '<br><a href="#" id="st-undated" style="color:var(--accent)">+' + und + ' need a date</a>' : ''); }
     $('st-owned').textContent = owned.length;
     $('st-owned-l').textContent = 'owned · ' + owned.filter(b => b.physical).length + ' physical, ' + owned.filter(b => b.digital).length + ' digital' + (owned.some(b => b.audio) ? ', ' + owned.filter(b => b.audio).length + ' audio' : '');
     $('st-tbr').textContent = tbr.length;
@@ -1990,6 +1996,10 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const covers = list => '<div class="yr-covers">' + list.map(b => { const src = coverSrc(coverOf(b)); const pal = SPINES[hash(b.id + b.title) % SPINES.length]; return '<button type="button" data-yb="' + esc(b.id) + '" style="--c:' + pal[0] + '" title="' + esc(b.title) + '">' + (src ? '<img alt="' + esc(b.title) + '" loading="lazy" src="' + esc(src) + '">' : '<span>' + esc(b.title) + '</span>') + '</button>'; }).join('') + '</div>';
     const ML = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
     let h = '<div class="yr-top"><h2>My year in books</h2><select id="yr-sel" aria-label="Year">' + years.map(y => '<option' + (y === reviewYear ? ' selected' : '') + '>' + y + '</option>').join('') + '</select></div>';
+    const undated = books.filter(b => b.status === 'read' && !/^\d{4}-\d{2}-\d{2}/.test(b.finishedOn || ''));
+    const otherYrs = books.filter(b => b.status === 'read' && /^\d{4}/.test(b.finishedOn || '') && (b.finishedOn || '').slice(0, 4) !== now);
+    if (reviewYear === now && undated.length) h += '<div class="yr-fix"><b>' + undated.length + ' read book' + (undated.length === 1 ? ' has' : 's have') + ' no finished date</b>, so ' + (undated.length === 1 ? 'it doesn’t' : 'they don’t') + ' count in ' + now + ' yet.<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="b p" id="yr-undated-now">Count ' + (undated.length === 1 ? 'it' : 'them') + ' in ' + now + '</button><button type="button" class="b" id="yr-undated-edit">Pick dates one by one</button></div></div>';
+    if (reviewYear === now && otherYrs.length) h += '<p class="hint" style="margin:6px 0">' + otherYrs.length + ' read book' + (otherYrs.length === 1 ? ' has a finished date' : 's have finished dates') + ' in another year. Pick that year above to see ' + (otherYrs.length === 1 ? 'it' : 'them') + ', or tap a book to change its date.</p>';
     if (!read.length && !dnf.length) { el.innerHTML = h + '<p class="hint">No finished books in ' + reviewYear + ' yet. Tap "Finished it!" on a book and it shows up here.</p>' + extrasHtml(); return; }
     h += '<div class="yr-stats">'
       + '<div><b>' + read.length + (g ? '<small style="font-size:15px;color:var(--muted)"> / ' + g + '</small>' : '') + '</b><span>books read</span></div>'
@@ -2007,6 +2017,14 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   }
   document.addEventListener('change', e => { if (e.target.id === 'yr-sel') { reviewYear = e.target.value; renderYear(); } });
   document.addEventListener('click', e => { const yb = e.target.closest('[data-yb]'); if (yb) { const b = find(yb.getAttribute('data-yb')); if (b) openForm(b); } });
+  document.addEventListener('click', e => { if (e.target.closest('#st-undated')) { e.preventDefault(); showTab('year'); } });
+  document.addEventListener('click', e => {
+    const t = e.target.closest('#yr-undated-now, #yr-undated-edit'); if (!t) return;
+    const und = books.filter(b => b.status === 'read' && !/^\d{4}-\d{2}-\d{2}/.test(b.finishedOn || ''));
+    if (!und.length) return;
+    if (t.id === 'yr-undated-now') { const d = today(); und.forEach(b => { b.finishedOn = d; }); save(und); renderYear(); toast(und.length + ' book' + (und.length === 1 ? '' : 's') + ' now count in ' + d.slice(0, 4) + ' 📚'); }
+    else openForm(und[0]);
+  });
 
   // ---- decorating ----
   function paintDeco() {
@@ -2274,7 +2292,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   if (!pet.wear || typeof pet.wear !== 'object') pet.wear = {};
   if (pet.pet2 && (!PETS[pet.pet2.type] || typeof pet.pet2 !== 'object')) pet.pet2 = null;
   if (pet.pet2 && (!pet.pet2.wear || typeof pet.pet2.wear !== 'object')) pet.pet2.wear = {};
-  const savePet = () => { try { localStorage.setItem(KEY + '.pet', JSON.stringify(pet)); } catch (e) {} };
+  const savePet = () => { try { localStorage.setItem(KEY + '.pet', JSON.stringify(pet)); } catch (e) {} paintTreats(); };
+  function paintTreats() { const n = pet.treats || 0, t = '🍪 ' + n + ' treat' + (n === 1 ? '' : 's'); const a = $('pl-treats'), b = $('pet-treats'); if (a) a.textContent = t; if (b) b.textContent = t + ' to spend on food and outfits'; }
   const petFull = () => Math.max(0, Math.min(100, 100 - (Date.now() - pet.fed) / 3600e3 * 4));
   const petHap = () => Math.max(0, Math.min(100, pet.hap - (Date.now() - pet.hapAt) / 3600e3 * 3));
   const petAsleep = () => { const h = new Date().getHours(); return h >= 23 || h < 6; };
@@ -2348,6 +2367,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   }
   const walkers = [makeWalker($('pet'), () => pet), makeWalker($('pet2'), () => pet.pet2)];
   function paintPet() {
+    paintTreats();
     $('pet').classList.toggle('hide', !pet.on);
     $('pet2').classList.toggle('hide', !pet.on || !pet.pet2);
     $('pet').querySelector('.pbody').innerHTML = petSvg(pet.type, pet.wear);
@@ -2745,6 +2765,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   }
   function playKick() { play.pets.forEach((P, i) => { P.mode = petAsleep() ? '' : P.mode; pStep(i); }); }
   function paintPlay() {
+    paintTreats();
     play.pets[0].el.querySelector('.pbody').innerHTML = petSvg(pet.type, pet.wear);
     play.pets[1].el.classList.toggle('hide', !pet.pet2);
     if (pet.pet2) play.pets[1].el.querySelector('.pbody').innerHTML = petSvg(pet.pet2.type, pet.pet2.wear);
@@ -3049,7 +3070,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 16, 4:35 PM';
+  const APP_BUILD = 'Dec 16, 5:00 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
