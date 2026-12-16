@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-16 cozy room -->
+<!-- build 2026-12-16 reading timer -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -206,7 +206,7 @@ nav .new svg{width:30px;height:30px;padding:12px;box-sizing:content-box;backgrou
 .sndrow{display:flex;gap:6px;overflow-x:auto;max-width:100%;padding:2px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .sndrow::-webkit-scrollbar{display:none}
 .sndrow button,#room-fire{flex:none;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:6px 11px;font:500 13px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
-#room-blinds{flex:none;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:6px 11px;font:500 13px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}#room-blinds[hidden]{display:none}
+#room-blinds{flex:none;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:6px 11px;font:500 13px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}#room-blinds[hidden],.tbig[hidden]{display:none}.tbig{font-size:16px;padding:10px 18px}
 .sndrow button.on,#room-blinds.on,#room-fire.on{background:#ff9a3c;border-color:#ff9a3c;color:#2a1608}
 @media (prefers-reduced-motion:reduce){#room-scene .fl,#room-scene .glow,#room-scene .candle,#room-scene.lit::after,#room-scene .cflame,#room-scene .cglow,#room-scene .bulb{animation:none}}
 #room-scene>svg{position:absolute;inset:0;width:100%;height:100%}
@@ -753,8 +753,9 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     <div id="room-time" style="font:700 34px Inter,system-ui,sans-serif;letter-spacing:.04em">0:00</div>
     <div class="sndrow" id="room-snd" role="group" aria-label="Ambient sound"></div>
     <div style="display:flex;gap:10px;align-items:center;justify-content:center;width:100%"><button type="button" class="b" id="room-fire">🔥 Fire on</button><button type="button" class="b" id="room-blinds">🪟 Close the blinds</button><label style="display:flex;align-items:center;gap:6px;font-size:13px;opacity:.85">🔈<input type="range" id="room-vol" min="0" max="100" value="70" aria-label="Volume" style="width:110px">🔊</label></div>
-    <div style="font-size:12px;opacity:.75">Your buddy naps by the fire while you read. Stay 5 minutes or more for a treat.</div>
-    <div style="display:flex;gap:8px"><button type="button" class="b" id="room-close">Leave</button><button type="button" class="b p" id="room-done">I’m done reading</button></div>
+    <div style="font-size:12px;opacity:.75">Your buddy naps by the fire while you read. Tap Start when you begin and End when you stop. The timer keeps going if you leave the room. Read 5 minutes or more for a treat.</div>
+    <div style="display:flex;gap:8px"><button type="button" class="b" id="room-close">Leave</button><button type="button" class="b p tbig" id="room-start">▶ Start reading</button><button type="button" class="b p tbig" id="room-end" hidden>■ End reading</button></div>
+    <div id="room-stats" style="font-size:13px;opacity:.85"></div>
   </div>
 </dialog>
 <dialog id="tabkey">
@@ -1787,6 +1788,11 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const done = i => i === 12 || (card[i] && find(card[i]));
     const lines = LINES.filter(L => L.every(done)).length;
     h += '<div class="yr-sec">' + reviewYear + ' reading bingo' + (lines ? ' · ' + lines + ' bingo' + (lines > 1 ? 's' : '') + '! 🎉' : '') + '</div><div class="bingo">' + BINGO.map((q, i) => { if (i === 12) return '<button type="button" class="free" disabled>FREE</button>'; const b = card[i] && find(card[i]); const src = b ? coverSrc(coverOf(b)) : ''; return '<button type="button" data-bg="' + i + '"' + (b ? ' class="done" title="' + esc(b.title) + '"' : '') + '>' + (src ? '<img alt="" src="' + esc(src) + '">' : '') + '<span>' + esc(q) + '</span></button>'; }).join('') + '</div>';
+    const tt = timeTotals();
+    h += '<div class="yr-sec">Reading time ⏱️</div><div class="streak"><div><b>' + fmtMin(tt.week) + '</b><span>this week</span></div><div><b>' + fmtMin(tt.month) + '</b><span>this month</span></div><div><b>' + fmtMin(tt.year) + '</b><span>in ' + reviewYear + '</span></div></div>';
+    const byBook = {}; timeLog().forEach(x => { if (x.t && x.d.slice(0, 4) === String(reviewYear)) byBook[x.t] = (byBook[x.t] || 0) + (+x.s || 0); });
+    const top = Object.keys(byBook).sort((a, b) => byBook[b] - byBook[a]).slice(0, 3);
+    h += top.length ? '<p class="hint" style="margin-top:6px">Most time with: ' + top.map(k => esc(k) + ' (' + fmtMin(byBook[k]) + ')').join(', ') + '</p>' : '<p class="hint" style="margin-top:6px">Use Start and End in the reading room to time her reading.</p>';
     h += '<div class="yr-sec">' + reviewYear + ' Wrapped ✨</div><p class="hint" style="margin:0 0 8px">Her year in books as a tap-through story.</p><button type="button" class="yrbtn p" id="wrapped-open">Play my Wrapped</button>';
     h += '<div class="yr-sec">Monthly wrap-up</div><p class="hint" style="margin:0 0 8px">A picture of the month’s reads to save or post.</p><button type="button" class="yrbtn p" id="wrap-open">Make my wrap-up</button>';
     return h;
@@ -2079,7 +2085,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('wipe').addEventListener('click', () => {
     if (!confirm('Erase every book, your reading goal and your decorations on this phone? This can\'t be undone. Download a backup first if you want to keep anything.')) return;
     if (!confirm('Are you sure? Your shelf will be empty.')) return;
-    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo', KEY + '.lore', KEY + '.season', KEY + '.sound', KEY + '.pet', KEY + '.badges', KEY + '.room'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo', KEY + '.lore', KEY + '.season', KEY + '.sound', KEY + '.pet', KEY + '.badges', KEY + '.room', KEY + '.time'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
     location.reload();
   });
   $('export').addEventListener('click', () => {
@@ -2297,7 +2303,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     savePet(); paintPet(); paintPetDlg();
   });
   // ---- reading room ----
-  let roomStart = 0, roomTick = null;
+  let roomTick = null;
   // ---- reading room ambience ----
   const AMB = {
     quiet: ['🤫', 'Quiet'],
@@ -2310,7 +2316,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     sea: ['🌊', 'Sea voyage'],
     spooky: ['🦉', 'Spooky woods']
   };
-  let roomPref = {snd: 'fantasy', fire: true, vol: 0.7, blinds: false};
+  let roomPref = {snd: 'fantasy', fire: true, vol: 0.7, blinds: false, run: 0};
   try { const rp = JSON.parse(localStorage.getItem(KEY + '.room')); if (rp && typeof rp === 'object') roomPref = Object.assign(roomPref, rp); } catch (e) {}
   if (!AMB[roomPref.snd]) roomPref.snd = 'fantasy';
   const saveRoomPref = () => { try { localStorage.setItem(KEY + '.room', JSON.stringify(roomPref)); } catch (e) {} };
@@ -2552,23 +2558,46 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     $('room-book').textContent = r ? 'Reading ' + r.title + (r.pages && r.page ? ', page ' + r.page + ' of ' + r.pages : '') : 'Cozy reading time';
   }
   $('room-blinds').addEventListener('click', () => { roomPref.blinds = !roomPref.blinds; saveRoomPref(); $('room-scene').classList.toggle('shut', roomPref.blinds); $('room-blinds').textContent = roomPref.blinds ? '🪟 Open the blinds' : '🪟 Close the blinds'; $('room-blinds').classList.toggle('on', roomPref.blinds); });
-  function roomTime() { const s = Math.floor((Date.now() - roomStart) / 1000); $('room-time').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
-  function openRoom() { roomStart = Date.now(); paintRoom(); paintAmb(); roomTime(); clearInterval(roomTick); roomTick = setInterval(roomTime, 1000); $('room').showModal(); startScene(roomPref.snd); if (roomPref.fire) startFire(); }
-  function closeRoom(done) {
-    clearInterval(roomTick); stopAmb();
-    const min = Math.floor((Date.now() - roomStart) / 60000);
-    $('room').close();
-    if (!done) return;
+  function timeLog() { try { const t = JSON.parse(localStorage.getItem(KEY + '.time')); return Array.isArray(t) ? t : []; } catch (e) { return []; } }
+  function fmtMin(sec) { const m = Math.round(sec / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : ''); }
+  function fmtClock(sec) { const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, x = sec % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); }
+  function timeTotals() {
+    const L = timeLog(), td = today(), now = new Date(), wk = new Date(now); wk.setDate(now.getDate() - 6);
+    const wkKey = wk.getFullYear() + '-' + String(wk.getMonth() + 1).padStart(2, '0') + '-' + String(wk.getDate()).padStart(2, '0');
+    const sum = f => L.filter(f).reduce((t, x) => t + (+x.s || 0), 0);
+    return {today: sum(x => x.d === td), week: sum(x => x.d >= wkKey), month: sum(x => x.d.slice(0, 7) === td.slice(0, 7)), year: sum(x => x.d.slice(0, 4) === String(reviewYear)), all: sum(() => true), n: L.length};
+  }
+  function roomTime() {
+    const run = roomPref.run, sec = run ? Math.max(0, Math.floor((Date.now() - run) / 1000)) : 0;
+    $('room-time').textContent = fmtClock(sec);
+    $('room-start').hidden = !!run; $('room-end').hidden = !run;
+    const t = timeTotals();
+    $('room-stats').textContent = run ? 'Reading now… Today so far: ' + fmtMin(t.today + sec) : (t.n ? 'Today: ' + fmtMin(t.today) + ' · This week: ' + fmtMin(t.week) : 'Tap Start to time your reading.');
+  }
+  function heroTimer() { const b = $('room-open'); if (!b) return; b.innerHTML = roomPref.run ? '<span aria-hidden="true">⏱️</span> Reading · ' + fmtMin((Date.now() - roomPref.run) / 1000) : '<span aria-hidden="true">🛋️</span> Reading room'; }
+  setInterval(heroTimer, 30000); heroTimer();
+  function openRoom() { paintRoom(); paintAmb(); roomTime(); clearInterval(roomTick); roomTick = setInterval(roomTime, 1000); $('room').showModal(); startScene(roomPref.snd); if (roomPref.fire) startFire(); }
+  function closeRoom() { clearInterval(roomTick); stopAmb(); $('room').close(); heroTimer(); }
+  function startReading() { roomPref.run = Date.now(); saveRoomPref(); roomTime(); heroTimer(); if (navigator.vibrate) navigator.vibrate(30); }
+  function endReading() {
+    if (!roomPref.run) return;
+    const sec = Math.floor((Date.now() - roomPref.run) / 1000), min = Math.floor(sec / 60);
+    roomPref.run = 0; saveRoomPref();
+    const r = books.find(b => b.status === 'reading');
+    if (sec >= 30) { const L = timeLog(); L.push({d: today(), b: r ? r.id : '', t: r ? r.title : '', s: sec}); try { localStorage.setItem(KEY + '.time', JSON.stringify(L)); } catch (e) {} }
+    closeRoom();
     if (min >= 5) {
       logDay();
       const td = today(); if (pet.roomDay !== td) { pet.roomDay = td; pet.roomN = 0; }
-      if (pet.roomN < 3) { pet.roomN++; savePet(); petTreat(1, min + ' minutes of cozy reading'); } else toast('Nice, ' + min + ' minutes of reading.');
-    } else toast('Read at least 5 minutes to earn a treat.');
-    const r = books.find(b => b.status === 'reading'); if (r) { openForm(r); $('cov-msg').textContent = 'Update your page, then Save.'; }
+      if (pet.roomN < 3) { pet.roomN++; savePet(); petTreat(1, min + ' minutes of reading'); } else toast('You read ' + fmtMin(sec) + '. Nice!');
+    } else toast('You read ' + (sec < 60 ? sec + ' seconds' : fmtMin(sec)) + '. Read 5 minutes or more for a treat.');
+    if (typeof renderYear === 'function') renderYear();
+    if (r) { openForm(r); $('cov-msg').textContent = 'You read ' + fmtMin(sec) + '. Update your page, then Save.'; }
   }
-  $('room-done').addEventListener('click', () => closeRoom(true));
-  $('room-close').addEventListener('click', () => closeRoom(false));
-  $('room').addEventListener('cancel', e => { e.preventDefault(); closeRoom(false); });
+  $('room-start').addEventListener('click', startReading);
+  $('room-end').addEventListener('click', endReading);
+  $('room-close').addEventListener('click', closeRoom);
+  $('room').addEventListener('cancel', e => { e.preventDefault(); closeRoom(); });
   $('room-open').addEventListener('click', openRoom);
   $('pet-room').addEventListener('click', openRoom);
   // ---- pets tab playroom ----
