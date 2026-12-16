@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-16 map library holidays kindle -->
+<!-- build 2026-12-16 shelf header on bookcase only -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -32,6 +32,10 @@ body{background:var(--wall);color:var(--ink);font:16px/1.5 Inter,system-ui,-appl
 .hero .hello,.hero h1{padding-right:46px}
 .refresh-btn{position:absolute;top:12px;right:12px;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:color-mix(in srgb,var(--accent) 22%,var(--card));color:var(--cardink,inherit);font-size:22px;line-height:1;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.15)}
 .refresh-btn.spin{animation:rfspin .8s linear infinite}
+body.offcase .hero{padding:0;height:0}
+body.offcase .hero .panel{padding:0;background:none;box-shadow:none;overflow:visible;border-radius:0}
+body.offcase .hero .panel::after,body.offcase .hero .hello,body.offcase .hero h1,body.offcase .hero .hgrid{display:none}
+body.offcase .refresh-btn{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:30}
 @keyframes rfspin{to{transform:rotate(360deg)}}
 .hero .panel::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,#e0a526 30%,transparent),transparent 70%);pointer-events:none}
 .hero .hello{font-size:14px;color:var(--cardmuted);letter-spacing:.02em}
@@ -336,8 +340,8 @@ nav .new svg{width:30px;height:30px;padding:12px;box-sizing:content-box;backgrou
 <nav><div class="in" id="tabs">
   <button data-tab="case" class="on" aria-label="Bookcase"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M7 7v3M10 6v4M14 15v4M17 14v5M7 16v3"/></svg><span>Bookcase</span></button>
   <button data-tab="library" aria-label="Physical and digital"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6v15H4zM10 7l5-1.5 4 13-5 1.5z"/></svg><span>Collection</span></button>
-  <button class="new" data-add="tbr" aria-label="Add book"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>
   <button data-tab="year" aria-label="My year"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 15l2.5 2.5L16 13"/></svg><span>My year</span></button>
+  <button class="new" data-add="tbr" aria-label="Add book"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>
   <button data-tab="journal" aria-label="Journal"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h11a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2V4a1 1 0 0 1 1-1z"/><path d="M5 18a2 2 0 0 1 2-2h12M10 7h5M10 10h5"/></svg><span>Journal</span></button>
   <button data-tab="map" aria-label="Book map"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><span>Map</span></button>
   <button data-tab="pets" aria-label="Pets"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="16" rx="4.5" ry="3.6"/><circle cx="5.5" cy="10.5" r="1.9"/><circle cx="9.5" cy="6.5" r="1.9"/><circle cx="14.5" cy="6.5" r="1.9"/><circle cx="18.5" cy="10.5" r="1.9"/></svg><span>Pets</span></button>
@@ -2311,6 +2315,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   function showTab(name) {
     tabBtns.forEach(t => t.classList.toggle('on', t.getAttribute('data-tab') === name));
     document.querySelectorAll('.view').forEach(v => { v.style.display = v.id === 'v-' + name ? '' : 'none'; });
+    document.body.classList.toggle('offcase', name !== 'case');
     window.scrollTo(0, 0);
   }
   tabBtns.forEach(t => t.addEventListener('click', () => showTab(t.getAttribute('data-tab'))));
@@ -3214,7 +3219,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 16, 7:00 PM';
+  const APP_BUILD = 'Dec 16, 7:15 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
