@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-17 up next, release dates, wishlist, share card -->
+<!-- build 2026-12-17 no wishlist cubby -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1538,8 +1538,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const phys = lib.filter(b => b.physical), digi = lib.filter(b => b.digital), aud = lib.filter(b => b.audio);
     $('lib-grid').innerHTML = cubby('Physical copies', phys.length, phys, {empty: 'Tick Physical copy on a book', spine: () => ({readDot: true})})
       + cubby('Digital copies', digi.length, digi, {empty: 'Tick Digital copy on a book', spine: () => ({readDot: true})})
-      + cubby('Audiobooks', aud.length, aud, {empty: 'Tick Audiobook on a book', spine: () => ({readDot: true})})
-      + (() => { const wl = books.filter(b => b.wish && (!q || (b.title + ' ' + (b.author || '')).toLowerCase().indexOf(q) >= 0)).sort((a, b) => a.title.localeCompare(b.title)); return cubby('Wishlist', wl.length || '', wl, {empty: 'Tick "On my wishlist" on a book you want to buy', spine: () => ({readDot: true})}); })();
+      + cubby('Audiobooks', aud.length, aud, {empty: 'Tick Audiobook on a book', spine: () => ({readDot: true})});
     $('wish-share').hidden = !books.some(b => b.wish);
     renderUpNext();
   }
@@ -3511,7 +3510,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 12:25 AM';
+  const APP_BUILD = 'Dec 17, 12:05 AM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
