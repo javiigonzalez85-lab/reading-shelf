@@ -1152,7 +1152,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
         <label class="f">Release date or pre-order date<input type="date" name="release"></label>
       </div>
     </details>
-    <label class="f">Notes<textarea name="notes" rows="2" placeholder="Who recommended it, a favorite quote, which edition..."></textarea></label>
+    <label class="f">Recommended by<input type="text" name="recBy" maxlength="60" autocomplete="off" placeholder="A friend, BookTok, a podcast..."></label>
+    <label class="f">Notes<textarea name="notes" rows="2" placeholder="A favorite line, which edition..."></textarea></label>
     <div class="dacts">
       <button type="button" class="b" id="del" style="color:#c0392b">Delete</button>
       <span style="display:flex;gap:8px;margin-left:auto">
@@ -1268,7 +1269,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
 </dialog>
 <dialog id="ob" class="obd" aria-label="Book">
   <div class="obk"><div class="obp obl" id="ob-l"></div><div class="obp obr" id="ob-r"></div></div>
-  <div class="obact"><button type="button" class="b" id="ob-close">Put it back</button><button type="button" class="b" id="ob-dust" hidden>🪶 Dust it off</button><button type="button" class="b" id="ob-buddy">👯 Buddy read</button><button type="button" class="b p" id="ob-edit">Details</button></div>
+  <div class="obact"><button type="button" class="b" id="ob-close">Put it back</button><button type="button" class="b" id="ob-dust" hidden>🪶 Dust it off</button><button type="button" class="b" id="ob-buddy">👯 Buddy read</button><button type="button" class="b" id="ob-card" hidden>📸 Share card</button><button type="button" class="b p" id="ob-edit">Details</button></div>
 </dialog>
 <dialog id="bud" aria-label="Buddy read">
   <div style="padding:16px 16px 14px;display:flex;flex-direction:column;gap:12px">
@@ -2209,6 +2210,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     f.review.value = b ? (b.review || '') : '';
     f.finishedOn.value = b ? (b.finishedOn || '') : '';
     f.notes.value = b ? (b.notes || '') : '';
+    fEl('recBy').value = b ? (b.recBy || '') : '';
     draftCover = b ? coverOf(b) : null;
     draftSpine = b ? spineOf(b) : null;
     $('cov-msg').textContent = 'Snap the cover or use a saved image.';
@@ -2602,6 +2604,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     b.review = f.review.value.trim();
     b.finishedOn = f.finishedOn.value;
     b.notes = f.notes.value.trim();
+    { const rb = fEl('recBy').value.trim().slice(0, 60); if (rb) b.recBy = rb; else delete b.recBy; }
     delete b.coverId; delete b.coverData; delete b.coverUrl;
     if (draftCover && draftCover.data) b.coverData = draftCover.data;
     if (draftCover && draftCover.url) b.coverUrl = draftCover.url;
@@ -2749,6 +2752,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     $('ob-r').innerHTML = (st ? '<span class="ost">' + esc(st) + (b.seriesNo && b.collection ? ' · ' + esc(b.collection) + ' #' + esc(String(b.seriesNo)) : '') + '</span>' : '')
       + '<h3>' + esc(b.title) + '</h3>' + (b.author ? '<div class="oa">' + esc(b.author) + '</div>' : '')
       + (+b.rating > 0 ? '<div class="os" aria-label="' + (+b.rating) + ' stars">' + starRow(b.rating) + '</div>' : '')
+      + (b.recBy ? '<div class="olent">💬 Recommended by ' + esc(b.recBy) + '</div>' : '')
+      + (bookTime(b).s >= 60 ? '<div class="olent">⏱️ ' + esc(bookTimeLine(b)) + '</div>' : '')
       + (b.lentTo && b.physical ? '<div class="olent">🤝 ' + esc(lentLine(b)) + ' <button type="button" data-lentback="' + esc(b.id) + '">It’s back</button></div>' : '')
       + (+b.spice > 0 ? '<div class="os" aria-label="Spice ' + (+b.spice) + '">' + '🌶️'.repeat(+b.spice) + '</div>' : '')
       + (b.status === 'reading' && pct ? '<div class="oa">Page ' + (+b.page) + ' of ' + (+b.pages) + '</div><div class="gbar"><i style="width:' + pct + '%"></i></div>' : '')
@@ -2757,12 +2762,14 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     $('ob-buddy').hidden = true;
     paintObBud(b);
     $('ob-dust').hidden = !bookAge(b).dusty;
+    $('ob-card').hidden = b.status !== 'read';
     $('ob').showModal();
   }
   $('ob-close').addEventListener('click', () => $('ob').close());
   $('ob-dust').addEventListener('click', () => { const b = obBook; if (!b) return; touchBooks([b]); $('ob-dust').hidden = true; render(); const el = document.querySelector('#grid .sp[data-id="' + CSS.escape(b.id) + '"]'); if (el) { el.classList.add('puff'); setTimeout(() => el.classList.remove('puff'), 800); } toast('All clean ✨'); });
   $('ob-edit').addEventListener('click', () => { const b = obBook; $('ob').close(); if (b) openForm(b); });
   $('ob-buddy').addEventListener('click', () => { const b = obBook; $('ob').close(); if (b) buddyStart(b); });
+  $('ob-card').addEventListener('click', () => { const b = obBook; $('ob').close(); if (b) openBookCard(b); });
   $('ob').addEventListener('click', e => { if (e.target === $('ob')) $('ob').close(); });
   // buddy read right on the book's page
   async function paintObBud(b) {
@@ -3157,7 +3164,10 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     if (e.target.closest('#wr-next')) { if (wrI >= wrSlides.length - 1) { clearTimeout(wrT); $('wrapped').close(); } else wrShow(wrI + 1); }
   });
   $('wrapped').addEventListener('close', () => clearTimeout(wrT));
+  let wrapBook = null;
+  function openBookCard(b) { wrapBook = b; $('wrap-month').hidden = true; $('wrap-dlg').showModal(); drawWrap(); }
   function openWrap() {
+    wrapBook = null; $('wrap-month').hidden = false;
     const now = new Date(), opts = [];
     for (let i = 0; i < 12; i++) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); opts.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')); }
     const yrs = [...new Set([String(now.getFullYear())].concat(books.filter(b => b.status === 'read').map(b => (b.finishedOn || '').slice(0, 4)).filter(y => /^\d{4}$/.test(y))))].sort().reverse().slice(0, 4);
@@ -3170,8 +3180,35 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   function wrapText(c, t, x, y, w, lh, max) { const words = String(t).split(' '); let line = '', n = 0; for (const wd of words) { const test = line ? line + ' ' + wd : wd; if (c.measureText(test).width > w && line) { c.fillText(line, x, y); y += lh; line = wd; if (++n >= max - 1) { while (c.measureText(line + '…').width > w && line.length) line = line.slice(0, -1); line += words.indexOf(wd) < words.length - 1 ? '…' : ''; break; } } else line = test; } c.fillText(line, x, y); }
   let wrapTainted = false, wrapToken = 0;
+  async function drawBookCard(b, tok) {
+    const cv = $('wrap-canvas'), c = cv.getContext('2d'), W = 1080, H = 1350;
+    const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#2b1d3a'); g.addColorStop(1, '#7a3b5c'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.textAlign = 'center';
+    c.fillStyle = '#ffd9e4'; c.font = '600 34px Inter, system-ui, sans-serif';
+    c.fillText(($('shelf-title') ? $('shelf-title').textContent : 'My reading').toUpperCase(), W / 2, 90);
+    c.fillStyle = '#fff'; c.font = '700 84px Fraunces, Georgia, serif'; c.fillText('Just finished', W / 2, 190);
+    const q = frameQuote(b), img = await loadImg(coverSrc(coverOf(b)));
+    if (tok !== wrapToken) return;
+    const ch = q ? 560 : 680, cw = Math.round(ch / 1.5), x = (W - cw) / 2, y = 240;
+    c.save(); c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = 30; c.shadowOffsetY = 12; rr(c, x, y, cw, ch, 14); c.fillStyle = SPINES[hash(b.id + b.title) % SPINES.length][0]; c.fill(); c.restore();
+    c.save(); rr(c, x, y, cw, ch, 14); c.clip();
+    if (img) c.drawImage(img, x, y, cw, ch);
+    else { c.fillStyle = '#fff'; c.font = '600 44px Fraunces, Georgia, serif'; wrapText(c, b.title, W / 2, y + ch / 2 - 40, cw - 40, 54, 4); }
+    c.restore();
+    let ty = y + ch + 80;
+    c.fillStyle = '#fff'; { let fs = 56, t = String(b.title || ''); do { c.font = '700 ' + fs + 'px Fraunces, Georgia, serif'; } while (c.measureText(t).width > W - 140 && (fs -= 4) >= 36); while (c.measureText(t).width > W - 140 && t.length > 3) t = t.replace(/…$/, '').slice(0, -1).trim() + '…'; c.fillText(t, W / 2, ty); } ty += 52;
+    if (b.author) { c.fillStyle = '#ffd9e4'; c.font = '500 32px Inter, system-ui, sans-serif'; c.fillText(b.author, W / 2, ty); ty += 20; }
+    if (+b.rating > 0) { c.fillStyle = '#ffd54f'; c.font = '600 56px Inter, system-ui, sans-serif'; c.fillText(starText(b.rating), W / 2, ty + 60); ty += 70; }
+    if (q && q.t) { c.fillStyle = '#fff'; c.font = 'italic 500 36px Fraunces, Georgia, serif'; wrapText(c, '“' + q.t + '”', W / 2, ty + 60, W - 180, 46, 3); }
+    const bits = []; if (b.finishedOn) bits.push(fmtDay(b.finishedOn)); if (+b.pages > 0) bits.push((+b.pages).toLocaleString() + ' pages'); const tt = bookTime(b); if (tt.s >= 60) bits.push(fmtMin(tt.s) + ' of reading');
+    if (bits.length) { c.fillStyle = '#ffd9e4'; c.font = '500 28px Inter, system-ui, sans-serif'; c.fillText(bits.join('  ·  '), W / 2, H - 50); }
+    wrapTainted = false;
+    try { cv.toDataURL(); } catch (e) { wrapTainted = true; }
+    $('wrap-msg').textContent = wrapTainted ? 'This cover can’t be saved into a picture. Take a screenshot of this one instead.' : '';
+  }
   async function drawWrap() {
     const tok = ++wrapToken, mo = $('wrap-month').value;
+    if (wrapBook) return drawBookCard(wrapBook, tok);
     const list = books.filter(b => b.status === 'read' && (b.finishedOn || '').slice(0, mo.length) === mo).sort((a, b) => a.finishedOn.localeCompare(b.finishedOn));
     const cv = $('wrap-canvas'), c = cv.getContext('2d'), W = 1080, H = 1350;
     const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#2b1d3a'); g.addColorStop(1, '#7a3b5c'); c.fillStyle = g; c.fillRect(0, 0, W, H);
@@ -3212,7 +3249,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     $('wrap-msg').textContent = wrapTainted ? 'Some covers can’t be saved into a picture. Take a screenshot of this one instead.' : '';
   }
   $('wrap-save').addEventListener('click', () => {
-    const cv = $('wrap-canvas'), name = 'reading-wrap-up-' + $('wrap-month').value + '.png';
+    const cv = $('wrap-canvas'), name = wrapBook ? 'finished-' + (String(wrapBook.title || 'book').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'book') + '.png' : 'reading-wrap-up-' + $('wrap-month').value + '.png';
     if (wrapTainted) { toast('Take a screenshot of the picture instead.'); return; }
     cv.toBlob(async blob => {
       if (!blob) return;
@@ -4012,6 +4049,13 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   }
   $('room-blinds').addEventListener('click', () => { roomPref.blinds = !roomPref.blinds; saveRoomPref(); $('room-scene').classList.toggle('shut', roomPref.blinds); $('room-blinds').textContent = roomPref.blinds ? '🪟 Open the blinds' : '🪟 Close the blinds'; $('room-blinds').classList.toggle('on', roomPref.blinds); });
   function timeLog() { try { const t = JSON.parse(localStorage.getItem(KEY + '.time')); return Array.isArray(t) ? t : []; } catch (e) { return []; } }
+  // reading-room time for one book: sessions saved with its id, or with its title from before it had one
+  function bookTime(b) {
+    const t = String(b.title || '').trim().toLowerCase(); let s = 0, n = 0;
+    timeLog().forEach(x => { if (x && (x.b === b.id || (t && (!x.b || !find(x.b)) && String(x.t || '').trim().toLowerCase() === t))) { s += +x.s || 0; n++; } });
+    return {s, n};
+  }
+  function bookTimeLine(b) { const t = bookTime(b); return (b.status === 'read' ? 'Read in ' : 'Read so far: ') + fmtMin(t.s) + (t.n > 1 ? ' over ' + t.n + ' sessions' : ''); }
   function fmtMin(sec) { const m = Math.round(sec / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : ''); }
   function fmtClock(sec) { const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, x = sec % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); }
   function timeTotals() {
@@ -4399,7 +4443,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 9:53 AM';
+  const APP_BUILD = 'Dec 17, 10:06 AM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
