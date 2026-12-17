@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-17 no wishlist cubby -->
+<!-- build 2026-12-17 monthly reading challenges -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -575,6 +575,11 @@ details.more[open] summary{margin-bottom:10px}
 .bingo button img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9}
 .bingo button.done{background:var(--accent);color:#fff}
 .bingo button.done span{position:relative;background:rgba(0,0,0,.55);color:#fff;border-radius:6px;padding:2px 4px}
+.bingo.chal{grid-template-columns:repeat(3,1fr);max-width:360px}
+.bingo.chal button{font-size:12px}
+.stamps{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.stamps span{font-size:20px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(127,127,127,.12);filter:grayscale(1);opacity:.4}
+.stamps span.got{filter:none;opacity:1;background:color-mix(in srgb,var(--accent) 25%,transparent)}
 .bingo button.free{background:linear-gradient(135deg,#f4a6b8,#c9b3f2);color:#fff;font-weight:700}
 #wrap-canvas{width:100%;max-width:360px;border-radius:12px;display:block;margin:0 auto;box-shadow:0 6px 20px rgba(0,0,0,.2)}
 .yr-covers button{all:unset;cursor:pointer;width:64px;aspect-ratio:2/3;border-radius:3px;overflow:hidden;box-shadow:0 3px 8px rgba(0,0,0,.25);background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font:600 10px/1.2 Fraunces,Georgia,serif;position:relative}
@@ -1271,6 +1276,9 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       ['✍️', 'Quote collector', 'Save 10 quotes', quotes >= 10],
       ['💘', 'Swooner', 'Add 5 book crushes', books.reduce((t, b) => t + (b.crushes || []).length, 0) >= 5],
       ['🎉', 'Bingo!', 'Get a bingo line', bingoLines],
+      ['🏅', 'Challenge accepted', 'Finish a monthly challenge', Object.keys(chal).some(chalDone)],
+      ['🗓️', 'Challenge streak', 'Finish 3 monthly challenges', Object.keys(chal).filter(chalDone).length >= 3],
+      ['🌟', 'Challenge year', 'Finish all 12 monthly challenges in one year', (() => { const y = {}; Object.keys(chal).filter(chalDone).forEach(k => { y[k.slice(0, 4)] = (y[k.slice(0, 4)] || 0) + 1; }); return Object.values(y).some(n => n >= 12); })()],
       ['🐾', 'Pet parent', 'Reach buddy level 5', (() => { try { return petLevel() >= 5; } catch (e) { return false; } })()],
       ['🛑', 'Brave quitter', 'DNF a book that wasn’t for you', books.some(b => b.status === 'dnf')]
     ];
@@ -2180,7 +2188,23 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   let calMonth = new Date(); calMonth.setDate(1);
   const BINGO = ['Book with a map', 'Over 500 pages', 'Debut author', 'Enemies to lovers', 'Reread a favorite', 'Audiobook', 'Green cover', 'Book from a friend', 'Fae or magic', 'Set in winter', 'Made me cry', 'Series starter', 'FREE', 'Under 250 pages', 'Found family', 'Translated book', 'Spicy (3+ peppers)', 'Library book', 'Bought on a whim', 'Author I never read', 'Villain I loved', 'Book club pick', 'Title with a number', 'Five-star read', 'Finished in a day'];
   const LINES = (() => { const L = []; for (let i = 0; i < 5; i++) { L.push([0, 1, 2, 3, 4].map(j => i * 5 + j)); L.push([0, 1, 2, 3, 4].map(j => j * 5 + i)); } L.push([0, 6, 12, 18, 24]); L.push([4, 8, 12, 16, 20]); return L; })();
-  let bingoIdx = -1;
+  let bingoIdx = -1, chalMonth = '';
+  let chal = {}; try { const cg = JSON.parse(localStorage.getItem(KEY + '.chal')); if (cg && typeof cg === 'object') chal = cg; } catch (e) {}
+  const CHAL = [
+    ['❄️', ['Set in winter', 'A cozy read', 'A white or blue cover']],
+    ['💌', ['A love story', 'Pink or red cover', 'A book with a letter or diary in it']],
+    ['🍀', ['Green cover', 'A book with magic', 'A debut author']],
+    ['🌧️', ['A rainy-day mystery', 'Under 300 pages', 'A book a friend loves']],
+    ['🌸', ['A flower on the cover', 'Set in a garden or forest', 'A new-to-you author']],
+    ['☀️', ['A beach or summer read', 'A yellow cover', 'A book with a map']],
+    ['🎆', ['A big adventure', 'Over 400 pages', 'An audiobook']],
+    ['🏖️', ['Set somewhere you’d love to visit', 'A friends-to-lovers story', 'A reread']],
+    ['🍎', ['A school or academy setting', 'A book with a dragon or creature', 'A library book']],
+    ['🎃', ['Something spooky', 'A dark or black cover', 'A villain you can’t help liking']],
+    ['🍂', ['An autumn-colored cover', 'A found-family story', 'Finish a book from your TBR jar']],
+    ['🎄', ['Set at Christmas or in snow', 'A green or red cover', 'A book that made you smile']]
+  ];
+  const chalDone = k => { const c = chal[k] || {}; return [0, 1, 2].every(i => c[i] && find(c[i])); };
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   function extrasHtml() {
     const st = streaks();
@@ -2191,6 +2215,13 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     for (let i = 0; i < first; i++) h += '<span></span>';
     for (let dd = 1; dd <= n; dd++) { const k = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(dd).padStart(2, '0'); h += '<button type="button" data-day="' + k + '" class="' + (readDays.indexOf(k) >= 0 ? 'on' : '') + (k === td ? ' td' : '') + '"' + (k > td ? ' disabled' : '') + '>' + dd + '</button>'; }
     h += '</div><p class="hint" style="margin-top:6px">Days fill in when you update your page or finish a book. Tap a day to add or remove it.</p>';
+    { const nowD = new Date(), mk = nowD.getFullYear() + '-' + String(nowD.getMonth() + 1).padStart(2, '0'), ch = CHAL[nowD.getMonth()], cc = chal[mk] || {}, ok = chalDone(mk);
+      const left = new Date(nowD.getFullYear(), nowD.getMonth() + 1, 0).getDate() - nowD.getDate();
+      h += '<div class="yr-sec">' + MONTHS[nowD.getMonth()] + ' challenge ' + ch[0] + (ok ? ' · done! 🏅' : '') + '</div><p class="hint" style="margin:0 0 8px">' + (ok ? 'You earned the ' + MONTHS[nowD.getMonth()] + ' stamp.' : 'Finish a book that fits each prompt this month. ' + (left ? left + ' day' + (left === 1 ? '' : 's') + ' left.' : 'Last day!')) + '</p>';
+      h += '<div class="bingo chal">' + ch[1].map((q, i) => { const b = cc[i] && find(cc[i]); const src = b ? coverSrc(coverOf(b)) : ''; return '<button type="button" data-ch="' + i + '" class="' + (b ? 'done' : '') + '">' + (src ? '<img alt="" src="' + esc(src) + '">' : '') + '<span>' + esc(b ? b.title : q) + '</span></button>'; }).join('') + '</div>';
+      const yr = String(nowD.getFullYear());
+      h += '<div class="stamps">' + CHAL.map((c, i) => { const k = yr + '-' + String(i + 1).padStart(2, '0'); return '<span class="' + (chalDone(k) ? 'got' : '') + '" title="' + MONTHS[i] + '">' + c[0] + '</span>'; }).join('') + '</div>';
+    }
     const card = bingo[reviewYear] || {};
     const done = i => i === 12 || (card[i] && find(card[i]));
     const lines = LINES.filter(L => L.every(done)).length;
@@ -2208,7 +2239,16 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     if (e.target.closest('#read-today')) { logDay(); toast('Logged! Keep the streak going.'); renderYear(); return; }
     const cb = e.target.closest('[data-cal]'); if (cb) { calMonth.setMonth(calMonth.getMonth() + +cb.getAttribute('data-cal')); renderYear(); return; }
     const dy = e.target.closest('[data-day]'); if (dy) { const k = dy.getAttribute('data-day'), i = readDays.indexOf(k); if (i >= 0) { readDays.splice(i, 1); saveDays(); } else logDay(k); renderYear(); return; }
+    const chb = e.target.closest('[data-ch]'); if (chb) {
+      const nowD = new Date(); chalMonth = nowD.getFullYear() + '-' + String(nowD.getMonth() + 1).padStart(2, '0'); bingoIdx = +chb.getAttribute('data-ch');
+      const read = books.filter(b => b.status === 'read' && (b.finishedOn || '').slice(0, 7) === chalMonth).sort((a, b) => a.title.localeCompare(b.title));
+      $('bingo-q').textContent = CHAL[nowD.getMonth()][1][bingoIdx];
+      $('bingo-book').innerHTML = '<option value="">' + (read.length ? 'Choose a book you finished this month' : 'No books finished this month yet') + '</option>' + read.map(b => '<option value="' + esc(b.id) + '">' + esc(b.title) + '</option>').join('');
+      $('bingo-book').value = (chal[chalMonth] || {})[bingoIdx] || '';
+      $('bingo-dlg').showModal(); return;
+    }
     const bg = e.target.closest('[data-bg]'); if (bg) {
+      chalMonth = '';
       bingoIdx = +bg.getAttribute('data-bg');
       const read = books.filter(b => b.status === 'read' && (b.finishedOn || '').slice(0, 4) === reviewYear).sort((a, b) => a.title.localeCompare(b.title));
       const cur = (bingo[reviewYear] || {})[bingoIdx] || '';
@@ -2220,7 +2260,11 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     if (e.target.closest('#wrap-open')) { openWrap(); return; }
     if (e.target.closest('#wrapped-open')) { openWrapped(); return; }
   });
-  function setBingo(v) { const c = bingo[reviewYear] = bingo[reviewYear] || {}; if (v) c[bingoIdx] = v; else delete c[bingoIdx]; try { localStorage.setItem(KEY + '.bingo', JSON.stringify(bingo)); } catch (e) {} $('bingo-dlg').close(); renderYear(); }
+  function setBingo(v) {
+    if (chalMonth) { const c = chal[chalMonth] = chal[chalMonth] || {}; if (v) c[bingoIdx] = v; else delete c[bingoIdx]; if (!Object.keys(c).length) delete chal[chalMonth]; try { localStorage.setItem(KEY + '.chal', JSON.stringify(chal)); } catch (e) {} $('bingo-dlg').close(); renderYear(); if (v && chalDone(chalMonth)) toast('Challenge done! You earned this month’s stamp 🏅'); setTimeout(badgeCheck, 0); return; }
+    setBingo2(v);
+  }
+  function setBingo2(v) { const c = bingo[reviewYear] = bingo[reviewYear] || {}; if (v) c[bingoIdx] = v; else delete c[bingoIdx]; try { localStorage.setItem(KEY + '.bingo', JSON.stringify(bingo)); } catch (e) {} $('bingo-dlg').close(); renderYear(); }
   $('bingo-form').addEventListener('submit', e => { e.preventDefault(); setBingo($('bingo-book').value); });
   $('bingo-clear').addEventListener('click', () => setBingo(''));
   $('bingo-cancel').addEventListener('click', () => $('bingo-dlg').close());
@@ -2629,12 +2673,12 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('wipe').addEventListener('click', () => {
     if (!confirm('Erase every book, your reading goal and your decorations on this phone? This can\'t be undone. Download a backup first if you want to keep anything.')) return;
     if (!confirm('Are you sure? Your shelf will be empty.')) return;
-    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo', KEY + '.lore', KEY + '.season', KEY + '.sound', KEY + '.pet', KEY + '.badges', KEY + '.room', KEY + '.time', KEY + '.scene', KEY + '.gone', KEY + '.palette', KEY + '.maps', KEY + '.lib', KEY + '.series', KEY + '.release', KEY + '.sync'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo', KEY + '.lore', KEY + '.season', KEY + '.sound', KEY + '.pet', KEY + '.badges', KEY + '.room', KEY + '.time', KEY + '.scene', KEY + '.gone', KEY + '.palette', KEY + '.maps', KEY + '.lib', KEY + '.series', KEY + '.release', KEY + '.chal', KEY + '.sync'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
     location.reload();
   });
   $('export').addEventListener('click', () => {
     const extras = {};
-    ['.gone', '.palette', '.maps', '.lib', '.series', '.release', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'].forEach(k => { const v = localStorage.getItem(KEY + k); if (v != null) extras[k] = v; });
+    ['.gone', '.palette', '.maps', '.lib', '.series', '.release', '.chal', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'].forEach(k => { const v = localStorage.getItem(KEY + k); if (v != null) extras[k] = v; });
     const text = JSON.stringify({app: 'reading-shelf', v: 2, saved: new Date().toISOString(), books, extras}, null, 2), name = 'reading-shelf-backup-' + today() + '.json';
     const url = URL.createObjectURL(new Blob([text], {type: 'application/json'}));
     const a = document.createElement('a'); a.href = url; a.download = name;
@@ -3467,7 +3511,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   });
   // ---- cloud sync (Supabase) ----
   const SB_URL = 'https://ollrtczogeroxbfcowua.supabase.co', SB_KEY = 'sb_publishable_psyq9w6tbFwKetVOZYQzcA_DQGR0n3K';
-  const SYNC_KEYS = ['', '.gone', '.palette', '.maps', '.lib', '.series', '.release', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'];
+  const SYNC_KEYS = ['', '.gone', '.palette', '.maps', '.lib', '.series', '.release', '.chal', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'];
   let sync = {};
   try { sync = JSON.parse(localStorage.getItem(KEY + '.sync')) || {}; } catch (e) {}
   const protoSet = Storage.prototype.setItem, rawSet = (k, v) => protoSet.call(localStorage, k, v);
@@ -3510,7 +3554,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 12:05 AM';
+  const APP_BUILD = 'Dec 17, 7:15 AM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
