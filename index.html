@@ -470,6 +470,8 @@ nav .new svg{width:30px;height:30px;padding:12px;box-sizing:content-box;backgrou
 .room-pet .eyeo{display:none}.room-pet .eyec{display:block}
 .room-pet.sleep svg{animation:breathe 2.6s ease-in-out infinite}
 .room-z{position:absolute;left:47%;top:36%;font:700 16px Inter,system-ui,sans-serif;color:#fff;opacity:.85;animation:zz 2.6s ease-in-out infinite}
+#room-scene .rpet{transform-box:fill-box;transform-origin:50% 100%;animation:breathe 2.6s ease-in-out infinite}#room-scene .rpet .eyeo{display:none}#room-scene .rpet .eyec{display:block}
+#room-scene .rz{font:700 13px Inter,system-ui,sans-serif;fill:#fff;opacity:.85;transform-box:fill-box;animation:zz 2.6s ease-in-out infinite}
 @keyframes zz{0%{transform:translate(0,6px);opacity:0}40%{opacity:.9}100%{transform:translate(14px,-16px);opacity:0}}
 .steam{animation:zz 3s ease-in-out infinite}
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
@@ -4012,6 +4014,11 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       + '<path class="cflame" style="animation-delay:' + delay + 's" d="M' + x + ' ' + (y - h - 9) + ' C' + (x + 3.2) + ' ' + (y - h - 4) + ' ' + (x + 2.4) + ' ' + (y - h) + ' ' + x + ' ' + (y - h) + ' C' + (x - 2.4) + ' ' + (y - h) + ' ' + (x - 3.2) + ' ' + (y - h - 4) + ' ' + x + ' ' + (y - h - 9) + ' Z" fill="#ffd36b"/>'
       + '<path d="M' + x + ' ' + (y - h - 5) + ' c1 1.5 1 3.5 0 4.5 c-1 -1 -1 -3 0 -4.5 Z" fill="#fff6d0"/>';
   }
+  // place a pet drawing inside the room scene; it sits on the line y + 0.9 * height
+  function petAt(svg, x, y, w, flip) {
+    const h = w * 52 / 62, inner = svg.replace('<svg ', '<svg x="0" y="0" width="' + w + '" height="' + h.toFixed(1) + '" ');
+    return '<g transform="translate(' + (flip ? x + w : x) + ' ' + y + ')' + (flip ? ' scale(-1 1)' : '') + '">' + inner + '</g>';
+  }
   function paintRoom() {
     const r = books.find(b => b.status === 'reading');
     const night = (h => h >= 19 || h < 7)(new Date().getHours());
@@ -4056,7 +4063,29 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       + candleSvg(290, 194, 12, 7, '#f4ecdc', 0.3)
       + candleSvg(266, 240, 22, 9, '#f2d8b8', 0.9) + candleSvg(280, 240, 14, 8, '#f4ecdc', 1.6) + candleSvg(338, 262, 14, 8, '#e8c9a0', 0.2)
       + '<path d="M342 200 c-10 -20 -4 -44 6 -54 c-2 18 4 30 0 54 Z" fill="#4f7a49"/><path d="M350 200 c4 -18 12 -30 18 -36 c-4 16 -6 26 -10 36 Z" fill="#628f58"/><rect x="334" y="198" width="26" height="22" rx="4" fill="#8c5a3c"/>'
-      + '</svg><div class="room-pet sleep" style="left:34%;top:46%">' + p1 + '</div>' + (p2 ? '<div class="room-pet sleep" style="left:52%;top:48%;transform:scaleX(-1)">' + p2 + '</div>' : '') + '<div class="room-z">Zzz</div><div class="room-dim"></div>';
+      // a reader on the armchair holding the book being timed
+      + '<g class="reader">'
+      + '<rect x="157" y="188" width="14" height="44" rx="6" fill="#3b4a66"/><rect x="175" y="188" width="14" height="44" rx="6" fill="#3b4a66"/>'
+      + '<ellipse cx="163" cy="234" rx="10" ry="5" fill="#2a2024"/><ellipse cx="183" cy="234" rx="10" ry="5" fill="#2a2024"/>'
+      + '<rect x="150" y="178" width="46" height="20" rx="9" fill="#3b4a66"/>'
+      + '<path d="M150 186 C148 160 152 140 160 134 L186 134 C194 140 198 160 196 186 Z" fill="#d8a85a"/>'
+      + '<rect x="167" y="126" width="12" height="10" rx="3" fill="#b77f5c"/>'
+      + '<circle cx="173" cy="116" r="15" fill="#c48b66"/>'
+      + '<path d="M157 117 C155 99 168 94 176 96 C186 97 191 106 189 118 C186 109 179 104 171 105 C165 106 160 110 157 117 Z" fill="#3d2b24"/>'
+      + '<path d="M165 119 q3 2.2 6 0 M176 119 q3 2.2 6 0" stroke="#3d2b24" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
+      + '<path d="M170 126 q3 1.6 6 0" stroke="#8a4f3c" stroke-width="1.4" fill="none" stroke-linecap="round"/>'
+      + '<path d="M156 142 C148 152 150 166 160 168 M190 142 C198 152 196 166 186 168" stroke="#d8a85a" stroke-width="9" fill="none" stroke-linecap="round"/>'
+      + '<g id="rr-book"><rect x="158" y="136" width="30" height="40" rx="2" fill="#b8475d"/><rect x="158" y="136" width="4" height="40" fill="rgba(0,0,0,.25)"/>'
+      + '<image id="rr-cov" x="158" y="136" width="30" height="40" preserveAspectRatio="xMidYMid slice"/>'
+      + '<rect x="158" y="136" width="30" height="40" rx="2" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1"/></g>'
+      + '<circle cx="160" cy="166" r="4.5" fill="#c48b66"/><circle cx="186" cy="166" r="4.5" fill="#c48b66"/>'
+      + '</g>'
+      // pet bed on the rug, by the fire
+      + '<g class="rbed"><ellipse cx="' + (p2 ? 120 : 116) + '" cy="270" rx="' + (p2 ? 56 : 42) + '" ry="15" fill="#3a2a5a"/><ellipse cx="' + (p2 ? 120 : 116) + '" cy="266" rx="' + (p2 ? 50 : 35) + '" ry="10" fill="#7a8fb8"/><ellipse cx="' + (p2 ? 120 : 116) + '" cy="266" rx="' + (p2 ? 42 : 28) + '" ry="6.5" fill="#9fb2d6"/></g>'
+      + '<g class="rpet">' + petAt(p1, p2 ? 70 : 86, 222, 60, false) + '</g>'
+      + (p2 ? '<g class="rpet" style="animation-delay:-1.3s">' + petAt(p2, 110, 223, 60, true) + '</g>' : '')
+      + '<text class="rz" x="' + (p2 ? 124 : 126) + '" y="214">Zzz</text>'
+      + '</svg><div class="room-dim"></div>';
     $('room-scene').classList.toggle('day', !night);
     $('room-scene').classList.toggle('shut', !!roomPref.blinds && !night);
     $('room-blinds').hidden = night;
@@ -4072,6 +4101,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     $('room-book').textContent = r ? 'Reading ' + r.title + (r.pages && r.page ? ', page ' + r.page + ' of ' + r.pages : '') : 'Cozy reading time';
     const bt = r ? bookTime(r).s : 0;
     $('room-bt').textContent = r ? (bt >= 60 ? '⏱️ ' + fmtMin(bt) + ' read so far' : 'Your time here adds up on this book') : '';
+    const rc = $('rr-cov');
+    if (rc) { if (src) { rc.setAttribute('href', src); rc.style.display = ''; } else { rc.removeAttribute('href'); rc.style.display = 'none'; } }
     const pk = $('room-pick');
     pk.hidden = !!roomPref.run || reading.length < 2;
     pk.innerHTML = pk.hidden ? '' : reading.map(b => '<button type="button" class="b' + (r && b.id === r.id ? ' on' : '') + '" data-rb="' + esc(b.id) + '" aria-pressed="' + (r && b.id === r.id) + '" style="font-size:12px;padding:5px 10px;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(b.title) + '</button>').join('');
@@ -4475,7 +4506,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 10:25 AM';
+  const APP_BUILD = 'Dec 17, 10:30 AM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
