@@ -576,6 +576,12 @@ main{max-width:1000px;margin:0 auto;padding:10px 16px 0}
 #deco .bepick button{all:unset;cursor:pointer;flex:1;max-width:76px;height:58px;display:flex;align-items:flex-end;justify-content:center;padding:4px 0;border-radius:10px;border:2px solid var(--line)}
 #deco .bepick button svg{height:48px;width:auto}
 #deco .bepick button.on{border-color:#b8475d;background:rgba(184,71,93,.08)}
+#deco .shgrid button .shsw{display:block;width:56px;height:44px;border-radius:3px;padding:5px;box-sizing:border-box;box-shadow:0 3px 6px rgba(0,0,0,.25);background:var(--case)}
+#deco .shsw i{display:block;height:100%;background:var(--inside);border-bottom:6px solid var(--board);box-shadow:inset 0 4px 6px rgba(0,0,0,.5)}
+#deco .shgrid button.lock{opacity:.55}
+#deco .shgrid button.lock .shsw{filter:grayscale(.7)}
+#deco .shgrid small{font-size:10px;color:var(--cardmuted)}
+#deco #shelf-msg{font-size:12.5px;color:var(--cardmuted);min-height:0}
 #deco .crow .cl{display:flex;align-items:center;gap:8px;min-width:0}
 #deco .crow select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--cardink);max-width:55%}
 .flat{display:flex;flex-direction:column;align-items:center;gap:1px}
@@ -1443,6 +1449,9 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     <div class="dacts"><h2 style="margin:0">Decorate</h2><span style="display:flex;gap:8px;margin-left:auto"><button type="button" class="b" id="deco-cancel">Cancel</button><button type="button" class="b p" id="deco-done">Save</button></span></div>
     <div style="font-size:13px;color:var(--cardmuted)">Preview. Nothing changes on your shelf until you tap Save.</div>
     <div class="dprev"><div class="dprev-top" id="deco-prev"></div><div class="dprev-plank"></div></div>
+    <div style="font-size:13px;color:var(--cardmuted)">Bookcase style: pick the wood or finish. Some styles unlock as you finish more books.</div>
+    <div class="dgrid shgrid" id="deco-shelf"></div>
+    <div id="shelf-msg"></div>
     <div style="font-size:13px;color:var(--cardmuted)">On top of the bookcase: tap to add, up to 8, left to right. Tap the same one again to add another, like more fairy lights. To take one off, tap its × in the preview or the − on its tile.</div>
     <div class="dgrid" id="deco-top"></div>
     <div style="font-size:13px;color:var(--cardmuted);margin-top:6px">Inside the cubbies: pick a plant or decoration for any cubby.</div>
@@ -1536,10 +1545,52 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   };
   const DEF_TOP = ['plant', 'books', 'clock', 'vase'];
   let deco = {top: DEF_TOP.slice(), cub: {}, ends: {}, gend: {}};
-  try { const d = JSON.parse(localStorage.getItem(KEY + '.decor')); if (d && Array.isArray(d.top)) deco = {top: d.top.filter(k => DECOR[k]).slice(0, 8), cub: d.cub || {}, ends: d.ends || {}, gend: d.gend || {}}; } catch (e) {}
+  try { const d = JSON.parse(localStorage.getItem(KEY + '.decor')); if (d && Array.isArray(d.top)) deco = {top: d.top.filter(k => DECOR[k]).slice(0, 8), cub: d.cub || {}, ends: d.ends || {}, gend: d.gend || {}}; if (d && typeof d.shelf === 'string') deco.shelf = d.shelf; } catch (e) {}
   let shelfName = 'My Reading Shelf';
   try { shelfName = localStorage.getItem(KEY + '.name') || shelfName; } catch (e) {}
   const saveDeco = () => { try { localStorage.setItem(KEY + '.decor', JSON.stringify(deco)); } catch (e) {} };
+  // ---- bookcase styles: [name, books read to unlock, frame, cubby back, shelf board, extra css for the cubbies] ----
+  const GRAIN = 'repeating-linear-gradient(91deg,rgba(0,0,0,.07) 0 2px,transparent 2px 7px,rgba(255,255,255,.05) 7px 8px,transparent 8px 15px)';
+  const SHELVES = {
+    theme: ['Match my colors', 0],
+    oak: ['Honey oak', 0, GRAIN + ',linear-gradient(180deg,#c99252,#a86f34)', '#3a2413', '#94602c'],
+    walnut: ['Dark walnut', 0, GRAIN + ',linear-gradient(180deg,#5a3824,#3f2617)', '#160c06', '#4a2d1b'],
+    white: ['Farmhouse white', 0, 'linear-gradient(180deg,#f4f1ea,#e2ddd2)', '#d8d1c4', '#c9c1b2', 'box-shadow:inset 0 8px 14px rgba(0,0,0,.22)'],
+    blush: ['Blush pink', 0, 'linear-gradient(180deg,#eab3bb,#d6939d)', '#f5dfe2', '#c98590', 'box-shadow:inset 0 8px 14px rgba(120,40,55,.22)'],
+    sage: ['Sage green', 0, 'linear-gradient(180deg,#8ea888,#6f8a6a)', '#25301f', '#5c7556'],
+    mahogany: ['Library mahogany', 10, GRAIN + ',linear-gradient(180deg,#6b2418,#4a160e)', '#1c0805', '#5a1d12', 'box-shadow:inset 0 8px 14px rgba(0,0,0,.6),0 0 0 1px rgba(214,174,86,.75)'],
+    stone: ['Castle stone', 25, 'repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 2px,transparent 2px 20px),repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 2px,transparent 2px 34px),linear-gradient(180deg,#9b968e,#7b766e)', '#2a2826', '#5f5a53'],
+    starry: ['Starry night', 50, 'linear-gradient(180deg,#26306a,#161c45)', '#0b1030', '#2f3a7a', 'background:radial-gradient(1px 1px at 20% 30%,#fff 50%,transparent),radial-gradient(1px 1px at 70% 20%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 45% 65%,#ffe9a8 50%,transparent),radial-gradient(1px 1px at 85% 75%,#fff 50%,transparent),radial-gradient(1px 1px at 10% 85%,#cfd8ff 50%,transparent),#0b1030;background-size:90px 70px'],
+    gold: ['Gilded gold', 100, 'linear-gradient(135deg,#a97a22,#f1d27b 35%,#b4862c 60%,#e9c868 85%,#9c6f1c)', '#22180a', '#b8892d', 'box-shadow:inset 0 8px 14px rgba(0,0,0,.6),0 0 0 1px rgba(241,210,123,.8)']
+  };
+  (function () {
+    let css = '';
+    Object.keys(SHELVES).forEach(k => { const S = SHELVES[k]; if (!S[2]) return;
+      css += ':root[data-shelf="' + k + '"] .case,#deco .shsw[data-s="' + k + '"]{--inside:' + S[3] + ';--board:' + S[4] + ';background:' + S[2] + '}'
+        + ':root[data-shelf="' + k + '"] #deco .dprev-plank{background:' + S[2] + '}'
+        + (S[5] ? ':root[data-shelf="' + k + '"] .cub{' + S[5] + '}' : '');
+    });
+    const st = document.createElement('style'); st.id = 'shelf-css'; st.textContent = css; document.head.appendChild(st);
+  })();
+  const readCount = () => books.filter(b => b.status === 'read').length;
+  const shelfOpen = k => SHELVES[k] && readCount() >= SHELVES[k][1];
+  function applyShelf() { const k = deco.shelf; if (k && k !== 'theme' && shelfOpen(k)) document.documentElement.setAttribute('data-shelf', k); else document.documentElement.removeAttribute('data-shelf'); }
+  let shelfSeen = null;
+  function shelfCheck() {
+    applyShelf();
+    const open = Object.keys(SHELVES).filter(k => SHELVES[k][1] && shelfOpen(k));
+    if (shelfSeen === null) { try { shelfSeen = JSON.parse(localStorage.getItem(KEY + '.shelves')); } catch (e) {} if (!Array.isArray(shelfSeen)) { shelfSeen = open.slice(); try { localStorage.setItem(KEY + '.shelves', JSON.stringify(shelfSeen)); } catch (e) {} if (open.length && typeof toast === 'function') setTimeout(() => toast('You\'ve unlocked ' + (open.length === 1 ? 'a new bookcase style' : open.length + ' new bookcase styles') + ' for the books you\'ve read. Find them in Decorate.', 5000), 1200); return; } }
+    const fresh = open.filter(k => shelfSeen.indexOf(k) < 0);
+    if (fresh.length) { shelfSeen = shelfSeen.concat(fresh); try { localStorage.setItem(KEY + '.shelves', JSON.stringify(shelfSeen)); } catch (e) {} if (typeof toast === 'function') toast('New bookcase style unlocked: ' + SHELVES[fresh[fresh.length - 1]][0] + '! Find it in Decorate.', 5000); }
+  }
+  function paintShelfPick(msg) {
+    const n = readCount(), cur = deco.shelf && SHELVES[deco.shelf] ? deco.shelf : 'theme';
+    $('deco-shelf').innerHTML = Object.keys(SHELVES).map(k => { const S = SHELVES[k], open = n >= S[1];
+      return '<button type="button" data-sh="' + k + '" class="' + (k === cur ? 'on' : '') + (open ? '' : ' lock') + '" aria-label="' + esc(S[0]) + (open ? '' : ', unlocks after ' + S[1] + ' books read') + '">'
+        + (k === 'theme' ? '<span class="shsw"><i></i></span>' : '<span class="shsw" data-s="' + k + '"><i></i></span>')
+        + '<span>' + (open ? '' : '🔒 ') + esc(S[0]) + '</span>' + (open ? '' : '<small>' + Math.min(n, S[1]) + ' of ' + S[1] + ' books</small>') + '</button>'; }).join('');
+    $('shelf-msg').textContent = msg || '';
+  }
   const decSvg = k => DECOR[k] ? DECOR[k][1] : '';
   const saveGoals = () => { try { localStorage.setItem(KEY + '.goals', JSON.stringify(goals)); } catch (e) {} };
   const readStore = () => { try { return localStorage.getItem(KEY); } catch (e) { return mem; } };
@@ -2534,7 +2585,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     if (new Date().getMonth() === 11) { const ny = +year + 1, gn = goals[ny]; $('goalbox').insertAdjacentHTML('beforeend', '<div class="glbl gnext"><span>' + (gn ? '<b>' + gn + ' books</b> planned for ' + ny : '<span style="color:var(--muted)">Ready to plan ' + ny + '?</span>') + '</span><button type="button" id="goal-next">' + (gn ? 'Change ' + ny + ' goal' : 'Set ' + ny + ' goal') + '</button></div>'); }
     renderYear();
     renderJournal();
-    setTimeout(badgeCheck, 0);
+    setTimeout(badgeCheck, 0); setTimeout(shelfCheck, 0);
 
     const cols = collections();
     $('coll-names').innerHTML = cols.map(c => '<option value="' + esc(c.name) + '">').join('');
@@ -4054,6 +4105,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
 
   // ---- decorating ----
   function paintDeco() {
+    paintShelfPick();
     $('deco-top').innerHTML = Object.keys(DECOR).map(k => { const n = deco.top.filter(x => x === k).length; return '<button type="button" data-dk="' + k + '"' + (n ? ' class="on"' : '') + '>' + (n ? '<span class="ord">' + (n > 1 ? '×' + n : '✓') + '</span><span class="rm" data-rm="' + k + '" role="button" aria-label="Remove one">−</span>' : '') + DECOR[k][1] + '<span>' + DECOR[k][0] + '</span></button>'; }).join('');
     const names = [...new Set(cubLists.map(c => c.name))].filter(n => n !== 'Physical copies' && n !== 'Digital copies' && n !== 'Audiobooks');
     const opts = '<option value="">Plant if empty</option><option value="none">Nothing</option>' + Object.keys(DECOR).map(k => '<option value="' + k + '">' + DECOR[k][0] + '</option>').join('');
@@ -4198,7 +4250,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   let decoSaved = null;
   let sceneSaved = null;
   function openDeco() { sceneSaved = sceneOn; $('scene-on').checked = sceneOn; decoSaved = JSON.stringify(deco); seasonSaved = season; paintSeason(); paintDeco(); $('deco').showModal(); }
-  function cancelDeco() { if (decoSaved) { deco = JSON.parse(decoSaved); decoSaved = null; } if (sceneSaved !== null) { sceneOn = sceneSaved; sceneSaved = null; } if (seasonSaved !== null) { season = seasonSaved; seasonSaved = null; } applySeason(season); $('deco').close(); }
+  function cancelDeco() { if (decoSaved) { deco = JSON.parse(decoSaved); decoSaved = null; } if (sceneSaved !== null) { sceneOn = sceneSaved; sceneSaved = null; } if (seasonSaved !== null) { season = seasonSaved; seasonSaved = null; } applySeason(season); applyShelf(); $('deco').close(); }
   $('deco-btn').addEventListener('click', openDeco);
   const APPS = {
     kindle: ['kindle://', 'https://read.amazon.com/kindle-library'],
@@ -4260,10 +4312,17 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     if (k === g) delete deco.gend[g]; else deco.gend[g] = k;
     paintDeco();
   });
-  $('deco-reset').addEventListener('click', () => { deco = {top: DEF_TOP.slice(), cub: {}, ends: {}, gend: {}}; paintDeco(); });
+  $('deco-shelf').addEventListener('click', e => {
+    const b = e.target.closest('button[data-sh]'); if (!b) return;
+    const k = b.getAttribute('data-sh'), S = SHELVES[k];
+    if (!shelfOpen(k)) { const left = S[1] - readCount(); paintShelfPick(S[0] + ' unlocks after ' + S[1] + ' books read. ' + left + ' more to go!'); return; }
+    if (k === 'theme') delete deco.shelf; else deco.shelf = k;
+    applyShelf(); paintShelfPick();
+  });
+  $('deco-reset').addEventListener('click', () => { deco = {top: DEF_TOP.slice(), cub: {}, ends: {}, gend: {}}; applyShelf(); paintDeco(); });
   $('deco-done').addEventListener('click', () => { decoSaved = null; seasonSaved = null; sceneSaved = null; try { localStorage.setItem(KEY + '.season', season); localStorage.setItem(KEY + '.scene', sceneOn ? 'on' : 'off'); } catch (e) {} saveDeco(); render(); $('deco').close(); });
   $('deco-cancel').addEventListener('click', cancelDeco);
-  $('deco-clear').addEventListener('click', () => { const c = {}; Object.keys(deco.cub).forEach(n => { c[n] = 'none'; }); cubLists.forEach(x => { c[x.name] = 'none'; }); const en = {}; cubLists.forEach(x => { en[x.name] = 'none'; }); deco = {top: [], cub: c, ends: en, gend: deco.gend || {}}; paintDeco(); });
+  $('deco-clear').addEventListener('click', () => { const c = {}; Object.keys(deco.cub).forEach(n => { c[n] = 'none'; }); cubLists.forEach(x => { c[x.name] = 'none'; }); const en = {}; cubLists.forEach(x => { en[x.name] = 'none'; }); deco = {top: [], cub: c, ends: en, gend: deco.gend || {}, shelf: deco.shelf}; paintDeco(); });
   $('deco').addEventListener('cancel', e => { e.preventDefault(); cancelDeco(); });
 
   const tabBtns = document.querySelectorAll('#tabs button[data-tab]');
@@ -5416,7 +5475,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 1:34 PM';
+  const APP_BUILD = 'Dec 17, 2:06 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
