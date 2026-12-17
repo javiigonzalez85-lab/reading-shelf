@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-16 standalone/series choice, two jars -->
+<!-- build 2026-12-16 TBR tag on spines -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -569,6 +569,8 @@ details.more[open] summary{margin-bottom:10px}
 .bk.ph .st{color:#fff;text-shadow:0 1px 2px #000}
 .bm{position:absolute;z-index:1;bottom:3px;left:0;right:0;text-align:center;font:700 9px/1 Inter,system-ui,sans-serif;color:var(--t)}
 .bk.ph .bm{color:#fff}
+.tbrt{position:absolute;z-index:2;bottom:0;left:50%;transform:translateX(-50%);background:#2f6f8f;color:#fff;font:700 8px/1 Inter,system-ui,sans-serif;padding:4px 3px 3px;border-radius:3px 3px 0 0;min-width:14px;text-align:center;white-space:nowrap}
+.bm.up{bottom:17px}
 .bn{position:absolute;z-index:2;top:0;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;font:700 9px/1 Inter,system-ui,sans-serif;padding:3px 3px 4px;border-radius:0 0 3px 3px;min-width:14px;text-align:center}
 .rd{position:absolute;z-index:2;top:3px;right:2px;width:7px;height:7px;border-radius:50%;background:#6fd08c;box-shadow:0 0 0 1px #000}
 .addsp .bk{background:transparent;border:1px dashed #6b6560;box-shadow:none;width:26px;height:74%;display:flex;align-items:center;justify-content:center;color:#a8a097;font:600 18px Inter,system-ui,sans-serif}
@@ -1164,7 +1166,9 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       inner = src ? '<img alt="" src="' + esc(src) + '">' : '';
       inner += '<span class="st">' + esc(b.title) + '</span>';
     }
-    if (fmt) inner += '<span class="bm">' + fmt + '</span>';
+    const tbrTag = opt.readDot && b.status === 'tbr';
+    if (fmt) inner += '<span class="bm' + (tbrTag ? ' up' : '') + '">' + fmt + '</span>';
+    if (tbrTag) inner += '<span class="tbrt">TBR</span>';
     if (b.status === 'reading' && b.pages > 0 && b.page > 0) inner += '<span class="pg" style="bottom:' + Math.min(97, Math.round(b.page / b.pages * 100)) + '%"></span>';
     if (opt.num) inner += '<span class="bn">' + esc(opt.num) + '</span>';
     if (opt.readDot && b.status === 'read') inner += '<span class="rd"></span>';
@@ -3381,7 +3385,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 16, 11:45 PM';
+  const APP_BUILD = 'Dec 16, 11:55 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
