@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-16 cubby signs with candles -->
+<!-- build 2026-12-16 read-on boxes, empty cubbies last -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -822,6 +822,14 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
         <label><input type="checkbox" name="audio"> Audiobook</label>
       </div>
     </div>
+    <div>
+      <div style="font-size:13px;color:var(--cardmuted)">Read on</div>
+      <div class="checks">
+        <label><input type="checkbox" name="onKindle"> Kindle</label>
+        <label><input type="checkbox" name="onLibby"> Libby</label>
+        <label><input type="checkbox" name="onAudible"> Audible</label>
+      </div>
+    </div>
     <label class="f">Narrator<input type="text" name="narrator" autocomplete="off" placeholder="For audiobooks"></label>
     <div class="row21" style="grid-template-columns:1fr 1fr">
       <label class="f">Set in (a real place)<input type="text" name="place" autocomplete="off" placeholder="e.g. Paris, France"></label>
@@ -1358,16 +1366,18 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
 
     const cols = collections();
     $('coll-names').innerHTML = cols.map(c => '<option value="' + esc(c.name) + '">').join('');
-    let html = cubby('Reading now', reading.length || '', reading, {add: 'reading', empty: 'Nothing on the go', spine: b => ({num: b.pages > 0 && b.page > 0 ? Math.min(100, Math.round(b.page / b.pages * 100)) + '%' : ''})});
-    html += cubby('TBR', tbr.length || '', tbr, {add: 'tbr', empty: 'Add what you want to read next', spine: (b, i) => ({num: i + 1})});
-    html += cubby('Read', read.length ? readYear + ' this year' : '', read, {add: 'read', empty: 'Finished books go here'});
+    const full = [], empty = []; const put = (list, h) => (list.length ? full : empty).push(h);
+    put(reading, cubby('Reading now', reading.length || '', reading, {add: 'reading', empty: 'Nothing on the go', spine: b => ({num: b.pages > 0 && b.page > 0 ? Math.min(100, Math.round(b.page / b.pages * 100)) + '%' : ''})}));
+    put(tbr, cubby('TBR', tbr.length || '', tbr, {add: 'tbr', empty: 'Add what you want to read next', spine: (b, i) => ({num: i + 1})}));
+    put(read, cubby('Read', read.length ? readYear + ' this year' : '', read, {add: 'read', empty: 'Finished books go here'}));
     const dnf = books.filter(b => b.status === 'dnf');
-    html += cubby('DNF', dnf.length || '', dnf, {add: 'dnf', empty: 'Books you stopped reading'});
+    put(dnf, cubby('DNF', dnf.length || '', dnf, {add: 'dnf', empty: 'Books you stopped reading'}));
     cols.forEach(c => {
       const list = c.books.slice().sort((a, b) => (+a.seriesNo || 999) - (+b.seriesNo || 999) || a.title.localeCompare(b.title));
       const done = list.filter(b => b.status === 'read').length;
-      html += cubby(c.name, done + ' of ' + list.length + ' read', list, {add: 'coll', coll: c.name, spine: b => ({num: b.seriesNo ? String(b.seriesNo) : '', readDot: true})});
+      put(list, cubby(c.name, done + ' of ' + list.length + ' read', list, {add: 'coll', coll: c.name, spine: b => ({num: b.seriesNo ? String(b.seriesNo) : '', readDot: true})}));
     });
+    let html = full.join('') + empty.join('');
     html += '<section class="cub"><div class="cl"><b class="sign"><i>New collection</i><span class="cdl" aria-hidden="true"></span></b><small></small></div><div class="rows"><button class="sp addsp" data-add="coll" aria-label="Start a new collection"><span class="bk">+</span></button><div class="decor"><span>Start a cubby for a series, like ACOTAR</span></div></div></section>';
     $('grid').innerHTML = html;
     renderFilterBar();
@@ -1438,6 +1448,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     f.physical.checked = b ? !!b.physical : false;
     f.digital.checked = b ? !!b.digital : false;
     f.audio.checked = b ? !!b.audio : false;
+    { const ro = b && Array.isArray(b.readOn) ? b.readOn : []; f.onKindle.checked = ro.includes('Kindle'); f.onLibby.checked = ro.includes('Libby'); f.onAudible.checked = ro.includes('Audible'); }
     f.narrator.value = b ? (b.narrator || '') : '';
     f.place.value = b ? (b.place || '') : ''; f.world.value = b ? (b.world || '') : '';
     $('world-names').innerHTML = [...new Set(books.map(x => (x.world || '').trim()).filter(Boolean))].map(w => '<option value="' + esc(w) + '">').join('');
@@ -1821,6 +1832,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     b.physical = f.physical.checked;
     b.digital = f.digital.checked;
     b.audio = f.audio.checked;
+    { const ro = []; if (f.onKindle.checked) ro.push('Kindle'); if (f.onLibby.checked) ro.push('Libby'); if (f.onAudible.checked) ro.push('Audible'); if (ro.length) b.readOn = ro; else delete b.readOn; }
     b.narrator = f.narrator.value.trim();
     { const np = f.place.value.trim(); if (np !== (b.place || '')) { b.place = np; delete b.geo; delete b.placeTried; } b.world = f.world.value.trim(); if (b.world) delete b.placeTried; }
     b.spice = +f.spice.value || 0;
@@ -3336,7 +3348,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 16, 10:40 PM';
+  const APP_BUILD = 'Dec 16, 11:10 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
