@@ -4146,6 +4146,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('rp-books').addEventListener('click', e => { const t = e.target.closest('[data-rb]'); if (!t || t.disabled || roomPref.run) return; roomPref.book = t.dataset.rb; saveRoomPref(); paintRoomBook(); paintRoomBooks(); });
   $('room-scene').addEventListener('click', e => { if (e.target.closest && e.target.closest('#rr-book')) openRoomPop('books'); });
   $('room-scene').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('#rr-book')) { e.preventDefault(); openRoomPop('books'); } });
+  $('room-blinds').addEventListener('click', () => { roomPref.blinds = !roomPref.blinds; saveRoomPref(); $('room-scene').classList.toggle('shut', roomPref.blinds); $('room-blinds').classList.toggle('on', roomPref.blinds); $('room-blinds').setAttribute('aria-label', roomPref.blinds ? 'Open the blinds' : 'Close the blinds'); $('room-blinds').title = $('room-blinds').getAttribute('aria-label'); });
   $('rs-sound').addEventListener('click', () => openRoomPop('sound'));
   $('rs-style').addEventListener('click', () => openRoomPop('style'));
   $('rp-done').addEventListener('click', closeRoomPop);
@@ -4644,7 +4645,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 10:42 AM';
+  const APP_BUILD = 'Dec 17, 10:52 AM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
