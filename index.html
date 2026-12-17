@@ -1853,7 +1853,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     toast(add.length + ' book' + (add.length === 1 ? '' : 's') + ' added from Goodreads 📗');
   });
   // ---- Kindle import: library lists (CSV, table) and Amazon data files (zip, CSV, JSON) ----
-  let kdNew = [], kdHl = [];
+  let kdNew = [], kdHl = [], kdMatch = new Map();
   async function kdInflate(data) {
     const ds = new DecompressionStream('deflate-raw'), wr = ds.writable.getWriter(); wr.write(data); wr.close();
     const rd = ds.readable.getReader(), parts = []; let len = 0;
@@ -1963,7 +1963,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
         const g = k => (c[k] && r[c[k]] != null ? String(r[c[k]]).trim() : '');
         if (c.type && /audio|audible|music|song|album|video|movie|app\b|game|software|subscription|magazine|newspaper|sample/i.test(g('type'))) { skipped++; return; }
         const asin = (g('asin').match(/\b[A-Z0-9]{10}\b/i) || [''])[0];
-        let title = g('title'); const author = g('author').replace(/\s+/g, ' ').slice(0, 120);
+        let title = g('title'); const author = kdAuthor(g('author').replace(/\s+/g, ' ')).slice(0, 120);
         if (/^(n\/?a|null|unknown|-)$/i.test(title)) title = '';
         if (c.hl && g('hl') && title) { hl.push({book: title, t: g('hl'), p: Math.max(0, Math.round(kdNum(g('page')) || 0))}); }
         let pct = NaN; const pv = g('pct');
@@ -1985,13 +1985,53 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const seen = new Set(), uniq = list.filter(x => { const k = grNorm(x.title) + '|' + grNorm(x.author); if (seen.has(k)) return false; seen.add(k); return true; });
     return {list: uniq, hl, noTitle: noTitle.size, skipped};
   }
+  // "Yarros, Rebecca" -> "Rebecca Yarros", for each author
+  const kdAuthor = a => String(a || '').split(/\s*;\s*/).map(x => { const m = x.match(/^([^,]+),\s*([^,]+)$/); return m && !/^(jr|sr|ii|iii|iv|phd|md)\.?$/i.test(m[2].trim()) ? m[2].trim() + ' ' + m[1].trim() : x.trim(); }).filter(Boolean).join(', ');
+  // title without subtitle or series note, so "Fourth Wing (The Empyrean Book 1)" matches "Fourth Wing"
+  const kdTkey = t => grNorm(String(t || '').split(/\s*[:(\[]/)[0]);
+  const kdSurnames = a => new Set(String(a || '').toLowerCase().split(/[,;&]|\band\b/).map(x => x.replace(/[^a-z\s]/g, ' ').trim().split(/\s+/).pop()).filter(Boolean));
+  const kdSameAuthor = (a, b) => { if (!a || !b) return true; const x = kdSurnames(a), y = kdSurnames(b); for (const k of x) if (y.has(k)) return true; return false; };
+  const kdTwin = (g, list) => list.find(b => b !== g && ((g.asin && b.asin && String(b.asin).toUpperCase() === String(g.asin).toUpperCase()) || (kdTkey(b.title) && kdTkey(b.title) === kdTkey(g.title) && kdSameAuthor(b.author, g.author))));
+  // a Kindle copy that duplicates a book already on the shelf joins it instead of sitting next to it without a cover
+  function kdMerge(into, k) {
+    into.digital = true; const ro = Array.isArray(into.readOn) ? into.readOn : (into.readOn = []); if (!ro.includes('Kindle')) ro.push('Kindle');
+    if (k.asin && !into.asin) into.asin = k.asin;
+    (k.quotes || []).forEach(q => { const qq = into.quotes || (into.quotes = []); if (!qq.some(x => norm(x.t) === norm(q.t))) qq.push(q); });
+  }
+  function kdDedupe() {
+    const dupes = books.filter(b => b.from === 'kindle' && !b.coverData && !b.coverUrl);
+    const ch = new Set(), del = [];
+    dupes.forEach(k => { const t = kdTwin(k, books.filter(b => !del.includes(b.id) && (b.from !== 'kindle' || b.coverData || b.coverUrl))); if (!t) return; kdMerge(t, k); ch.add(t); del.push(k.id); });
+    if (!del.length) return 0;
+    books = books.filter(b => !del.includes(b.id));
+    save([...ch], del);
+    return del.length;
+  }
+  // look up covers for Kindle books in the background, one at a time
+  let kdCoverRun = false;
+  async function kdCovers(quiet) {
+    if (kdCoverRun || !navigator.onLine) return; kdCoverRun = true;
+    try {
+      const todo = books.filter(b => b.from === 'kindle' && !b.coverData && !b.coverUrl && !b.coverTried);
+      let n = 0;
+      for (let i = 0; i < todo.length; i++) {
+        if (!quiet) showSync('Finding covers for your Kindle books… ' + (i + 1) + ' of ' + todo.length);
+        let ok = false; try { ok = await autoCover(todo[i]); } catch (e) {}
+        if (ok) n++; else { const b = find(todo[i].id); if (b && !b.coverData && !b.coverUrl) { b.coverTried = true; persist([b]); } }
+      }
+      if (todo.length && !quiet) showSync('Found covers for ' + n + ' of ' + todo.length + ' Kindle books.' + (n < todo.length ? ' Add the rest with Find cover online or a photo.' : ''));
+      else if (n) render();
+    } finally { kdCoverRun = false; }
+  }
+  setTimeout(() => { try { if (kdDedupe()) toast('Merged Kindle copies into books you already had 📱'); } catch (e) {} kdCovers(true); }, 2500);
   function kdShow(files, note) {
     const r = kdCollect(files);
     const key = b => grNorm(b.title) + '|' + grNorm(b.author);
     const have = new Set(), haveT = new Set(), haveA = new Set();
     books.forEach(b => { have.add(key(b)); haveT.add(grNorm(b.title)); if (b.asin) haveA.add(String(b.asin).toUpperCase()); });
     kdNew = []; let dup = 0;
-    r.list.forEach(g => { if ((g.asin && haveA.has(g.asin.toUpperCase())) || have.has(key(g)) || (!g.author && haveT.has(grNorm(g.title)))) { dup++; return; } have.add(key(g)); kdNew.push(g); });
+    kdMatch = new Map();
+    r.list.forEach(g => { const t = (g.asin && haveA.has(g.asin.toUpperCase())) || have.has(key(g)) ? kdTwin(g, books) || true : kdTwin(g, books) || kdTwin(g, kdNew); if (t) { dup++; if (t !== true && books.includes(t)) kdMatch.set(t.id, g); return; } have.add(key(g)); kdNew.push(g); });
     kdHl = r.hl;
     const cnt = s => kdNew.filter(g => g.status === s).length;
     const parts = [[cnt('read'), 'finished'], [cnt('reading'), 'in progress'], [cnt('tbr'), 'not started'], [cnt('none'), 'opened, progress unknown']].filter(x => x[0]).map(x => x[0] + ' ' + x[1]);
@@ -2000,17 +2040,18 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     if (!r.list.length && !r.hl.length) {
       h = '<p style="margin:0">' + (note || 'I couldn’t find any Kindle books in ' + (files.length === 1 ? 'that file' : 'those files') + '.') + '</p><p class="hint" style="margin:0">The file needs at least a column with book titles. Open the guide above to see how to get your Kindle library list.</p>';
     } else {
-      h = '<p style="margin:0"><b>' + r.list.length + ' book' + (r.list.length === 1 ? '' : 's') + '</b> found. <b>' + kdNew.length + '</b> ' + (kdNew.length === 1 ? 'is' : 'are') + ' new' + (dup ? ', and ' + dup + ' already on your shelf will be skipped' : '') + '.</p>'
+      h = '<p style="margin:0"><b>' + r.list.length + ' book' + (r.list.length === 1 ? '' : 's') + '</b> found. <b>' + kdNew.length + '</b> ' + (kdNew.length === 1 ? 'is' : 'are') + ' new' + (dup ? ', and ' + dup + ' already on your shelf ' + (dup === 1 ? 'gets' : 'get') + ' marked as on Kindle instead' : '') + '.</p>'
         + (parts.length ? '<p class="hint" style="margin:0">New books: ' + parts.join(', ') + '. They’re added as Kindle copies you own.</p>' : '')
         + (r.hl.length ? '<p class="hint" style="margin:0">' + r.hl.length + ' highlight' + (r.hl.length === 1 ? '' : 's') + ' will go into each book’s favorite quotes, skipping ones you already have.</p>' : '')
         + (r.noTitle ? '<p class="hint" style="margin:0">' + r.noTitle + ' item' + (r.noTitle === 1 ? '' : 's') + ' had no title in the file, so I left ' + (r.noTitle === 1 ? 'it' : 'them') + ' out.</p>' : '')
         + (kdNew.length ? '<div class="gr-list">' + kdNew.slice(0, 60).map(g => '<div><b>' + esc(g.title) + '</b>' + (g.collection ? ' <small>' + esc(g.collection) + (g.seriesNo ? ' #' + g.seriesNo : '') + '</small>' : '') + '<small>' + esc(g.author || 'Author not in file') + ' · ' + ST[g.status] + (g.pct >= 0 ? ' · ' + g.pct + '%' : '') + '</small></div>').join('') + (kdNew.length > 60 ? '<div><small>and ' + (kdNew.length - 60) + ' more</small></div>' : '') + '</div>' : '')
-        + '<p class="hint" style="margin:0">Covers don’t come along, but Settings, Find missing covers can look them up afterward.</p>';
+        + (kdNew.length ? '<p class="hint" style="margin:0">Covers are looked up online after you add them.</p>' : '');
     }
     $('kd-body').innerHTML = h; $('kd-body').hidden = false;
     const n = kdNew.length;
     $('kd-add').textContent = n ? 'Add ' + n + ' book' + (n === 1 ? '' : 's') : 'Add highlights';
-    $('kd-add').hidden = !n && !r.hl.length;
+    if (!n && kdMatch.size && !r.hl.length) $('kd-add').textContent = 'Mark as on Kindle';
+    $('kd-add').hidden = !n && !r.hl.length && !kdMatch.size;
   }
   const kdBuf = f => new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsArrayBuffer(f); });
   $('kd-open').addEventListener('click', () => { kdNew = []; kdHl = []; $('kd-body').hidden = true; $('kd-add').hidden = true; $('set-dlg') && $('set-dlg').open && $('set-dlg').close(); $('kd-dlg').showModal(); });
@@ -2042,11 +2083,13 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     });
     add.forEach(b => books.push(b));
     const ch = new Set(add); let nh = 0;
+    kdMatch.forEach((g, id) => { const b = find(id); if (b && !(b.digital && (b.readOn || []).includes('Kindle') && (!g.asin || b.asin))) { kdMerge(b, {asin: g.asin ? g.asin.toUpperCase() : ''}); ch.add(b); } }); kdMatch = new Map();
     kdHl.forEach(h => { const b = matchBook(h.book); if (!b || !h.t) return; const q = b.quotes || (b.quotes = []); if (q.some(x => norm(x.t) === norm(h.t))) return; q.push({t: h.t.slice(0, 2000), p: h.p || 0, src: 'kindle'}); ch.add(b); nh++; });
     kdNew = []; kdHl = [];
     save([...ch]); $('kd-dlg').close();
     toast((add.length ? add.length + ' Kindle book' + (add.length === 1 ? '' : 's') + ' added' : 'No new books') + (nh ? ', with ' + nh + ' highlight' + (nh === 1 ? '' : 's') : '') + ' 📱');
     if (typeof renderJournal === 'function') renderJournal();
+    if (add.length) kdCovers(false);
   });
   // ---- framed quote on the wall ----
   let qfBookId = '';
@@ -4875,7 +4918,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 11:05 AM';
+  const APP_BUILD = 'Dec 17, 11:37 AM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
