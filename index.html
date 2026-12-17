@@ -1254,7 +1254,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
 <dialog id="room" aria-label="Reading room">
   <div id="room-scene"></div>
   <div style="padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center">
-    <div id="room-book" style="font:600 16px Fraunces,Georgia,serif"></div>
+    <div id="room-bk" style="display:flex;gap:12px;align-items:center;justify-content:center;max-width:100%"><img id="room-cov" alt="" hidden style="width:46px;height:68px;object-fit:cover;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.35);flex:none"><div style="text-align:left;min-width:0"><div id="room-book" style="font:600 16px Fraunces,Georgia,serif"></div><div id="room-bt" style="font-size:12px;opacity:.75"></div></div></div>
+    <div id="room-pick" role="group" aria-label="Which book are you reading?" hidden style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center"></div>
     <div id="room-time" style="font:700 34px Inter,system-ui,sans-serif;letter-spacing:.04em">0:00</div>
     <div class="sndrow" id="room-snd" role="group" aria-label="Ambient sound"></div>
     <div style="display:flex;gap:10px;align-items:center;justify-content:center;width:100%"><button type="button" class="b" id="room-fire">🔥 Fire on</button><button type="button" class="b" id="room-blinds">🪟 Close the blinds</button><label style="display:flex;align-items:center;gap:6px;font-size:13px;opacity:.85">🔈<input type="range" id="room-vol" min="0" max="100" value="70" aria-label="Volume" style="width:110px">🔊</label></div>
@@ -2065,12 +2066,13 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const hr = new Date().getHours();
     $('greet').textContent = (hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening') + ' · happy reading';
     $('shelf-title').textContent = shelfName; document.title = shelfName;
-    const cur = reading[0];
+    const cur = reading[0]; nowBookId = cur ? cur.id : '';
     if (cur) {
       const src = coverSrc(coverOf(cur));
       const pct = cur.pages > 0 && cur.page > 0 ? Math.min(100, Math.round(cur.page / cur.pages * 100)) : -1;
       $('now-body').innerHTML = '<div class="nb"><button type="button" class="ncov" data-now="' + esc(cur.id) + '" aria-label="Open ' + esc(cur.title) + '">' + (src ? '<img src="' + esc(src) + '" alt="">' : '<span>' + esc(cur.title) + '</span>') + '</button><div style="flex:1"><div class="nlab">Currently reading</div><div class="nt">' + esc(cur.title) + '</div><div class="na">' + esc(cur.author || '') + '</div>'
         + (pct >= 0 ? '<div class="np">Page ' + cur.page + ' of ' + cur.pages + ' · ' + pct + '%<div class="gbar"><i style="width:' + pct + '%"></i></div></div>' : '<button type="button" class="nlink" data-now="' + esc(cur.id) + '">Update my page</button>')
+        + (bookTime(cur).s >= 60 ? '<div class="nmore">⏱️ ' + fmtMin(bookTime(cur).s) + ' read so far</div>' : '')
         + (reading.length > 1 ? '<div class="nmore">Also reading: ' + reading.slice(1, 3).map(b => esc(b.title)).join(', ') + (reading.length > 3 ? ' and ' + (reading.length - 3) + ' more' : '') + '</div>' : '')
         + '</div></div>';
     } else {
@@ -3811,6 +3813,15 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     spooky: ['🦉', 'Spooky woods']
   };
   let roomPref = {snd: 'fantasy', fire: true, vol: 0.7, blinds: false, run: 0};
+  var nowBookId = '';
+  // the book the reading room is timing: the one picked, or the one last read, or the first current read
+  function roomBook() {
+    const reading = books.filter(b => b.status === 'reading'), pick = roomPref.book && find(roomPref.book);
+    if (pick && (pick.status === 'reading' || roomPref.run)) return pick;
+    const L = timeLog();
+    for (let i = L.length - 1; i >= 0; i--) { const b = L[i] && L[i].b && reading.find(x => x.id === L[i].b); if (b) return b; }
+    return reading[0] || null;
+  }
   try { const rp = JSON.parse(localStorage.getItem(KEY + '.room')); if (rp && typeof rp === 'object') roomPref = Object.assign(roomPref, rp); } catch (e) {}
   if (!AMB[roomPref.snd]) roomPref.snd = 'fantasy';
   const saveRoomPref = () => { try { localStorage.setItem(KEY + '.room', JSON.stringify(roomPref)); } catch (e) {} };
@@ -4049,7 +4060,19 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     $('room-blinds').hidden = night;
     $('room-blinds').textContent = roomPref.blinds ? '🪟 Open the blinds' : '🪟 Close the blinds';
     $('room-blinds').classList.toggle('on', !!roomPref.blinds);
+    paintRoomBook();
+  }
+  function paintRoomBook() {
+    const r = roomBook(), reading = books.filter(b => b.status === 'reading');
+    if (roomPref.book !== (r ? r.id : '')) { roomPref.book = r ? r.id : ''; saveRoomPref(); }
+    const src = r ? coverSrc(coverOf(r)) : '';
+    $('room-cov').hidden = !src; if (src) $('room-cov').src = src; else $('room-cov').removeAttribute('src');
     $('room-book').textContent = r ? 'Reading ' + r.title + (r.pages && r.page ? ', page ' + r.page + ' of ' + r.pages : '') : 'Cozy reading time';
+    const bt = r ? bookTime(r).s : 0;
+    $('room-bt').textContent = r ? (bt >= 60 ? '⏱️ ' + fmtMin(bt) + ' read so far' : 'Your time here adds up on this book') : '';
+    const pk = $('room-pick');
+    pk.hidden = !!roomPref.run || reading.length < 2;
+    pk.innerHTML = pk.hidden ? '' : reading.map(b => '<button type="button" class="b' + (r && b.id === r.id ? ' on' : '') + '" data-rb="' + esc(b.id) + '" aria-pressed="' + (r && b.id === r.id) + '" style="font-size:12px;padding:5px 10px;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(b.title) + '</button>').join('');
   }
   $('room-blinds').addEventListener('click', () => { roomPref.blinds = !roomPref.blinds; saveRoomPref(); $('room-scene').classList.toggle('shut', roomPref.blinds); $('room-blinds').textContent = roomPref.blinds ? '🪟 Open the blinds' : '🪟 Close the blinds'; $('room-blinds').classList.toggle('on', roomPref.blinds); });
   function timeLog() { try { const t = JSON.parse(localStorage.getItem(KEY + '.time')); return Array.isArray(t) ? t : []; } catch (e) { return []; } }
@@ -4079,12 +4102,12 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   setInterval(heroTimer, 30000); heroTimer();
   function openRoom() { paintRoom(); paintAmb(); roomTime(); clearInterval(roomTick); roomTick = setInterval(roomTime, 1000); $('room').showModal(); startScene(roomPref.snd); if (roomPref.fire) startFire(); }
   function closeRoom() { clearInterval(roomTick); stopAmb(); $('room').close(); heroTimer(); }
-  function startReading() { roomPref.run = Date.now(); saveRoomPref(); roomTime(); heroTimer(); if (navigator.vibrate) navigator.vibrate(30); }
+  function startReading() { const r = roomBook(); roomPref.book = r ? r.id : ''; roomPref.run = Date.now(); saveRoomPref(); paintRoomBook(); roomTime(); heroTimer(); if (navigator.vibrate) navigator.vibrate(30); }
   function endReading() {
     if (!roomPref.run) return;
     const sec = Math.floor((Date.now() - roomPref.run) / 1000), min = Math.floor(sec / 60);
+    const r = roomBook();
     roomPref.run = 0; saveRoomPref();
-    const r = books.find(b => b.status === 'reading');
     if (sec >= 30) { const L = timeLog(); L.push({d: today(), b: r ? r.id : '', t: r ? r.title : '', s: sec}); try { localStorage.setItem(KEY + '.time', JSON.stringify(L)); } catch (e) {} }
     closeRoom();
     if (min >= 5) {
@@ -4093,13 +4116,15 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       if (pet.roomN < 3) { pet.roomN++; savePet(); petTreat(1, min + ' minutes of reading'); } else toast('You read ' + fmtMin(sec) + '. Nice!');
     } else toast('You read ' + (sec < 60 ? sec + ' seconds' : fmtMin(sec)) + '. Read 5 minutes or more for a treat.');
     if (typeof renderYear === 'function') renderYear();
-    if (r) { openForm(r); $('cov-msg').textContent = 'You read ' + fmtMin(sec) + '. Update your page, then Save.'; }
+    render();
+    if (r) { openForm(r); $('cov-msg').textContent = 'You read ' + fmtMin(sec) + (sec >= 30 ? '. ' + r.title + ' total: ' + fmtMin(bookTime(r).s) : '') + '. Update your page, then Save.'; }
   }
+  $('room-pick').addEventListener('click', e => { const t = e.target.closest('[data-rb]'); if (!t || roomPref.run) return; roomPref.book = t.dataset.rb; saveRoomPref(); paintRoomBook(); });
   $('room-start').addEventListener('click', startReading);
   $('room-end').addEventListener('click', endReading);
   $('room-close').addEventListener('click', closeRoom);
   $('room').addEventListener('cancel', e => { e.preventDefault(); closeRoom(); });
-  $('room-open').addEventListener('click', openRoom);
+  $('room-open').addEventListener('click', () => { if (!roomPref.run && nowBookId) { roomPref.book = nowBookId; saveRoomPref(); } openRoom(); });
   $('tab-room').addEventListener('click', openRoom);
   $('pet-room').addEventListener('click', openRoom);
   // ---- pets tab playroom ----
@@ -4448,7 +4473,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 10:10 AM';
+  const APP_BUILD = 'Dec 17, 10:17 AM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
