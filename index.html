@@ -3470,7 +3470,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     // Chrome only hands a link to an app that accepts web links, so each one carries a link the app is set up to open
     const tail = ';package=' + APP_PKG[k] + ';S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
     if (k === 'kindle') return 'intent://book/?action=open' + (asin ? '&book_id=AMZNID0/' + asin + '/0/&asin=' + asin : '') + '#Intent;scheme=kindle;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE' + tail;
-    return 'intent://' + web.split('#')[0].replace(/^https:\/\//, '') + '#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE' + tail;
+    // with no saved book link, ask the app for the library (the search page isn't one Audible's app takes); the website search stays the fallback
+    return 'intent://' + (saved ? saved.split('#')[0].replace(/^https:\/\//, '') : 'www.audible.com/library/titles') + '#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE' + tail;
   }
   function openBookIn(k, b) {
     if (!b) return;
@@ -5415,7 +5416,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 1:25 PM';
+  const APP_BUILD = 'Dec 17, 1:29 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
