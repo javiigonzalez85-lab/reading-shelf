@@ -49,11 +49,14 @@ body{background:var(--wall);color:var(--ink);font:16px/1.5 Inter,system-ui,-appl
 .refresh-btn{position:absolute;top:12px;right:12px;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:color-mix(in srgb,var(--accent) 22%,var(--card));color:var(--cardink,inherit);font-size:22px;line-height:1;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.15)}
 .refresh-btn.spin{animation:rfspin .8s linear infinite}
 .refresh-btn.gear-btn{right:60px;font-size:20px}
+.refresh-btn.deco-qbtn{right:108px;font-size:19px}
+.hero .hello{padding-right:150px;min-height:32px}
 body.offcase .hero{padding:0;height:0}
 body.offcase .hero .panel{padding:0;background:none;box-shadow:none;overflow:visible;border-radius:0}
 body.offcase .hero .panel::after,body.offcase .hero .hello,body.offcase .hero h1,body.offcase .hero .hgrid{display:none}
 body.offcase .refresh-btn{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:30}
 body.offcase .refresh-btn.gear-btn{right:60px}
+body.offcase .refresh-btn.deco-qbtn{right:108px}
 @keyframes rfspin{to{transform:rotate(360deg)}}
 .hero .panel::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,#e0a526 30%,transparent),transparent 70%);pointer-events:none}
 .hero .hello{font-size:14px;color:var(--cardmuted);letter-spacing:.02em}
@@ -189,6 +192,7 @@ body.offcase .refresh-btn.gear-btn{right:60px}
 <header class="hero">
   <div class="panel">
     <button type="button" class="refresh-btn gear-btn" id="set-open" aria-label="Settings" title="Settings">⚙︎</button>
+    <button type="button" class="refresh-btn deco-qbtn" id="deco-quick" aria-label="Decorate" title="Decorate">🎨</button>
     <button type="button" class="refresh-btn" id="refresh-btn" aria-label="Refresh the page" title="Refresh">↻</button>
     <div class="hello"><span id="greet">Hello</span><span id="wx-chip"></span></div>
     <h1 id="shelf-name" title="Tap to rename your shelf"><span id="shelf-title">My Reading Shelf</span><span class="pen" aria-hidden="true">✎</span></h1>
@@ -392,6 +396,18 @@ nav .new svg{width:30px;height:30px;padding:12px;box-sizing:content-box;backgrou
 @keyframes bob{from{transform:translateY(-3px)}to{transform:translateY(3px)}}
 @media (prefers-reduced-motion:reduce){.scene-band .sw,.scene-side .sw,.scene-band .cloud,.tw,#sleigh .bob{animation:none}#sleigh{display:none!important}}
 
+#fw{position:fixed;left:0;top:0;width:100%;height:55vh;pointer-events:none;z-index:1;display:none}#fw.on{display:block}
+#hol-dlg{border:0;border-radius:22px;padding:0;max-width:360px;width:calc(100% - 40px);background:var(--card);color:var(--cardink,inherit);overflow:hidden}
+.hol-in{position:relative;padding:30px 22px 22px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.hol-in .hol-big{font-size:64px;line-height:1;animation:holpop .7s cubic-bezier(.2,1.6,.4,1) both}
+.hol-in h2{margin:0;font-size:30px;line-height:1.1;font-family:Georgia,'Times New Roman',serif}
+.hol-in p{margin:0;font-size:15px;opacity:.85}
+#hol-dlg.xmas .hol-in{background:linear-gradient(160deg,#7a1020,#b3263a 55%,#1f5a35)}#hol-dlg.xmas .hol-in,#hol-dlg.ny .hol-in{color:#fff}
+#hol-dlg.ny .hol-in{background:linear-gradient(160deg,#12153a,#2b2470 60%,#6b4a12)}
+#hol-dlg .hol-in h2{text-shadow:0 2px 10px rgba(0,0,0,.35)}
+#hol-dlg .b{background:#fff;color:#222;border:0}
+@keyframes holpop{from{transform:scale(.3) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.hol-in .hol-big{animation:none}#fw{display:none!important}}
 #season-fx i{position:absolute;top:-30px;font-style:normal;animation:fall linear infinite;opacity:.85}
 @keyframes fall{to{transform:translate(var(--dx,30px),110vh) rotate(var(--rot,360deg))}}
 @media (prefers-reduced-motion:reduce){#season-fx{display:none}.wr-bars i.on b{animation:none;width:100%}}
@@ -529,7 +545,7 @@ nav .new svg{width:30px;height:30px;padding:12px;box-sizing:content-box;backgrou
 .pettypes svg{width:100%;height:100%}
 @media (prefers-reduced-motion:reduce){.petw{transition:opacity .35s!important}.petw.walk .leg1,.petw.walk .leg2,.petw.walk svg,.petw .tail{animation:none}}
 </style>
-<div id="season-fx" aria-hidden="true"></div>
+<div id="season-fx" aria-hidden="true"></div><canvas id="fw" aria-hidden="true"></canvas>
 <nav><div class="in" id="tabs">
   <button data-tab="case" class="on" aria-label="Bookcase"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M7 7v3M10 6v4M14 15v4M17 14v5M7 16v3"/></svg><span>Bookcase</span></button>
   <button data-tab="library" aria-label="Physical and digital"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6v15H4zM10 7l5-1.5 4 13-5 1.5z"/></svg><span>Collection</span></button>
@@ -581,6 +597,7 @@ main{max-width:1000px;margin:0 auto;padding:10px 16px 0}
 #deco .shgrid button.lock{opacity:.55}
 #deco .shgrid button.lock .shsw{filter:grayscale(.7)}
 #deco .shgrid small{font-size:10px;color:var(--cardmuted)}
+#deco .shhead{grid-column:1/-1;font:600 12px Inter,system-ui,sans-serif;color:var(--cardmuted);margin-top:4px}
 #deco #shelf-msg{font-size:12.5px;color:var(--cardmuted);min-height:0}
 #deco .crow .cl{display:flex;align-items:center;gap:8px;min-width:0}
 #deco .crow select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--cardink);max-width:55%}
@@ -1438,6 +1455,12 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   <button type="button" class="b p" id="wel-go">Start my shelf</button>
   <button type="button" class="b" id="wel-acct">I already have an account</button>
 </div></dialog>
+<dialog id="hol-dlg" aria-label="Holiday greeting"><div class="hol-in">
+  <div class="hol-big" id="hol-big" aria-hidden="true"></div>
+  <h2 id="hol-title"></h2>
+  <p id="hol-text"></p>
+  <button type="button" class="b p" id="hol-close">Thank you!</button>
+</div></dialog>
 <dialog id="cv">
   <div style="padding:18px 18px 14px">
     <div class="dacts" style="margin-bottom:10px"><h2 id="cv-title" style="margin:0"></h2><button type="button" class="b" id="cv-close">Close</button></div>
@@ -1558,10 +1581,15 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     white: ['Farmhouse white', 0, 'linear-gradient(180deg,#f4f1ea,#e2ddd2)', '#d8d1c4', '#c9c1b2', 'box-shadow:inset 0 8px 14px rgba(0,0,0,.22)'],
     blush: ['Blush pink', 0, 'linear-gradient(180deg,#eab3bb,#d6939d)', '#f5dfe2', '#c98590', 'box-shadow:inset 0 8px 14px rgba(120,40,55,.22)'],
     sage: ['Sage green', 0, 'linear-gradient(180deg,#8ea888,#6f8a6a)', '#25301f', '#5c7556'],
-    mahogany: ['Library mahogany', 2500, GRAIN + ',linear-gradient(180deg,#6b2418,#4a160e)', '#1c0805', '#5a1d12', 'box-shadow:inset 0 8px 14px rgba(0,0,0,.6),0 0 0 1px rgba(214,174,86,.75)'],
-    stone: ['Castle stone', 7500, 'repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 2px,transparent 2px 20px),repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 2px,transparent 2px 34px),linear-gradient(180deg,#9b968e,#7b766e)', '#2a2826', '#5f5a53'],
-    starry: ['Starry night', 15000, 'linear-gradient(180deg,#26306a,#161c45)', '#0b1030', '#2f3a7a', 'background:radial-gradient(1px 1px at 20% 30%,#fff 50%,transparent),radial-gradient(1px 1px at 70% 20%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 45% 65%,#ffe9a8 50%,transparent),radial-gradient(1px 1px at 85% 75%,#fff 50%,transparent),radial-gradient(1px 1px at 10% 85%,#cfd8ff 50%,transparent),#0b1030;background-size:90px 70px'],
-    gold: ['Gilded gold', 30000, 'linear-gradient(135deg,#a97a22,#f1d27b 35%,#b4862c 60%,#e9c868 85%,#9c6f1c)', '#22180a', '#b8892d', 'box-shadow:inset 0 8px 14px rgba(0,0,0,.6),0 0 0 1px rgba(241,210,123,.8)']
+    mahogany: ['Library mahogany', 2500, GRAIN + ',linear-gradient(180deg,#6b2418,#4a160e)', '#1c0805', '#5a1d12', 'box-shadow:inset 0 8px 14px rgba(0,0,0,.6),0 0 0 1px rgba(214,174,86,.75)', 2026],
+    stone: ['Castle stone', 7500, 'repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 2px,transparent 2px 20px),repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 2px,transparent 2px 34px),linear-gradient(180deg,#9b968e,#7b766e)', '#2a2826', '#5f5a53', '', 2026],
+    starry: ['Starry night', 15000, 'linear-gradient(180deg,#26306a,#161c45)', '#0b1030', '#2f3a7a', 'background:radial-gradient(1px 1px at 20% 30%,#fff 50%,transparent),radial-gradient(1px 1px at 70% 20%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 45% 65%,#ffe9a8 50%,transparent),radial-gradient(1px 1px at 85% 75%,#fff 50%,transparent),radial-gradient(1px 1px at 10% 85%,#cfd8ff 50%,transparent),#0b1030;background-size:90px 70px', 2026],
+    gold: ['Gilded gold', 30000, 'linear-gradient(135deg,#a97a22,#f1d27b 35%,#b4862c 60%,#e9c868 85%,#9c6f1c)', '#22180a', '#b8892d', 'box-shadow:inset 0 8px 14px rgba(0,0,0,.6),0 0 0 1px rgba(241,210,123,.8)', 2026],
+    // 2027: only pages read from January 1, 2027 count
+    birch: ['Frosted birch', 1000, 'repeating-linear-gradient(0deg,transparent 0 14px,rgba(60,50,40,.35) 14px 15px,transparent 15px 31px,rgba(60,50,40,.25) 31px 33px),linear-gradient(180deg,#f3efe6,#d9d2c3)', '#2d3a45', '#cfd6dc', 'box-shadow:inset 0 8px 14px rgba(0,0,0,.5),inset 0 -1px 0 rgba(255,255,255,.4)', 2027],
+    sakura: ['Cherry blossom', 5000, GRAIN + ',linear-gradient(180deg,#e9c3c3,#c98f93)', '#3b2228', '#b9787f', 'background:radial-gradient(3px 3px at 15% 20%,#ffd1dc 60%,transparent),radial-gradient(2px 2px at 60% 12%,#ffe4ea 60%,transparent),radial-gradient(3px 3px at 85% 40%,#ffc0cf 60%,transparent),radial-gradient(2px 2px at 35% 55%,#ffd9e2 60%,transparent),#3b2228;background-size:120px 90px', 2027],
+    aurora: ['Northern lights', 12000, 'linear-gradient(180deg,#1b2a3a,#0e1824)', '#071018', '#22384c', 'background:radial-gradient(ellipse 70% 40% at 30% 0%,rgba(80,255,170,.28),transparent 70%),radial-gradient(ellipse 60% 35% at 75% 5%,rgba(170,110,255,.25),transparent 70%),#071018', 2027],
+    dragon: ['Dragon scale', 25000, 'radial-gradient(circle at 50% 0,transparent 9px,rgba(0,0,0,.28) 10px,transparent 11px) 0 0/20px 12px,radial-gradient(circle at 50% 0,transparent 9px,rgba(0,0,0,.28) 10px,transparent 11px) 10px 6px/20px 12px,linear-gradient(180deg,#2f7a52,#1c4f34)', '#0b1d14', '#1f5a3b', 'box-shadow:inset 0 8px 14px rgba(0,0,0,.6),0 0 0 1px rgba(214,174,86,.7)', 2027]
   };
   (function () {
     let css = '';
@@ -1573,24 +1601,51 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const st = document.createElement('style'); st.id = 'shelf-css'; st.textContent = css; document.head.appendChild(st);
   })();
   // pages read: every page of finished books, plus the page reached in books being read or set aside
-  const readCount = () => books.reduce((t, b) => t + (b.status === 'read' ? (+b.pages || 0) : (b.status === 'reading' || b.status === 'dnf') ? Math.min(+b.page || 0, +b.pages || Infinity) : 0), 0);
+  const progOf = b => b.status === 'read' ? (+b.pages || 0) : (b.status === 'reading' || b.status === 'dnf') ? Math.min(+b.page || 0, +b.pages || Infinity) : 0;
+  const readCount = () => books.reduce((t, b) => t + progOf(b), 0);
   const pgs = n => Math.round(n).toLocaleString('en-US');
-  const shelfOpen = k => SHELVES[k] && readCount() >= SHELVES[k][1];
+  // each year's own page count lives on the book (b.yp[year]) so it syncs; b.ypAt is the progress already counted.
+  // Books that come in by import, or were already here, start from their current progress, so only new reading counts.
+  let noCount = false;
+  function ypInit() { books.forEach(b => { if (b && typeof b.ypAt !== 'number') b.ypAt = progOf(b); }); }
+  function ypCount(list) {
+    const y = new Date().getFullYear();
+    (list || []).forEach(b => { if (!b || !b.id) return; const p = progOf(b);
+      if (typeof b.ypAt !== 'number' || noCount) { b.ypAt = p; return; }
+      const d = p - b.ypAt; b.ypAt = p; if (!d || y < 2027) return;
+      b.yp = b.yp || {}; b.yp[y] = Math.max(0, (+b.yp[y] || 0) + d); });
+  }
+  const yearPages = y => books.reduce((t, b) => t + (b && b.yp && +b.yp[y] || 0), 0);
+  const shelfPages = k => { const Y = SHELVES[k][6]; return Y === 2026 ? readCount() : Y ? yearPages(Y) : 0; };
+  let shelfWon = null;
+  function wonStored() { try { return localStorage.getItem(KEY + '.shelfwon') !== null; } catch (e) { return true; } }
+  function wonList() { if (shelfWon === null) { try { shelfWon = JSON.parse(localStorage.getItem(KEY + '.shelfwon')); } catch (e) {} } return Array.isArray(shelfWon) ? shelfWon : []; }
+  const shelfOpen = k => { const S = SHELVES[k]; if (!S) return false; if (!S[1]) return true; if (wonList().indexOf(k) >= 0) return true; return S[6] === new Date().getFullYear() && shelfPages(k) >= S[1]; };
+  // styles shown: the free ones, ones earned, this year's set, and next year's set during December as a preview
+  const shelfShown = k => { const S = SHELVES[k], d = new Date(), y = d.getFullYear(); return !S[1] || shelfOpen(k) || S[6] === y || (S[6] === y + 1 && d.getMonth() === 11); };
   function applyShelf() { const k = deco.shelf; if (k && k !== 'theme' && shelfOpen(k)) document.documentElement.setAttribute('data-shelf', k); else document.documentElement.removeAttribute('data-shelf'); }
-  let shelfSeen = null;
   function shelfCheck() {
+    shelfWon = null; ypInit();
+    const y = new Date().getFullYear(), first = !wonStored();
+    const now = Object.keys(SHELVES).filter(k => SHELVES[k][1] && SHELVES[k][6] === y && shelfPages(k) >= SHELVES[k][1]);
+    const had = wonList(), fresh = now.filter(k => had.indexOf(k) < 0);
+    if (first || fresh.length) { shelfWon = had.concat(fresh); try { localStorage.setItem(KEY + '.shelfwon', JSON.stringify(shelfWon)); } catch (e) {} }
     applyShelf();
-    const open = Object.keys(SHELVES).filter(k => SHELVES[k][1] && shelfOpen(k));
-    if (shelfSeen === null) { try { shelfSeen = JSON.parse(localStorage.getItem(KEY + '.shelves')); } catch (e) {} if (!Array.isArray(shelfSeen)) { shelfSeen = open.slice(); try { localStorage.setItem(KEY + '.shelves', JSON.stringify(shelfSeen)); } catch (e) {} if (open.length && typeof toast === 'function') setTimeout(() => toast('You\'ve unlocked ' + (open.length === 1 ? 'a new bookcase style' : open.length + ' new bookcase styles') + ' for the pages you\'ve read. Find them in Decorate.', 5000), 1200); return; } }
-    const fresh = open.filter(k => shelfSeen.indexOf(k) < 0);
-    if (fresh.length) { shelfSeen = shelfSeen.concat(fresh); try { localStorage.setItem(KEY + '.shelves', JSON.stringify(shelfSeen)); } catch (e) {} if (typeof toast === 'function') toast('New bookcase style unlocked: ' + SHELVES[fresh[fresh.length - 1]][0] + '! Find it in Decorate.', 5000); }
+    if (!fresh.length || typeof toast !== 'function') return;
+    if (first) setTimeout(() => toast('You\'ve unlocked ' + (fresh.length === 1 ? 'a new bookcase style' : fresh.length + ' new bookcase styles') + ' for the pages you\'ve read. Find them in Decorate.', 5000), 1200);
+    else toast('New bookcase style unlocked: ' + SHELVES[fresh[fresh.length - 1]][0] + '! Find it in Decorate.', 5000);
   }
   function paintShelfPick(msg) {
-    const n = readCount(), cur = deco.shelf && SHELVES[deco.shelf] ? deco.shelf : 'theme';
-    $('deco-shelf').innerHTML = Object.keys(SHELVES).map(k => { const S = SHELVES[k], open = n >= S[1];
-      return '<button type="button" data-sh="' + k + '" class="' + (k === cur ? 'on' : '') + (open ? '' : ' lock') + '" aria-label="' + esc(S[0]) + (open ? '' : ', unlocks after ' + pgs(S[1]) + ' pages read') + '">'
+    const cur = deco.shelf && SHELVES[deco.shelf] ? deco.shelf : 'theme', y = new Date().getFullYear();
+    let lastY = -1, h = '';
+    Object.keys(SHELVES).filter(shelfShown).forEach(k => { const S = SHELVES[k], open = shelfOpen(k), Y = S[6] || 0, n = shelfPages(k);
+      if (Y !== lastY && Y) h += '<div class="shhead">' + (Y > y ? Y + ' styles: start January 1. Only pages you read from then on count.' : Y === y ? (Y === 2026 ? Y + ' styles: unlock with all the pages you\'ve read, until December 31' : Y + ' styles: unlock with pages read in ' + Y) : 'Earned in ' + Y) + '</div>';
+      lastY = Y;
+      const soon = Y > y;
+      h += '<button type="button" data-sh="' + k + '" class="' + (k === cur ? 'on' : '') + (open ? '' : ' lock') + '" aria-label="' + esc(S[0]) + (open ? '' : ', unlocks after ' + pgs(S[1]) + ' pages read' + (Y >= 2027 ? ' in ' + Y : '')) + '">'
         + (k === 'theme' ? '<span class="shsw"><i></i></span>' : '<span class="shsw" data-s="' + k + '"><i></i></span>')
-        + '<span>' + (open ? '' : '🔒 ') + esc(S[0]) + '</span>' + (open ? '' : '<small>' + pgs(Math.min(n, S[1])) + ' of ' + pgs(S[1]) + ' pages</small>') + '</button>'; }).join('');
+        + '<span>' + (open ? '' : '🔒 ') + esc(S[0]) + '</span>' + (open ? '' : '<small>' + (soon ? pgs(S[1]) + ' pages' : pgs(Math.min(n, S[1])) + ' of ' + pgs(S[1]) + ' pages') + '</small>') + '</button>'; });
+    $('deco-shelf').innerHTML = h;
     $('shelf-msg').textContent = msg || '';
   }
   const decSvg = k => DECOR[k] ? DECOR[k][1] : '';
@@ -1627,6 +1682,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   const goneGet = () => { try { return JSON.parse(localStorage.getItem(KEY + '.gone') || '{}') || {}; } catch (e) { return {}; } };
   const goneSet = g => { const cut = Date.now() - 90 * 864e5; Object.keys(g).forEach(k => { if (Date.parse(g[k]) < cut) delete g[k]; }); try { localStorage.setItem(KEY + '.gone', JSON.stringify(g)); } catch (e) {} };
   const save = (changed, deleted) => {
+    try { if (typeof ypCount === 'function') ypCount(changed); } catch (e) {}
     if (deleted && deleted.length) { const g = goneGet(), t = new Date().toISOString(); deleted.forEach(id => { g[id] = t; }); goneSet(g); }
     persist(changed, deleted); render();
     try { buddyPush(changed); } catch (e) {}
@@ -1988,7 +2044,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       return nb;
     });
     add.forEach(b => books.push(b)); grNew = [];
-    save(add); $('gr-dlg').close();
+    noCount = true; try { save(add); } finally { noCount = false; } $('gr-dlg').close();
     toast(add.length + ' book' + (add.length === 1 ? '' : 's') + ' added from Goodreads 📗');
     importCovers('goodreads', 'Goodreads', false);
   });
@@ -2232,7 +2288,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     kdMatch.forEach((g, id) => { const b = find(id); if (b && !(b.digital && (b.readOn || []).includes('Kindle') && (!g.asin || b.asin))) { kdMerge(b, {asin: g.asin ? g.asin.toUpperCase() : ''}); ch.add(b); } }); kdMatch = new Map();
     kdHl.forEach(h => { const b = matchBook(h.book); if (!b || !h.t) return; const q = b.quotes || (b.quotes = []); if (q.some(x => norm(x.t) === norm(h.t))) return; q.push({t: h.t.slice(0, 2000), p: h.p || 0, src: 'kindle'}); ch.add(b); nh++; });
     kdNew = []; kdHl = [];
-    save([...ch]); $('kd-dlg').close();
+    noCount = true; try { save([...ch]); } finally { noCount = false; } $('kd-dlg').close();
     toast((add.length ? add.length + ' Kindle book' + (add.length === 1 ? '' : 's') + ' added' : 'No new books') + (nh ? ', with ' + nh + ' highlight' + (nh === 1 ? '' : 's') : '') + ' 📱');
     if (typeof renderJournal === 'function') renderJournal();
     if (add.length) kdCovers(false);
@@ -4254,6 +4310,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   function openDeco() { sceneSaved = sceneOn; $('scene-on').checked = sceneOn; decoSaved = JSON.stringify(deco); seasonSaved = season; paintSeason(); paintDeco(); $('deco').showModal(); }
   function cancelDeco() { if (decoSaved) { deco = JSON.parse(decoSaved); decoSaved = null; } if (sceneSaved !== null) { sceneOn = sceneSaved; sceneSaved = null; } if (seasonSaved !== null) { season = seasonSaved; seasonSaved = null; } applySeason(season); applyShelf(); $('deco').close(); }
   $('deco-btn').addEventListener('click', openDeco);
+  $('deco-quick').addEventListener('click', openDeco);
   const APPS = {
     kindle: ['kindle://', 'https://read.amazon.com/kindle-library'],
     audible: ['audible://', 'https://www.audible.com/library/titles']
@@ -4317,7 +4374,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('deco-shelf').addEventListener('click', e => {
     const b = e.target.closest('button[data-sh]'); if (!b) return;
     const k = b.getAttribute('data-sh'), S = SHELVES[k];
-    if (!shelfOpen(k)) { const left = S[1] - readCount(); paintShelfPick(S[0] + ' unlocks after ' + pgs(S[1]) + ' pages read. ' + pgs(left) + ' more pages to go!'); return; }
+    if (!shelfOpen(k)) { const y = new Date().getFullYear(); if (S[6] > y) { paintShelfPick(S[0] + ' is part of the ' + S[6] + ' styles. Starting January 1, it unlocks after ' + pgs(S[1]) + ' pages read in ' + S[6] + '.'); return; } const left = S[1] - shelfPages(k); paintShelfPick(S[0] + ' unlocks after ' + pgs(S[1]) + ' pages read' + (S[6] >= 2027 ? ' in ' + S[6] : '') + '. ' + pgs(left) + ' more pages to go!'); return; }
     if (k === 'theme') delete deco.shelf; else deco.shelf = k;
     applyShelf(); paintShelfPick();
   });
@@ -5416,7 +5473,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('fill-covers').addEventListener('click', () => { $('set-dlg') && $('set-dlg').open && $('set-dlg').close(); repairCovers(true); });
   // ---- cloud sync (Supabase) ----
   const SB_URL = 'https://ollrtczogeroxbfcowua.supabase.co', SB_KEY = 'sb_publishable_psyq9w6tbFwKetVOZYQzcA_DQGR0n3K';
-  const SYNC_KEYS = ['', '.gone', '.palette', '.maps', '.lib', '.series', '.release', '.chal', '.buddy', '.dust', '.wx', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'];
+  const SYNC_KEYS = ['', '.gone', '.palette', '.maps', '.lib', '.series', '.release', '.chal', '.buddy', '.dust', '.wx', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene', '.shelfwon'];
   let sync = {};
   try { sync = JSON.parse(localStorage.getItem(KEY + '.sync')) || {}; } catch (e) {}
   const protoSet = Storage.prototype.setItem, rawSet = (k, v) => protoSet.call(localStorage, k, v);
@@ -5477,7 +5534,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 2:09 PM';
+  const APP_BUILD = 'Dec 17, 2:19 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
@@ -5857,6 +5914,54 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('kh-add').addEventListener('click', () => { if (!khFound) return; const ch = []; khFound.forEach((a, id) => { const b = find(id); if (!b) return; b.quotes = (b.quotes || []).concat(a.map(x => ({t: x.t, p: x.p || 0, src: 'kindle'}))); ch.push(b); }); const n = [...khFound.values()].reduce((t, a) => t + a.length, 0); khFound = null; save(ch); $('kh-dlg').close(); if (typeof renderJournal === 'function') renderJournal(); toast(n + ' Kindle highlight' + (n === 1 ? '' : 's') + ' added ✍️'); });
   $('kh-close').addEventListener('click', () => $('kh-dlg').close());
   document.addEventListener('click', e => { if (e.target.closest('#kh-open')) $('kh-file').click(); });
+
+  // ---- holidays: a Christmas pop-up on December 25, a New Year pop-up on January 1, fireworks December 27 to January 2 ----
+  function holToday() { const d = new Date(), m = d.getMonth(), n = d.getDate(); return m === 11 && n === 25 ? 'xmas' : m === 0 && n === 1 ? 'ny' : ''; }
+  function holShow(tries) {
+    const k = holToday(); if (!k) return;
+    const d = new Date(), stamp = k + d.getFullYear();
+    let seen = ''; try { seen = localStorage.getItem(KEY + '.hol') || ''; } catch (e) {}
+    if (seen === stamp) return;
+    if (document.hidden || document.querySelector('dialog[open]')) { if ((tries || 0) < 15) setTimeout(() => holShow((tries || 0) + 1), 2000); return; }
+    const y = d.getFullYear(), newSet = Object.keys(SHELVES).some(s => SHELVES[s][6] === y);
+    $('hol-dlg').className = k;
+    $('hol-big').textContent = k === 'xmas' ? '🎄' : '🎆';
+    $('hol-title').textContent = k === 'xmas' ? 'Merry Christmas!' : 'Happy New Year ' + y + '!';
+    $('hol-text').textContent = k === 'xmas' ? 'Wishing you a cozy day, good company and a great book to curl up with.'
+      : 'Here\'s to a new year of great stories.' + (newSet ? ' A fresh set of bookcase styles starts today, and every page you read this year counts toward them.' : '');
+    try { localStorage.setItem(KEY + '.hol', stamp); } catch (e) {}
+    $('hol-dlg').showModal();
+  }
+  $('hol-close').addEventListener('click', () => $('hol-dlg').close());
+  setTimeout(() => holShow(0), 1200);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { holShow(0); fwTick(); } });
+  const fwSeason = () => { const d = new Date(), m = d.getMonth(), n = d.getDate(); return (m === 11 && n >= 27) || (m === 0 && n <= 2); };
+  let fwCtx = null, fwParts = [], fwRaf = 0, fwNext = 0;
+  function fwTick() {
+    const c = $('fw'), on = fwSeason() && !document.hidden && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    c.classList.toggle('on', on);
+    if (!on) { cancelAnimationFrame(fwRaf); fwRaf = 0; fwParts = []; return; }
+    if (!fwCtx) { try { fwCtx = c.getContext && c.getContext('2d'); } catch (e) {} if (!fwCtx) return; }
+    if (!fwRaf) fwRaf = requestAnimationFrame(fwFrame);
+  }
+  function fwBurst(w, h) {
+    const cols = ['#ffd166', '#ef476f', '#06d6a0', '#7fb7ff', '#ffffff', '#c77dff'], col = cols[Math.floor(Math.random() * cols.length)];
+    const x = w * (.15 + Math.random() * .7), y = h * (.18 + Math.random() * .45), n = 28 + Math.floor(Math.random() * 14);
+    for (let i = 0; i < n; i++) { const a = Math.PI * 2 * i / n, v = 1.2 + Math.random() * 1.6; fwParts.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, col}); }
+  }
+  function fwFrame(t) {
+    const c = $('fw'); fwRaf = 0; if (!c.classList.contains('on') || !fwCtx) return;
+    const dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+    if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+    const g = fwCtx; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    if (t >= fwNext) { fwBurst(w, h); fwNext = t + 2000 + Math.random() * 1500; }
+    fwParts = fwParts.filter(p => p.life > 0);
+    fwParts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .025; p.vx *= .985; p.vy *= .985; p.life -= .012;
+      g.globalAlpha = Math.max(0, p.life) * .7; g.fillStyle = p.col; g.beginPath(); g.arc(p.x, p.y, 1.8, 0, Math.PI * 2); g.fill(); });
+    g.globalAlpha = 1;
+    fwRaf = requestAnimationFrame(fwFrame);
+  }
+  fwTick(); setInterval(fwTick, 60000);
 
   $('refresh-btn').addEventListener('click', async () => {
     const b = $('refresh-btn'); if (b.classList.contains('spin')) return; b.classList.add('spin');
