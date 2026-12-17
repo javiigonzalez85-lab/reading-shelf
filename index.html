@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-16 read-on boxes, empty cubbies last -->
+<!-- build 2026-12-16 series size hides add slot -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -796,9 +796,10 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     <button type="button" class="scanbtn" id="scan-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>Scan the barcode to fill this in</button>
     <label class="f">Title<input type="text" name="title" required autocomplete="off"></label>
     <label class="f">Author<input type="text" name="author" autocomplete="off"></label>
-    <div class="row21">
+    <div class="row21" style="grid-template-columns:2fr 1fr 1fr">
       <label class="f">Collection or series<input type="text" name="collection" list="coll-names" placeholder="e.g. ACOTAR" autocomplete="off"></label>
       <label class="f">Book #<input type="number" name="seriesNo" min="0" step="0.5" inputmode="decimal"></label>
+      <label class="f">Books in series<input type="number" name="seriesTotal" min="1" step="1" inputmode="numeric" placeholder="e.g. 2"></label>
     </div>
     <datalist id="coll-names"></datalist>
     <div class="row21" style="grid-template-columns:1fr 1fr">
@@ -1312,6 +1313,12 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return '<section class="cub"><div class="cl">' + label + '<small>' + esc(count) + '</small></div><div class="rows">' + rows + '</div></section>';
   }
 
+  let seriesTotals = {}; try { seriesTotals = JSON.parse(localStorage.getItem(KEY + '.series')) || {}; } catch (e) {}
+  function seriesTotal(name) { if (!name) return 0; try { seriesTotals = JSON.parse(localStorage.getItem(KEY + '.series')) || {}; } catch (e) {} return +seriesTotals[collKey(name)] || 0; }
+  function setSeriesTotal(name, n) { if (!collKey(name)) return; seriesTotal(name); if (n > 0) seriesTotals[collKey(name)] = n; else delete seriesTotals[collKey(name)]; try { localStorage.setItem(KEY + '.series', JSON.stringify(seriesTotals)); } catch (e) {} }
+
+  $('bookform').querySelector('[name="collection"]').addEventListener('input', e => { const n = seriesTotal(e.target.value.trim()); if (n) $('bookform').querySelector('[name="seriesTotal"]').value = n; });
+
   function collections() {
     const m = new Map();
     books.forEach(b => {
@@ -1375,7 +1382,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     cols.forEach(c => {
       const list = c.books.slice().sort((a, b) => (+a.seriesNo || 999) - (+b.seriesNo || 999) || a.title.localeCompare(b.title));
       const done = list.filter(b => b.status === 'read').length;
-      put(list, cubby(c.name, done + ' of ' + list.length + ' read', list, {add: 'coll', coll: c.name, spine: b => ({num: b.seriesNo ? String(b.seriesNo) : '', readDot: true})}));
+      const tot = seriesTotal(c.name), cfull = tot > 0 && list.length >= tot;
+      put(list, cubby(c.name, done + ' of ' + (tot > list.length ? tot : list.length) + ' read' + (cfull ? ' · complete' : ''), list, {add: cfull ? '' : 'coll', coll: c.name, spine: b => ({num: b.seriesNo ? String(b.seriesNo) : '', readDot: true})}));
     });
     let html = full.join('') + empty.join('');
     html += '<section class="cub"><div class="cl"><b class="sign"><i>New collection</i><span class="cdl" aria-hidden="true"></span></b><small></small></div><div class="rows"><button class="sp addsp" data-add="coll" aria-label="Start a new collection"><span class="bk">+</span></button><div class="decor"><span>Start a cubby for a series, like ACOTAR</span></div></div></section>';
@@ -1442,6 +1450,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     f.author.value = b ? (b.author || '') : '';
     f.collection.value = b ? (b.collection || '') : (coll || '');
     f.seriesNo.value = b && b.seriesNo ? b.seriesNo : '';
+    f.seriesTotal.value = seriesTotal(f.collection.value) || '';
     f.page.value = b && b.page ? b.page : '';
     f.pages.value = b && b.pages ? b.pages : '';
     f.status.value = b ? b.status : (preset === 'coll' ? 'none' : (preset || 'tbr'));
@@ -1824,6 +1833,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     if (match) coll = match.name;
     b.collection = coll;
     b.seriesNo = f.seriesNo.value ? +f.seriesNo.value : 0;
+    if (coll) setSeriesTotal(coll, f.seriesTotal.value ? Math.max(0, Math.round(+f.seriesTotal.value)) : 0);
     const prevPage = +b.page || 0;
     b.page = f.page.value ? Math.max(0, Math.round(+f.page.value)) : 0;
     if (b.page > prevPage) { logDay(); if (typeof petTreat === 'function') { petTreat(1, 'reading'); petReact(b, 'page'); } }
@@ -2467,12 +2477,12 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('wipe').addEventListener('click', () => {
     if (!confirm('Erase every book, your reading goal and your decorations on this phone? This can\'t be undone. Download a backup first if you want to keep anything.')) return;
     if (!confirm('Are you sure? Your shelf will be empty.')) return;
-    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo', KEY + '.lore', KEY + '.season', KEY + '.sound', KEY + '.pet', KEY + '.badges', KEY + '.room', KEY + '.time', KEY + '.scene', KEY + '.gone', KEY + '.palette', KEY + '.maps', KEY + '.lib', KEY + '.sync'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo', KEY + '.lore', KEY + '.season', KEY + '.sound', KEY + '.pet', KEY + '.badges', KEY + '.room', KEY + '.time', KEY + '.scene', KEY + '.gone', KEY + '.palette', KEY + '.maps', KEY + '.lib', KEY + '.series', KEY + '.sync'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
     location.reload();
   });
   $('export').addEventListener('click', () => {
     const extras = {};
-    ['.gone', '.palette', '.maps', '.lib', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'].forEach(k => { const v = localStorage.getItem(KEY + k); if (v != null) extras[k] = v; });
+    ['.gone', '.palette', '.maps', '.lib', '.series', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'].forEach(k => { const v = localStorage.getItem(KEY + k); if (v != null) extras[k] = v; });
     const text = JSON.stringify({app: 'reading-shelf', v: 2, saved: new Date().toISOString(), books, extras}, null, 2), name = 'reading-shelf-backup-' + today() + '.json';
     const url = URL.createObjectURL(new Blob([text], {type: 'application/json'}));
     const a = document.createElement('a'); a.href = url; a.download = name;
@@ -3305,7 +3315,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   });
   // ---- cloud sync (Supabase) ----
   const SB_URL = 'https://ollrtczogeroxbfcowua.supabase.co', SB_KEY = 'sb_publishable_psyq9w6tbFwKetVOZYQzcA_DQGR0n3K';
-  const SYNC_KEYS = ['', '.gone', '.palette', '.maps', '.lib', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'];
+  const SYNC_KEYS = ['', '.gone', '.palette', '.maps', '.lib', '.series', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'];
   let sync = {};
   try { sync = JSON.parse(localStorage.getItem(KEY + '.sync')) || {}; } catch (e) {}
   const protoSet = Storage.prototype.setItem, rawSet = (k, v) => protoSet.call(localStorage, k, v);
@@ -3348,7 +3358,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 16, 11:10 PM';
+  const APP_BUILD = 'Dec 16, 11:20 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
