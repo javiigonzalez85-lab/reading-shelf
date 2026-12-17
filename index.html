@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-17 slim stats line on bookcase (try-out) -->
+<!-- build 2026-12-17 not out yet mark and release dates on series cards -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -81,6 +81,7 @@ body.offcase .refresh-btn.gear-btn{right:60px}
 .upn .ucard b{font:700 13px/1.15 Fraunces,Georgia,serif;width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .upn .ucard small{color:var(--cardmuted);font-size:11px}
 .upn .ucard .ub{font-size:12px;padding:2px 0}
+.upn .ucard .ux{font-size:10px;color:var(--cardmuted);font-weight:500}
 .upn .ud summary{cursor:pointer;font:600 11px Inter,system-ui,sans-serif;color:var(--accent);list-style:none}
 .upn .ud summary::-webkit-details-marker{display:none}
 .upn .ud[open]{display:flex;flex-direction:column;gap:3px}
@@ -987,7 +988,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
           <div style="font-size:13px;color:var(--cardmuted)">My edition</div>
           <div class="tags" id="ed-tags"></div>
         </div>
-        <div class="checks"><label><input type="checkbox" name="wish"> On my wishlist to buy</label></div>
+        <div class="checks"><label><input type="checkbox" name="wish"> On my wishlist to buy</label><label><input type="checkbox" name="unreleased"> Not out yet</label></div>
         <label class="f">Release date or pre-order date<input type="date" name="release"></label>
       </div>
     </details>
@@ -1438,6 +1439,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   const relNorm = t => (t || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
   const fmtDay = d => { const x = new Date(d + 'T12:00:00'); return isNaN(x) ? d : x.toLocaleDateString(undefined, {month: 'short', day: 'numeric', year: x.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined}); };
   const daysTo = d => Math.round((new Date(d + 'T12:00:00') - new Date(new Date().toDateString() + ' 12:00')) / 864e5);
+  const notOut = b => !!b && (b.release ? daysUntil(b.release) > 0 : !!b.unreleased);
   function seriesState() {
     try { releases = JSON.parse(localStorage.getItem(KEY + '.release')) || {}; } catch (e) {}
     const out = [];
@@ -1484,7 +1486,11 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       const k = esc(collKey(x.c.name)), bk = x.next || x.list[x.list.length - 1], src = bk ? coverSrc(coverOf(bk)) : '';
       const cov = '<span class="uc" style="--c:' + esc(bk && bk.color || '#7d5a8c') + '">' + (src ? '<img src="' + esc(src) + '" alt="">' : '') + '</span>';
       const nm = '<b>' + esc(x.c.name) + '</b>';
-      if (x.next) return '<div class="ucard">' + cov + nm + '<small>' + (x.next.seriesNo ? 'Book ' + esc(String(x.next.seriesNo)) + ' next' : 'Next: ' + esc(x.next.title)) + '</small><button type="button" class="ub" data-start="' + esc(x.next.id) + '">Start</button></div>';
+      const bl = x.next ? (x.next.seriesNo ? 'Book ' + esc(String(x.next.seriesNo)) : esc(x.next.title)) : '';
+      if (x.next && !notOut(x.next)) return '<div class="ucard">' + cov + nm + '<small>' + bl + ' next · out now ✓</small><button type="button" class="ub" data-start="' + esc(x.next.id) + '">Start</button><button type="button" class="ub ux" data-unrel="' + esc(x.next.id) + '">Not out yet?</button></div>';
+      if (x.next) { const r = x.next.release || (x.rel && x.rel.date) || '', n = r ? daysTo(r) : null;
+        return '<div class="ucard">' + cov + nm + '<small>' + bl + ' · not out yet' + (r && n > 0 ? ' · ' + n + ' day' + (n === 1 ? '' : 's') + ' to go' : '') + (x.rel && x.rel.note ? ' · ' + esc(x.rel.note) : '') + '</small>'
+          + '<details class="ud"><summary>' + (r ? fmtDay(r) : 'Release date') + '</summary><button type="button" class="ub" data-rel-find="' + k + '">Look it up</button><input type="date" aria-label="Release date" data-brel-set="' + esc(x.next.id) + '" value="' + esc(r) + '"><button type="button" class="ub ux" data-unrel="' + esc(x.next.id) + '">It\'s out now</button></details></div>'; }
       const r = x.rel && x.rel.date, n = r ? daysTo(r) : null;
       const when = r ? (n > 0 ? n + ' day' + (n === 1 ? '' : 's') + ' to go' : n === 0 ? 'Out today!' : 'Out now') : (x.caught ? 'Caught up' : 'Reading now');
       return '<div class="ucard">' + cov + nm + '<small>' + when + (x.rel && x.rel.note ? ' · ' + esc(x.rel.note) : '') + '</small>'
@@ -1516,8 +1522,10 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('upnext').addEventListener('click', e => {
     const st = e.target.closest('[data-start]'); if (st) { const b = find(st.getAttribute('data-start')); if (b) { b.status = 'reading'; save([b]); } return; }
     const fd = e.target.closest('[data-rel-find]'); if (fd) findRelease(fd.getAttribute('data-rel-find'));
+    const ur = e.target.closest('[data-unrel]'); if (ur) { const b = find(ur.getAttribute('data-unrel')); if (b) { const out = notOut(b); b.unreleased = !out; if (out) b.release = b.release && daysUntil(b.release) > 0 ? '' : b.release; save([b]); } }
   });
   $('upnext').addEventListener('change', e => {
+    const bi = e.target.closest('[data-brel-set]'); if (bi) { const b = find(bi.getAttribute('data-brel-set')); if (b) { b.release = bi.value; b.unreleased = !(bi.value && daysUntil(bi.value) <= 0); save([b]); } return; }
     const inp = e.target.closest('[data-rel-set]'); if (!inp) return;
     const k = inp.getAttribute('data-rel-set');
     if (inp.value) releases[k] = Object.assign({}, releases[k], {date: inp.value, note: ''}); else delete releases[k];
@@ -1712,8 +1720,9 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     draftEd = b && Array.isArray(b.editions) ? b.editions.slice() : [];
     f.wish.checked = b ? !!b.wish : false;
     f.release.value = b ? (b.release || '') : '';
+    f.unreleased.checked = b ? !!b.unreleased : false;
     $('q-text').value = ''; $('q-page').value = ''; $('crush-new').value = ''; qPickColor = 0;
-    $('more').open = !!(draftQuotes.length || draftCrushes.length || draftEd.length || (b && (b.wish || b.release)));
+    $('more').open = !!(draftQuotes.length || draftCrushes.length || draftEd.length || (b && (b.wish || b.release || b.unreleased)));
     paintMore();
     $('trope-new').value = '';
     paintTags();
@@ -2104,6 +2113,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     b.editions = draftEd.slice();
     b.wish = f.wish.checked;
     b.release = f.release.value;
+    b.unreleased = f.unreleased.checked && !(b.release && daysUntil(b.release) <= 0);
     b.rating = +f.rating.value || 0;
     b.review = f.review.value.trim();
     b.finishedOn = f.finishedOn.value;
@@ -3641,7 +3651,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 8:20 AM';
+  const APP_BUILD = 'Dec 17, 8:25 AM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
