@@ -872,14 +872,15 @@ details.more[open] summary{margin-bottom:10px}
   <button type="button" class="set-row" id="set-goal"><span>🎯</span><b>Reading goal<small id="set-goal-v"></small></b></button>
   <button type="button" class="set-row" id="set-wx"><span>🌦️</span><b>Weather by the window<small id="set-wx-v"></small></b></button>
   <button type="button" class="set-row" id="set-sound"><span>🔔</span><b>Sounds<small id="set-sound-v"></small></b></button>
-  <button type="button" class="set-row" id="fill-covers"><span>🖼️</span><b>Find missing covers<small>Brings back covers saved on this device first, then looks online for the rest</small></b></button>
+  <button type="button" class="set-row" id="fill-covers"><span>🖼️</span><b>Fix covers<small>Brings back missing covers and replaces ones that stopped loading, all at once</small></b></button>
   <div class="set-sec">Sync and backup</div>
   <button type="button" class="set-row" id="sync-btn" hidden>☁️ Turn on sync</button>
   <p class="hint" id="set-sync-v" style="margin:0 4px"></p>
   <button type="button" class="set-row" id="export"><span>⬇️</span><b>Download backup<small>Save a copy of everything to this device</small></b></button>
   <label class="set-row"><span>📗</span><b>Import from Goodreads<small>Add books from a Goodreads library export file (.csv). You see a preview first.</small></b><input type="file" id="gr-file" accept=".csv,text/csv,text/comma-separated-values" hidden></label>
   <button type="button" class="set-row" id="kd-open"><span>📱</span><b>Import from Kindle<small>Add your Kindle books from a Kindle library list or Amazon’s data download. A short guide shows you how to get the file.</small></b></button>
-  <label class="set-row"><span>⬆️</span><b>Restore backup<small>Load a backup file you saved before</small></b><input type="file" id="import" accept=".json,application/json" hidden></label>
+  <label class="set-row"><span>🖼️</span><b>Restore covers from backup<small>Copies only the covers and spine photos from a backup file. Everything else you changed since stays as it is.</small></b><input type="file" id="import-covers" accept=".json,application/json" hidden></label>
+  <label class="set-row"><span>⬆️</span><b>Restore backup<small>Puts back everything from a backup file. Changes made after that backup are replaced.</small></b><input type="file" id="import" accept=".json,application/json" hidden></label>
   <div class="set-sec">Danger zone</div>
   <button type="button" class="set-row" id="wipe" style="color:#b8475d"><span>🗑️</span><b>Start over<small>Erase this shelf on this device</small></b></button>
   <p class="hint" id="set-ver" style="text-align:center;margin:6px 0 0"></p>
@@ -2516,12 +2517,57 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     if (r && r.data) { im.dataset.bak = '1'; im.src = r.data; }
   }, true);
   // bring back saved covers for books that lost theirs; returns how many came back
-  function coverRestoreAll() {
+  function coverRestoreAll(auto) {
     const ch = [];
-    books.forEach(b => { if (b.coverData || b.coverUrl) return; const r = coverBackupFor(b); const c = r && coverFromBackup(r); if (!c) return; if (c.url) b.coverUrl = c.url; else b.coverData = c.data; delete b.coverTried; ch.push(b); });
+    books.forEach(b => { if (b.coverData || b.coverUrl || (auto && b.coverOff)) return; const r = coverBackupFor(b); const c = r && coverFromBackup(r); if (!c) return; if (c.url) b.coverUrl = c.url; else b.coverData = c.data; delete b.coverTried; delete b.coverOff; ch.push(b); });
     if (ch.length) save(ch);
     return ch.length;
   }
+  // does a cover link still show a picture?
+  const coverLoads = url => new Promise(ok => { const im = new Image(); let done = false; const end = v => { if (!done) { done = true; ok(v); } }; im.onload = () => end(im.naturalWidth > 10); im.onerror = () => end(false); setTimeout(() => end(null), 15000); im.src = url; });
+  // fix every cover in one go: saved copies first, then broken links and missing covers are looked up online
+  let coverFixing = false;
+  const coverNote = (m, done) => { showSync(m); toast(m, done ? 9000 : 4000); };
+  async function repairCovers(manual) {
+    if (coverFixing) { if (manual) { const n = coverRestoreAll(false); coverNote((n ? n + ' brought back from saved copies. ' : '') + 'Still checking the rest…'); } return; }
+    if (!navigator.onLine) { if (manual) coverNote('You’re offline. Fix covers when you’re back online.'); return; }
+    coverFixing = true;
+    let back = 0, fixed = 0, found = 0, missing = 0;
+    try {
+      back = coverRestoreAll(!manual);
+      // links that no longer load
+      const linked = books.filter(b => !b.coverData && b.coverUrl);
+      const broken = [];
+      for (let i = 0; i < linked.length; i += 4) {
+        if (manual) coverNote('Checking covers… ' + Math.min(linked.length, i + 4) + ' of ' + linked.length);
+        const res = await Promise.all(linked.slice(i, i + 4).map(b => coverLoads(b.coverUrl)));
+        res.forEach((v, j) => { if (v === false) broken.push(linked[i + j]); });
+      }
+      const none = books.filter(b => !b.coverData && !b.coverUrl && (manual || !b.coverTried && !b.coverOff));
+      const todo = broken.concat(none);
+      for (let i = 0; i < todo.length; i++) {
+        const b = todo[i]; if (manual) coverNote('Finding covers… ' + (i + 1) + ' of ' + todo.length);
+        const bk = coverBak.get(b.id);
+        if (b.coverUrl && bk && bk.data && bk.url === b.coverUrl) continue; // the saved copy already shows
+        let list = []; try { list = await findCovers(b.title, b.author); } catch (e) {}
+        let pick = '';
+        for (const u of list.slice(0, 6)) { if (u === b.coverUrl) continue; if (await coverLoads(u)) { pick = u; break; } }
+        const cur = find(b.id); if (!cur) continue;
+        if (pick) { cur.coverAuto = cur.coverUrl || 1; cur.coverUrl = pick; delete cur.coverTried; persist([cur]); if (b.coverUrl) fixed++; else found++; }
+        else { missing++; if (!cur.coverUrl) { cur.coverTried = true; persist([cur]); } }
+      }
+      if (fixed || found || back) render();
+      const parts = [];
+      if (back) parts.push(back + ' brought back from saved copies');
+      if (fixed) parts.push(fixed + ' broken link' + (fixed === 1 ? '' : 's') + ' replaced');
+      if (found) parts.push(found + ' found online');
+      const msg = parts.length ? 'Covers fixed: ' + parts.join(', ') + '.' + (missing ? ' ' + missing + ' couldn’t be found. Add those with a photo.' : '') : (missing ? missing + ' cover' + (missing === 1 ? '' : 's') + ' couldn’t be found online. Add those with a photo.' : 'Every cover is showing.');
+      if (manual) coverNote(msg, 1); else if (parts.length) toast(msg, 6000);
+      try { localStorage.setItem('readingShelf-coverfix', String(Date.now())); } catch (e) {}
+    } finally { coverFixing = false; }
+  }
+  // check covers by themselves now and then, so broken ones come back without anyone tapping anything
+  setTimeout(() => { let last = 0; try { last = +localStorage.getItem('readingShelf-coverfix') || 0; } catch (e) {} if (Date.now() - last > 6 * 3600e3) repairCovers(false); }, 8000);
   coverOpenDb().then(db => {
     if (!db) return;
     try { const q = db.transaction('c').objectStore('c').getAll(); q.onsuccess = () => { (q.result || []).forEach(r => { if (r && r.id) coverBak.set(r.id, r); }); setTimeout(coverSaveAll, 4000); }; } catch (e) {}
@@ -2987,9 +3033,12 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     b.finishedOn = f.finishedOn.value;
     b.notes = f.notes.value.trim();
     { const rb = fEl('recBy').value.trim().slice(0, 60); if (rb) b.recBy = rb; else delete b.recBy; }
+    const autoUrl = b.coverAuto && b.coverUrl, hadCover = !!(b.coverData || b.coverUrl);
     delete b.coverId; delete b.coverData; delete b.coverUrl;
     if (draftCover && draftCover.data) b.coverData = draftCover.data;
     if (draftCover && draftCover.url) b.coverUrl = draftCover.url;
+    if (!autoUrl || b.coverUrl !== autoUrl || b.coverData) delete b.coverAuto;
+    if (b.coverData || b.coverUrl) delete b.coverOff; else if (editing && hadCover) b.coverOff = 1;
     delete b.spineId; delete b.spineData; delete b.spineR;
     if (draftSpine) {
       if (draftSpine.id) b.spineId = draftSpine.id;
@@ -3355,7 +3404,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
 
   // ---- celebration ----
   let toastT = 0;
-  function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3200); }
+  function toast(msg, ms) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms || 3200); }
   function confetti() {
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const c = $('confetti'), ctx = c.getContext('2d');
@@ -3944,6 +3993,48 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const a = document.createElement('a'); a.href = url; a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1500);
+  });
+  $('import-covers').addEventListener('change', e => {
+    const file = e.target.files[0]; if (!file) return;
+    const r = new FileReader();
+    const sd = $('set-dlg'); if (sd && sd.open) sd.close();
+    r.onload = () => {
+      e.target.value = '';
+      let data;
+      try { const raw = JSON.parse(r.result); data = raw && !Array.isArray(raw) && raw.app === 'reading-shelf' ? raw.books : raw; if (!Array.isArray(data)) throw 0; }
+      catch (err) { coverNote("That file doesn't look like a Reading Shelf backup.", 1); return; }
+      const auth = a => String(a || '').toLowerCase().replace(/[^a-z]+/g, ' ').trim();
+      const okUrl = u => typeof u === 'string' && /^https:\/\/(covers\.openlibrary\.org|books\.google\.com|books\.googleusercontent\.com)\//.test(u);
+      const okData = d => typeof d === 'string' && /^data:image\//.test(d);
+      const ch = new Map(); let covers = 0, spines = 0, kept = 0;
+      data.forEach(d => {
+        if (!d || typeof d.title !== 'string') return;
+        const hasCover = okData(d.coverData) || okUrl(d.coverUrl), hasSpine = okData(d.spineData) || (typeof d.spineId === 'string' && d.spineId);
+        if (!hasCover && !hasSpine) return;
+        const k = cvKey(d.title), a = auth(d.author);
+        const b = books.find(x => x.id === d.id) || books.find(x => cvKey(x.title) === k && k && (!a || !x.author || auth(x.author) === a));
+        if (!b) return;
+        if (hasCover) {
+          const wasBroken = typeof b.coverAuto === 'string' && b.coverAuto === d.coverUrl && !okData(d.coverData);
+          if ((!b.coverData && !b.coverUrl || b.coverAuto) && !wasBroken) {
+            delete b.coverData; delete b.coverUrl; delete b.coverAuto; delete b.coverTried; delete b.coverOff;
+            if (okData(d.coverData)) b.coverData = d.coverData; else b.coverUrl = d.coverUrl;
+            covers++; ch.set(b.id, b);
+          } else kept++;
+        }
+        if (hasSpine && !b.spineData && !b.spineId) {
+          if (okData(d.spineData)) b.spineData = d.spineData; else b.spineId = d.spineId;
+          b.spineR = +d.spineR || 0.15; spines++; ch.set(b.id, b);
+        }
+      });
+      if (ch.size) save([...ch.values()]);
+      const parts = [];
+      if (covers) parts.push(covers + ' cover' + (covers === 1 ? '' : 's'));
+      if (spines) parts.push(spines + ' spine photo' + (spines === 1 ? '' : 's'));
+      const left = books.filter(b => !b.coverData && !b.coverUrl).length;
+      coverNote((parts.length ? 'Brought back ' + parts.join(' and ') + ' from the backup.' : 'No covers to bring back. Every book in that backup already has its cover here.') + (kept ? ' ' + kept + ' book' + (kept === 1 ? '' : 's') + ' kept the cover ' + (kept === 1 ? 'it has' : 'they have') + ' now.' : '') + (left ? ' ' + left + ' book' + (left === 1 ? ' still has' : 's still have') + ' no cover. Fix covers in Settings can look those up.' : ''), 1);
+    };
+    r.readAsText(file);
   });
   $('import').addEventListener('change', e => {
     const file = e.target.files[0]; if (!file) return;
@@ -4923,18 +5014,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     $('cov-results').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === bt));
     paintDialogCover();
   });
-  $('fill-covers').addEventListener('click', async () => {
-    const back = coverRestoreAll();
-    const missing = books.filter(b => !b.coverData && !b.coverUrl);
-    if (!missing.length) { showSync(back ? 'Brought back ' + back + ' saved cover' + (back === 1 ? '' : 's') + '. Every book has a cover now.' : 'Every book already has a cover.'); return; }
-    if (back) toast('Brought back ' + back + ' saved cover' + (back === 1 ? '' : 's'));
-    let n = 0;
-    for (let i = 0; i < missing.length; i++) {
-      showSync('Finding covers... ' + (i + 1) + ' of ' + missing.length);
-      if (await autoCover(missing[i])) n++;
-    }
-    showSync('Added ' + n + ' of ' + missing.length + ' missing covers.' + (n < missing.length ? ' Add the rest with a photo.' : ''));
-  });
+  $('fill-covers').addEventListener('click', () => { $('set-dlg') && $('set-dlg').open && $('set-dlg').close(); repairCovers(true); });
   // ---- cloud sync (Supabase) ----
   const SB_URL = 'https://ollrtczogeroxbfcowua.supabase.co', SB_KEY = 'sb_publishable_psyq9w6tbFwKetVOZYQzcA_DQGR0n3K';
   const SYNC_KEYS = ['', '.gone', '.palette', '.maps', '.lib', '.series', '.release', '.chal', '.buddy', '.dust', '.wx', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'];
@@ -4950,6 +5030,18 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   const clearDevice = () => { try { Object.keys(localStorage).filter(k => k.indexOf(KEY) === 0).forEach(k => localStorage.removeItem(k)); } catch (e) {} };
   let syncTimer = null, syncBusy = false, applying = false;
   const syncReady = () => !!(SB_URL && SB_KEY);
+  // visitor counter: one anonymous count per device per day, no names or emails
+  (function countVisit() {
+    try {
+      if (!syncReady() || !navigator.onLine || /^(localhost|127\.)/.test(location.hostname)) return;
+      const day = today(); if (localStorage.getItem('readingShelf-visit') === day) return;
+      let dev = localStorage.getItem('readingShelf-device');
+      if (!dev || dev.length < 8) { dev = (crypto.randomUUID ? crypto.randomUUID() : uid() + uid()).replace(/-/g, '').slice(0, 24); localStorage.setItem('readingShelf-device', dev); }
+      let signed = false; try { signed = !!(JSON.parse(localStorage.getItem(KEY + '.sync') || '{}') || {}).uid; } catch (e) {}
+      setTimeout(() => fetch(SB_URL + '/rest/v1/visits', {method: 'POST', headers: {apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=minimal'}, body: JSON.stringify({device: dev, signed_in: signed})})
+        .then(r => { if (r.ok || r.status === 409) localStorage.setItem('readingShelf-visit', day); }).catch(() => {}), 3000);
+    } catch (e) {}
+  })();
   try { Storage.prototype.setItem = function (k, v) { protoSet.call(this, k, v); if (this === localStorage && !applying && typeof k === 'string' && k.indexOf(KEY) === 0 && k !== KEY + '.sync' && sync.uid) { sync.dirty = true; saveSync(); clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 3000); } }; } catch (e) {}
   function snapshot() { const o = {}; SYNC_KEYS.forEach(k => { const v = localStorage.getItem(KEY + k); if (v != null) o[k] = v; }); return o; }
   async function sbAuth(path, body) {
@@ -4986,7 +5078,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 11:41 AM';
+  const APP_BUILD = 'Dec 17, 11:50 AM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
