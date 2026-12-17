@@ -1449,7 +1449,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     <div class="dacts"><h2 style="margin:0">Decorate</h2><span style="display:flex;gap:8px;margin-left:auto"><button type="button" class="b" id="deco-cancel">Cancel</button><button type="button" class="b p" id="deco-done">Save</button></span></div>
     <div style="font-size:13px;color:var(--cardmuted)">Preview. Nothing changes on your shelf until you tap Save.</div>
     <div class="dprev"><div class="dprev-top" id="deco-prev"></div><div class="dprev-plank"></div></div>
-    <div style="font-size:13px;color:var(--cardmuted)">Bookcase style: pick the wood or finish. Some styles unlock as you finish more books.</div>
+    <div style="font-size:13px;color:var(--cardmuted)">Bookcase style: pick the wood or finish. Some styles unlock as you read more pages.</div>
     <div class="dgrid shgrid" id="deco-shelf"></div>
     <div id="shelf-msg"></div>
     <div style="font-size:13px;color:var(--cardmuted)">On top of the bookcase: tap to add, up to 8, left to right. Tap the same one again to add another, like more fairy lights. To take one off, tap its × in the preview or the − on its tile.</div>
@@ -1549,7 +1549,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   let shelfName = 'My Reading Shelf';
   try { shelfName = localStorage.getItem(KEY + '.name') || shelfName; } catch (e) {}
   const saveDeco = () => { try { localStorage.setItem(KEY + '.decor', JSON.stringify(deco)); } catch (e) {} };
-  // ---- bookcase styles: [name, books read to unlock, frame, cubby back, shelf board, extra css for the cubbies] ----
+  // ---- bookcase styles: [name, pages read to unlock, frame, cubby back, shelf board, extra css for the cubbies] ----
   const GRAIN = 'repeating-linear-gradient(91deg,rgba(0,0,0,.07) 0 2px,transparent 2px 7px,rgba(255,255,255,.05) 7px 8px,transparent 8px 15px)';
   const SHELVES = {
     theme: ['Match my colors', 0],
@@ -1558,10 +1558,10 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     white: ['Farmhouse white', 0, 'linear-gradient(180deg,#f4f1ea,#e2ddd2)', '#d8d1c4', '#c9c1b2', 'box-shadow:inset 0 8px 14px rgba(0,0,0,.22)'],
     blush: ['Blush pink', 0, 'linear-gradient(180deg,#eab3bb,#d6939d)', '#f5dfe2', '#c98590', 'box-shadow:inset 0 8px 14px rgba(120,40,55,.22)'],
     sage: ['Sage green', 0, 'linear-gradient(180deg,#8ea888,#6f8a6a)', '#25301f', '#5c7556'],
-    mahogany: ['Library mahogany', 10, GRAIN + ',linear-gradient(180deg,#6b2418,#4a160e)', '#1c0805', '#5a1d12', 'box-shadow:inset 0 8px 14px rgba(0,0,0,.6),0 0 0 1px rgba(214,174,86,.75)'],
-    stone: ['Castle stone', 25, 'repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 2px,transparent 2px 20px),repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 2px,transparent 2px 34px),linear-gradient(180deg,#9b968e,#7b766e)', '#2a2826', '#5f5a53'],
-    starry: ['Starry night', 50, 'linear-gradient(180deg,#26306a,#161c45)', '#0b1030', '#2f3a7a', 'background:radial-gradient(1px 1px at 20% 30%,#fff 50%,transparent),radial-gradient(1px 1px at 70% 20%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 45% 65%,#ffe9a8 50%,transparent),radial-gradient(1px 1px at 85% 75%,#fff 50%,transparent),radial-gradient(1px 1px at 10% 85%,#cfd8ff 50%,transparent),#0b1030;background-size:90px 70px'],
-    gold: ['Gilded gold', 100, 'linear-gradient(135deg,#a97a22,#f1d27b 35%,#b4862c 60%,#e9c868 85%,#9c6f1c)', '#22180a', '#b8892d', 'box-shadow:inset 0 8px 14px rgba(0,0,0,.6),0 0 0 1px rgba(241,210,123,.8)']
+    mahogany: ['Library mahogany', 2500, GRAIN + ',linear-gradient(180deg,#6b2418,#4a160e)', '#1c0805', '#5a1d12', 'box-shadow:inset 0 8px 14px rgba(0,0,0,.6),0 0 0 1px rgba(214,174,86,.75)'],
+    stone: ['Castle stone', 7500, 'repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 2px,transparent 2px 20px),repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 2px,transparent 2px 34px),linear-gradient(180deg,#9b968e,#7b766e)', '#2a2826', '#5f5a53'],
+    starry: ['Starry night', 15000, 'linear-gradient(180deg,#26306a,#161c45)', '#0b1030', '#2f3a7a', 'background:radial-gradient(1px 1px at 20% 30%,#fff 50%,transparent),radial-gradient(1px 1px at 70% 20%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 45% 65%,#ffe9a8 50%,transparent),radial-gradient(1px 1px at 85% 75%,#fff 50%,transparent),radial-gradient(1px 1px at 10% 85%,#cfd8ff 50%,transparent),#0b1030;background-size:90px 70px'],
+    gold: ['Gilded gold', 30000, 'linear-gradient(135deg,#a97a22,#f1d27b 35%,#b4862c 60%,#e9c868 85%,#9c6f1c)', '#22180a', '#b8892d', 'box-shadow:inset 0 8px 14px rgba(0,0,0,.6),0 0 0 1px rgba(241,210,123,.8)']
   };
   (function () {
     let css = '';
@@ -1572,23 +1572,25 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     });
     const st = document.createElement('style'); st.id = 'shelf-css'; st.textContent = css; document.head.appendChild(st);
   })();
-  const readCount = () => books.filter(b => b.status === 'read').length;
+  // pages read: every page of finished books, plus the page reached in books being read or set aside
+  const readCount = () => books.reduce((t, b) => t + (b.status === 'read' ? (+b.pages || 0) : (b.status === 'reading' || b.status === 'dnf') ? Math.min(+b.page || 0, +b.pages || Infinity) : 0), 0);
+  const pgs = n => Math.round(n).toLocaleString('en-US');
   const shelfOpen = k => SHELVES[k] && readCount() >= SHELVES[k][1];
   function applyShelf() { const k = deco.shelf; if (k && k !== 'theme' && shelfOpen(k)) document.documentElement.setAttribute('data-shelf', k); else document.documentElement.removeAttribute('data-shelf'); }
   let shelfSeen = null;
   function shelfCheck() {
     applyShelf();
     const open = Object.keys(SHELVES).filter(k => SHELVES[k][1] && shelfOpen(k));
-    if (shelfSeen === null) { try { shelfSeen = JSON.parse(localStorage.getItem(KEY + '.shelves')); } catch (e) {} if (!Array.isArray(shelfSeen)) { shelfSeen = open.slice(); try { localStorage.setItem(KEY + '.shelves', JSON.stringify(shelfSeen)); } catch (e) {} if (open.length && typeof toast === 'function') setTimeout(() => toast('You\'ve unlocked ' + (open.length === 1 ? 'a new bookcase style' : open.length + ' new bookcase styles') + ' for the books you\'ve read. Find them in Decorate.', 5000), 1200); return; } }
+    if (shelfSeen === null) { try { shelfSeen = JSON.parse(localStorage.getItem(KEY + '.shelves')); } catch (e) {} if (!Array.isArray(shelfSeen)) { shelfSeen = open.slice(); try { localStorage.setItem(KEY + '.shelves', JSON.stringify(shelfSeen)); } catch (e) {} if (open.length && typeof toast === 'function') setTimeout(() => toast('You\'ve unlocked ' + (open.length === 1 ? 'a new bookcase style' : open.length + ' new bookcase styles') + ' for the pages you\'ve read. Find them in Decorate.', 5000), 1200); return; } }
     const fresh = open.filter(k => shelfSeen.indexOf(k) < 0);
     if (fresh.length) { shelfSeen = shelfSeen.concat(fresh); try { localStorage.setItem(KEY + '.shelves', JSON.stringify(shelfSeen)); } catch (e) {} if (typeof toast === 'function') toast('New bookcase style unlocked: ' + SHELVES[fresh[fresh.length - 1]][0] + '! Find it in Decorate.', 5000); }
   }
   function paintShelfPick(msg) {
     const n = readCount(), cur = deco.shelf && SHELVES[deco.shelf] ? deco.shelf : 'theme';
     $('deco-shelf').innerHTML = Object.keys(SHELVES).map(k => { const S = SHELVES[k], open = n >= S[1];
-      return '<button type="button" data-sh="' + k + '" class="' + (k === cur ? 'on' : '') + (open ? '' : ' lock') + '" aria-label="' + esc(S[0]) + (open ? '' : ', unlocks after ' + S[1] + ' books read') + '">'
+      return '<button type="button" data-sh="' + k + '" class="' + (k === cur ? 'on' : '') + (open ? '' : ' lock') + '" aria-label="' + esc(S[0]) + (open ? '' : ', unlocks after ' + pgs(S[1]) + ' pages read') + '">'
         + (k === 'theme' ? '<span class="shsw"><i></i></span>' : '<span class="shsw" data-s="' + k + '"><i></i></span>')
-        + '<span>' + (open ? '' : '🔒 ') + esc(S[0]) + '</span>' + (open ? '' : '<small>' + Math.min(n, S[1]) + ' of ' + S[1] + ' books</small>') + '</button>'; }).join('');
+        + '<span>' + (open ? '' : '🔒 ') + esc(S[0]) + '</span>' + (open ? '' : '<small>' + pgs(Math.min(n, S[1])) + ' of ' + pgs(S[1]) + ' pages</small>') + '</button>'; }).join('');
     $('shelf-msg').textContent = msg || '';
   }
   const decSvg = k => DECOR[k] ? DECOR[k][1] : '';
@@ -4315,7 +4317,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('deco-shelf').addEventListener('click', e => {
     const b = e.target.closest('button[data-sh]'); if (!b) return;
     const k = b.getAttribute('data-sh'), S = SHELVES[k];
-    if (!shelfOpen(k)) { const left = S[1] - readCount(); paintShelfPick(S[0] + ' unlocks after ' + S[1] + ' books read. ' + left + ' more to go!'); return; }
+    if (!shelfOpen(k)) { const left = S[1] - readCount(); paintShelfPick(S[0] + ' unlocks after ' + pgs(S[1]) + ' pages read. ' + pgs(left) + ' more pages to go!'); return; }
     if (k === 'theme') delete deco.shelf; else deco.shelf = k;
     applyShelf(); paintShelfPick();
   });
@@ -5475,7 +5477,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 2:06 PM';
+  const APP_BUILD = 'Dec 17, 2:09 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
