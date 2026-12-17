@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-16 TBR tag on spines -->
+<!-- build 2026-12-17 up next, release dates, wishlist, share card -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -72,6 +72,25 @@ body.offcase .refresh-btn.gear-btn{right:60px}
 .now .np{margin-top:8px;font-size:12px;color:var(--cardmuted)}
 .now .np .gbar{height:8px;margin:4px 0 0}
 .now .nmore{font-size:12px;color:var(--cardmuted);margin-top:6px}
+.upn{margin:0 0 12px}
+.upn .ur{display:flex;gap:10px;align-items:center;color:var(--cardink);flex-wrap:wrap}
+.upn .ur + .ur{border-top:1px solid color-mix(in srgb,var(--cardink) 12%,transparent);padding-top:10px}
+.upn .ut{flex:1;min-width:160px;font-size:14px}
+.upn .ut b{font:700 16px/1.2 Fraunces,Georgia,serif;display:block}
+.upn .ut small{color:var(--cardmuted);font-size:12px;display:block;margin-top:2px}
+.upn .ub{all:unset;cursor:pointer;font:600 13px Inter,system-ui,sans-serif;color:var(--accent);padding:6px 2px}
+.upn input[type=date]{font:13px Inter,system-ui,sans-serif;padding:4px 6px;border-radius:8px;border:1px solid rgba(127,127,127,.4);background:transparent;color:var(--cardink)}
+.wishbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+#wish-msg{font-size:13px;color:var(--muted,#777)}
+#wishview{position:fixed;inset:0;z-index:200;overflow:auto;background:var(--bg,#f6efe6);color:var(--ink,#222);padding:24px 18px 40px}
+#wishview .wl{max-width:560px;margin:0 auto}
+#wishview h1{font:700 26px/1.2 Fraunces,Georgia,serif;margin:0 0 4px}
+#wishview ol{padding-left:22px;font-size:16px;line-height:1.5}
+#wishview li small{color:#777;display:block;font-size:13px}
+#wishview ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px}
+#wishview li{display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.3}
+#wishview .wc{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:4px;box-shadow:0 6px 14px rgba(0,0,0,.25)}
+
 .now .nlink{all:unset;cursor:pointer;font-size:13px;font-weight:600;color:var(--accent);margin-top:8px;display:inline-block}
 .side{display:flex;flex-direction:column;gap:12px}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -591,6 +610,7 @@ details.more[open] summary{margin-bottom:10px}
 <main>
   <div class="view" id="v-case">
     <div class="ffbar" id="ffbar"></div>
+    <div class="now upn" id="upnext" hidden></div>
     <div class="top" id="top"></div>
     <div class="garland" id="garland" aria-hidden="true"></div>
     <div class="case"><div class="grid" id="grid"></div><div id="pet" class="petw" role="button" tabindex="0" aria-label="Reading buddy. Tap to feed and play."><div class="bubble"></div><div class="pbody"></div></div><div id="pet2" class="petw hide" role="button" tabindex="0" aria-label="Second reading buddy"><div class="bubble"></div><div class="pbody"></div></div></div>
@@ -608,7 +628,9 @@ details.more[open] summary{margin-bottom:10px}
     </div>
     <input type="search" id="lib-search" placeholder="Search title, author or collection">
     <div class="case"><div class="grid" id="lib-grid"></div></div>
+    <div class="wishbar"><button type="button" class="b p" id="wish-share">Share my wishlist</button><span id="wish-msg"></span></div>
   </div>
+  <div id="wishview" hidden></div>
   <div class="view" id="v-year"></div>
   <div class="view" id="v-journal"></div>
   <div class="view" id="v-map" style="display:none">
@@ -943,7 +965,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
 </dialog>
 <dialog id="wrap-dlg">
   <div style="padding:18px;display:flex;flex-direction:column;gap:12px">
-    <div class="dacts"><h2 style="margin:0">Monthly wrap-up</h2><button type="button" class="b" id="wrap-close" style="margin-left:auto">Close</button></div>
+    <div class="dacts"><h2 style="margin:0">Share card</h2><button type="button" class="b" id="wrap-close" style="margin-left:auto">Close</button></div>
     <select id="wrap-month" style="font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--field,transparent);color:var(--cardink)"></select>
     <canvas id="wrap-canvas" width="1080" height="1350"></canvas>
     <div id="wrap-msg" style="text-align:center;font-size:13px;color:var(--cardmuted)"></div>
@@ -1330,6 +1352,106 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
 
   $('bookform').querySelector('[name="collection"]').addEventListener('input', e => { const n = seriesTotal(e.target.value.trim()); if (n) $('bookform').querySelector('[name="seriesTotal"]').value = n; });
 
+  // ---- up next in a series + release dates ----
+  let releases = {}; try { releases = JSON.parse(localStorage.getItem(KEY + '.release')) || {}; } catch (e) {}
+  const saveRel = () => { try { localStorage.setItem(KEY + '.release', JSON.stringify(releases)); } catch (e) {} };
+  const relNorm = t => (t || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const fmtDay = d => { const x = new Date(d + 'T12:00:00'); return isNaN(x) ? d : x.toLocaleDateString(undefined, {month: 'short', day: 'numeric', year: x.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined}); };
+  const daysTo = d => Math.round((new Date(d + 'T12:00:00') - new Date(new Date().toDateString() + ' 12:00')) / 864e5);
+  function seriesState() {
+    try { releases = JSON.parse(localStorage.getItem(KEY + '.release')) || {}; } catch (e) {}
+    const out = [];
+    collections().forEach(c => {
+      const list = c.books.slice().sort((a, b) => (+a.seriesNo || 999) - (+b.seriesNo || 999) || a.title.localeCompare(b.title));
+      const readN = list.filter(b => b.status === 'read').length;
+      if (!readN) return;
+      const busy = list.some(b => b.status === 'reading');
+      const lastRead = list.reduce((m, b, i) => b.status === 'read' ? i : m, -1);
+      const next = list.slice(lastRead + 1).find(b => b.status !== 'read' && b.status !== 'dnf') || list.find(b => b.status !== 'read' && b.status !== 'dnf' && b.status !== 'reading');
+      const authors = {}; list.forEach(b => { if (b.author) authors[b.author] = (authors[b.author] || 0) + 1; });
+      const author = Object.keys(authors).sort((a, b) => authors[b] - authors[a])[0] || '';
+      out.push({c, list, next: busy ? null : next, busy, caught: !next && !busy, author, rel: releases[collKey(c.name)] || null});
+    });
+    return out;
+  }
+  function relLine(st) {
+    const r = st.rel; if (!r || !r.date) return '';
+    const n = daysTo(r.date), t = r.title ? esc(r.title) : 'The next book';
+    if (n > 0) return t + ' comes out ' + fmtDay(r.date) + ' · ' + n + ' day' + (n === 1 ? '' : 's') + ' to go';
+    if (n === 0) return t + ' comes out today!';
+    return t + ' came out ' + fmtDay(r.date);
+  }
+  function renderUpNext() {
+    const box = $('upnext'); if (!box) return;
+    const st = seriesState().filter(x => x.next || x.caught || (x.rel && x.rel.date));
+    st.sort((a, b) => (b.next ? 1 : 0) - (a.next ? 1 : 0) || a.c.name.localeCompare(b.c.name));
+    if (!st.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = '<div class="nlab">Your series</div>' + st.slice(0, 5).map(x => {
+      const k = esc(collKey(x.c.name)), rl = relLine(x);
+      if (x.next) return '<div class="ur"><div class="ut"><b>' + esc(x.next.title) + '</b><small>Up next in ' + esc(x.c.name) + (x.next.seriesNo ? ' · book ' + esc(String(x.next.seriesNo)) : '') + (rl ? ' · ' + rl : '') + '</small></div><button type="button" class="ub" data-start="' + esc(x.next.id) + '">Start it</button></div>';
+      return '<div class="ur"><div class="ut"><b>' + esc(x.c.name) + '</b><small>' + (x.caught ? 'You\'re caught up' : 'Reading now') + (rl ? ' · ' + rl : ' · next book date unknown') + (x.rel && x.rel.note ? ' · ' + esc(x.rel.note) : '') + '</small></div>'
+        + '<button type="button" class="ub" data-rel-find="' + k + '">' + (x.rel && x.rel.date ? 'Check again' : 'Find release date') + '</button>'
+        + '<label class="ub">Set date <input type="date" data-rel-set="' + k + '" value="' + esc(x.rel && x.rel.date || '') + '"></label></div>';
+    }).join('');
+  }
+  async function findRelease(key) {
+    const x = seriesState().find(s => collKey(s.c.name) === key); if (!x) return;
+    const have = new Set(x.list.map(b => relNorm(b.title)));
+    const name = relNorm(x.c.name);
+    releases[key] = Object.assign({}, releases[key], {note: 'Looking…'}); renderUpNext();
+    let found = null;
+    try {
+      const q = (x.author ? 'inauthor:"' + x.author + '" ' : '') + x.c.name;
+      const r = await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=40&orderBy=newest&printType=books&q=' + encodeURIComponent(q));
+      const j = await r.json();
+      const today = new Date().toISOString().slice(0, 10);
+      const items = (j.items || []).map(it => it.volumeInfo || {}).filter(v => v.title && v.publishedDate && !have.has(relNorm(v.title)) && (!x.author || (v.authors || []).some(a => relNorm(a) === relNorm(x.author))));
+      const day = v => (v.publishedDate.length === 4 ? v.publishedDate + '-12-31' : v.publishedDate.length === 7 ? v.publishedDate + '-28' : v.publishedDate).slice(0, 10);
+      const inSeries = v => (relNorm(v.title + ' ' + (v.subtitle || '') + ' ' + (v.description || '')).indexOf(name) >= 0);
+      const up = items.filter(v => day(v) >= today).sort((a, b) => day(a).localeCompare(day(b)));
+      const pick = up.find(inSeries) || null;
+      if (pick) found = {date: day(pick), title: pick.title, note: ''};
+      else if (up.length) found = {date: day(up[0]), title: up[0].title, note: 'newest from ' + x.author + ', may not be this series'};
+    } catch (e) { releases[key] = Object.assign({}, releases[key], {note: 'Couldn\'t look it up just now'}); saveRel(); renderUpNext(); return; }
+    releases[key] = found ? Object.assign(found, {checked: new Date().toISOString().slice(0, 10)}) : Object.assign({}, releases[key], {note: 'No upcoming book found yet'});
+    saveRel(); renderUpNext();
+  }
+  $('upnext').addEventListener('click', e => {
+    const st = e.target.closest('[data-start]'); if (st) { const b = find(st.getAttribute('data-start')); if (b) { b.status = 'reading'; save([b]); } return; }
+    const fd = e.target.closest('[data-rel-find]'); if (fd) findRelease(fd.getAttribute('data-rel-find'));
+  });
+  $('upnext').addEventListener('change', e => {
+    const inp = e.target.closest('[data-rel-set]'); if (!inp) return;
+    const k = inp.getAttribute('data-rel-set');
+    if (inp.value) releases[k] = Object.assign({}, releases[k], {date: inp.value, note: ''}); else delete releases[k];
+    saveRel(); renderUpNext();
+  });
+
+  // ---- shareable wishlist ----
+  const b64e = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const b64d = s => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
+  $('wish-share').addEventListener('click', async () => {
+    const wl = books.filter(b => b.wish).sort((a, b) => a.title.localeCompare(b.title)).slice(0, 80);
+    if (!wl.length) return;
+    const url = location.origin + location.pathname + '#wish=' + b64e(JSON.stringify({n: shelfName, b: wl.map(b => { const c = b.coverUrl ? coverSrc({url: b.coverUrl}) : ''; return c && c.length < 300 ? [b.title, b.author || '', c] : [b.title, b.author || '']; })}));
+    const text = 'My book wishlist';
+    try { if (navigator.share) { await navigator.share({title: text, url}); $('wish-msg').textContent = ''; return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(url); $('wish-msg').textContent = 'Link copied. Paste it in a text to share.'; } catch (e) { $('wish-msg').textContent = 'Copy this link: ' + url; }
+  });
+  function showWishView() {
+    const m = /^#wish=([A-Za-z0-9_-]+)/.exec(location.hash || ''); const v = $('wishview');
+    if (!m) { v.hidden = true; return; }
+    let d; try { d = JSON.parse(b64d(m[1])); } catch (e) { v.hidden = true; return; }
+    const list = (Array.isArray(d.b) ? d.b : []).slice(0, 80).filter(x => Array.isArray(x) && typeof x[0] === 'string');
+    v.innerHTML = '<div class="wl"><h1>Book wishlist</h1><p style="color:#777;margin:0 0 14px">' + (typeof d.n === 'string' ? 'From ' + esc(d.n.slice(0, 60)) : 'Books someone would love to read') + '</p><ol>'
+      + list.map(x => { const c = typeof x[2] === 'string' ? coverSrc({url: x[2]}) : ''; return '<li>' + (c ? '<img class="wc" alt="" src="' + esc(c) + '">' : '') + '<span>' + esc(String(x[0]).slice(0, 140)) + (x[1] ? '<small>' + esc(String(x[1]).slice(0, 80)) + '</small>' : '') + '</span></li>'; }).join('') + '</ol>'
+      + '<button type="button" class="b p" id="wish-close">Open my own shelf</button></div>';
+    v.hidden = false;
+    $('wish-close').addEventListener('click', () => { history.replaceState(null, '', location.pathname); v.hidden = true; });
+  }
+  showWishView(); window.addEventListener('hashchange', showWishView);
+
   function collections() {
     const m = new Map();
     books.forEach(b => {
@@ -1416,7 +1538,10 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const phys = lib.filter(b => b.physical), digi = lib.filter(b => b.digital), aud = lib.filter(b => b.audio);
     $('lib-grid').innerHTML = cubby('Physical copies', phys.length, phys, {empty: 'Tick Physical copy on a book', spine: () => ({readDot: true})})
       + cubby('Digital copies', digi.length, digi, {empty: 'Tick Digital copy on a book', spine: () => ({readDot: true})})
-      + cubby('Audiobooks', aud.length, aud, {empty: 'Tick Audiobook on a book', spine: () => ({readDot: true})});
+      + cubby('Audiobooks', aud.length, aud, {empty: 'Tick Audiobook on a book', spine: () => ({readDot: true})})
+      + (() => { const wl = books.filter(b => b.wish && (!q || (b.title + ' ' + (b.author || '')).toLowerCase().indexOf(q) >= 0)).sort((a, b) => a.title.localeCompare(b.title)); return cubby('Wishlist', wl.length || '', wl, {empty: 'Tick "On my wishlist" on a book you want to buy', spine: () => ({readDot: true})}); })();
+    $('wish-share').hidden = !books.some(b => b.wish);
+    renderUpNext();
   }
 
   function dialogCoverHTML(b, c) {
@@ -2077,7 +2202,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const top = Object.keys(byBook).sort((a, b) => byBook[b] - byBook[a]).slice(0, 3);
     h += top.length ? '<p class="hint" style="margin-top:6px">Most time with: ' + top.map(k => esc(k) + ' (' + fmtMin(byBook[k]) + ')').join(', ') + '</p>' : '<p class="hint" style="margin-top:6px">Use Start and End in the reading room to time your reading.</p>';
     h += '<div class="yr-sec">' + reviewYear + ' Wrapped ✨</div><p class="hint" style="margin:0 0 8px">Your year in books as a tap-through story.</p><button type="button" class="yrbtn p" id="wrapped-open">Play my Wrapped</button>';
-    h += '<div class="yr-sec">Monthly wrap-up</div><p class="hint" style="margin:0 0 8px">A picture of the month’s reads to save or post.</p><button type="button" class="yrbtn p" id="wrap-open">Make my wrap-up</button>';
+    h += '<div class="yr-sec">Share card</div><p class="hint" style="margin:0 0 8px">A picture of a month’s or a whole year’s reads to save or post.</p><button type="button" class="yrbtn p" id="wrap-open">Make my share card</button>';
     return h;
   }
   document.addEventListener('click', e => {
@@ -2168,7 +2293,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   function openWrap() {
     const now = new Date(), opts = [];
     for (let i = 0; i < 12; i++) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); opts.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')); }
-    $('wrap-month').innerHTML = opts.map(o => '<option value="' + o + '">' + MONTHS[+o.slice(5) - 1] + ' ' + o.slice(0, 4) + '</option>').join('');
+    const yrs = [...new Set([String(now.getFullYear())].concat(books.filter(b => b.status === 'read').map(b => (b.finishedOn || '').slice(0, 4)).filter(y => /^\d{4}$/.test(y))))].sort().reverse().slice(0, 4);
+    $('wrap-month').innerHTML = opts.map(o => '<option value="' + o + '">' + MONTHS[+o.slice(5) - 1] + ' ' + o.slice(0, 4) + '</option>').join('') + yrs.map(y => '<option value="' + y + '">Whole year ' + y + '</option>').join('');
     $('wrap-dlg').showModal(); drawWrap();
   }
   $('wrap-month').addEventListener('change', drawWrap);
@@ -2179,12 +2305,12 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   let wrapTainted = false, wrapToken = 0;
   async function drawWrap() {
     const tok = ++wrapToken, mo = $('wrap-month').value;
-    const list = books.filter(b => b.status === 'read' && (b.finishedOn || '').slice(0, 7) === mo).sort((a, b) => a.finishedOn.localeCompare(b.finishedOn));
+    const list = books.filter(b => b.status === 'read' && (b.finishedOn || '').slice(0, mo.length) === mo).sort((a, b) => a.finishedOn.localeCompare(b.finishedOn));
     const cv = $('wrap-canvas'), c = cv.getContext('2d'), W = 1080, H = 1350;
     const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#2b1d3a'); g.addColorStop(1, '#7a3b5c'); c.fillStyle = g; c.fillRect(0, 0, W, H);
     c.fillStyle = '#ffd9e4'; c.font = '600 34px Inter, system-ui, sans-serif'; c.textAlign = 'center';
     c.fillText(($('shelf-title') ? $('shelf-title').textContent : 'My reading').toUpperCase(), W / 2, 90);
-    c.fillStyle = '#fff'; c.font = '700 92px Fraunces, Georgia, serif'; c.fillText(MONTHS[+mo.slice(5) - 1] + ' wrap-up', W / 2, 200);
+    c.fillStyle = '#fff'; c.font = '700 92px Fraunces, Georgia, serif'; c.fillText(mo.length === 4 ? 'My ' + mo + ' in books' : MONTHS[+mo.slice(5) - 1] + ' wrap-up', W / 2, 200);
     const pages = list.reduce((s, b) => s + (+b.pages || 0), 0), rated = list.filter(b => b.rating > 0);
     const avg = rated.length ? (rated.reduce((s, b) => s + +b.rating, 0) / rated.length).toFixed(1) : '';
     const days = readDays.filter(x => x.slice(0, 7) === mo).length;
@@ -2192,7 +2318,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const sw = W / stats.length;
     stats.forEach((st, i) => { c.fillStyle = '#fff'; c.font = '700 64px Fraunces, Georgia, serif'; c.fillText(String(st[0]), sw * i + sw / 2, 320); c.fillStyle = '#ffd9e4'; c.font = '500 28px Inter, system-ui, sans-serif'; c.fillText(st[1], sw * i + sw / 2, 362); });
     wrapTainted = false;
-    if (!list.length) { c.fillStyle = '#fff'; c.font = '500 40px Inter, system-ui, sans-serif'; c.fillText('No finished books this month yet', W / 2, 700); $('wrap-msg').textContent = 'Finish a book this month and it shows up here.'; return; }
+    if (!list.length) { c.fillStyle = '#fff'; c.font = '500 40px Inter, system-ui, sans-serif'; c.fillText('No finished books here yet', W / 2, 700); $('wrap-msg').textContent = 'Finish a book this month and it shows up here.'; return; }
     const shown = list.slice(0, 12), cols = shown.length <= 4 ? shown.length : shown.length <= 6 ? 3 : 4, rows = Math.ceil(shown.length / cols);
     const areaTop = 420, areaH = H - areaTop - 150, gap = 26;
     let cw = (W - 120 - gap * (cols - 1)) / cols, ch = cw * 1.5;
@@ -2504,12 +2630,12 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('wipe').addEventListener('click', () => {
     if (!confirm('Erase every book, your reading goal and your decorations on this phone? This can\'t be undone. Download a backup first if you want to keep anything.')) return;
     if (!confirm('Are you sure? Your shelf will be empty.')) return;
-    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo', KEY + '.lore', KEY + '.season', KEY + '.sound', KEY + '.pet', KEY + '.badges', KEY + '.room', KEY + '.time', KEY + '.scene', KEY + '.gone', KEY + '.palette', KEY + '.maps', KEY + '.lib', KEY + '.series', KEY + '.sync'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo', KEY + '.lore', KEY + '.season', KEY + '.sound', KEY + '.pet', KEY + '.badges', KEY + '.room', KEY + '.time', KEY + '.scene', KEY + '.gone', KEY + '.palette', KEY + '.maps', KEY + '.lib', KEY + '.series', KEY + '.release', KEY + '.sync'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
     location.reload();
   });
   $('export').addEventListener('click', () => {
     const extras = {};
-    ['.gone', '.palette', '.maps', '.lib', '.series', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'].forEach(k => { const v = localStorage.getItem(KEY + k); if (v != null) extras[k] = v; });
+    ['.gone', '.palette', '.maps', '.lib', '.series', '.release', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'].forEach(k => { const v = localStorage.getItem(KEY + k); if (v != null) extras[k] = v; });
     const text = JSON.stringify({app: 'reading-shelf', v: 2, saved: new Date().toISOString(), books, extras}, null, 2), name = 'reading-shelf-backup-' + today() + '.json';
     const url = URL.createObjectURL(new Blob([text], {type: 'application/json'}));
     const a = document.createElement('a'); a.href = url; a.download = name;
@@ -3342,7 +3468,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   });
   // ---- cloud sync (Supabase) ----
   const SB_URL = 'https://ollrtczogeroxbfcowua.supabase.co', SB_KEY = 'sb_publishable_psyq9w6tbFwKetVOZYQzcA_DQGR0n3K';
-  const SYNC_KEYS = ['', '.gone', '.palette', '.maps', '.lib', '.series', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'];
+  const SYNC_KEYS = ['', '.gone', '.palette', '.maps', '.lib', '.series', '.release', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'];
   let sync = {};
   try { sync = JSON.parse(localStorage.getItem(KEY + '.sync')) || {}; } catch (e) {}
   const protoSet = Storage.prototype.setItem, rawSet = (k, v) => protoSet.call(localStorage, k, v);
@@ -3385,7 +3511,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 16, 11:55 PM';
+  const APP_BUILD = 'Dec 17, 12:25 AM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
