@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-17 live countdown and title release lookup -->
+<!-- build 2026-12-17 pull a book off the shelf, buddy reads -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -817,6 +817,44 @@ details.more[open] summary{margin-bottom:10px}
 <style>
 dialog{border:none;border-radius:18px;padding:0;width:min(560px,calc(100vw - 20px));max-height:calc(100vh - 20px);background:var(--card);color:var(--cardink)}
 dialog::backdrop{background:rgba(0,0,0,.55)}
+/* pull a book off the shelf */
+.sp.pull .bk{transition:transform .32s cubic-bezier(.3,1.4,.5,1);transform:translateY(-18px) scale(1.08) rotate(-3deg);box-shadow:0 14px 18px rgba(0,0,0,.4)}
+.obd{background:transparent;width:min(540px,calc(100vw - 14px));overflow:visible;color:#3a2e22}
+.obd::backdrop{background:rgba(10,6,4,.6)}
+.obk{display:grid;grid-template-columns:1fr 1fr;perspective:1600px;filter:drop-shadow(0 18px 26px rgba(0,0,0,.45));min-height:300px}
+.obp{position:relative;overflow:hidden}
+.obl{border-radius:12px 3px 3px 12px;background:var(--c,#7d5a8c);display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;font:700 18px/1.2 Fraunces,Georgia,serif;padding:12px;animation:obin .45s ease-out}
+.obl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.obl:after{content:'';position:absolute;top:0;bottom:0;right:0;width:22px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.35))}
+.obr{border-radius:3px 12px 12px 3px;background:linear-gradient(90deg,#d9ccb2 0,#f7f0e1 7%,#fbf6ea 100%);padding:16px 14px 14px 18px;transform-origin:left center;animation:obflip .7s .15s cubic-bezier(.2,.7,.3,1) both;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.obr h3{margin:0;font:700 18px/1.15 Fraunces,Georgia,serif;color:#2c2118}
+.obr .oa{color:#7b6a58;font-size:12px}
+.obr .os{font-size:17px;letter-spacing:1px}
+.obr .ost{display:inline-block;align-self:flex-start;font:600 10px Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;background:#efe2c8;color:#6b5236;border-radius:999px;padding:3px 8px}
+.obr blockquote{margin:6px 0 0;padding:8px 10px;border-left:3px solid #c9a46a;background:rgba(201,164,106,.12);font:italic 14px/1.35 Fraunces,Georgia,serif;color:#3a2e22;max-height:140px;overflow:auto}
+.obr blockquote small{display:block;font:500 11px Inter,system-ui,sans-serif;font-style:normal;color:#8a7864;margin-top:4px}
+.obr .oq{color:#9a8a76;font-style:italic;font-size:12px}
+.obr .gbar{height:6px;background:#e5d9c2;border-radius:9px;overflow:hidden}.obr .gbar i{display:block;height:100%;background:#c9a46a}
+.obact{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+@keyframes obflip{0%{transform:rotateY(-120deg);opacity:.4}100%{transform:none;opacity:1}}
+@keyframes obin{0%{transform:translateY(30px) scale(.9);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.obr,.obl{animation:none}.sp.pull .bk{transition:none}}
+/* buddy reads */
+.bud-top{display:flex;gap:12px;align-items:center}
+.bud-top .bc{width:54px;aspect-ratio:2/3;border-radius:4px;overflow:hidden;background:var(--c,#7d5a8c);position:relative;flex:none;box-shadow:0 4px 10px rgba(0,0,0,.3)}
+.bud-top .bc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bud-top b{font:700 17px/1.2 Fraunces,Georgia,serif;display:block}
+.bud-m{display:flex;flex-direction:column;gap:8px;margin:4px 0}
+.bud-m .bm2{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:13px}
+.bud-m .av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px}
+.bud-m .gbar{height:8px;margin:0}
+.bud-n{display:flex;flex-direction:column;gap:8px;max-height:240px;overflow:auto}
+.bud-n .nt2{border-radius:12px;padding:8px 10px;background:color-mix(in srgb,var(--cardink) 6%,transparent);font-size:14px}
+.bud-n .nt2 small{display:block;color:var(--cardmuted);font-size:11px;margin-bottom:2px}
+.bud-n .nt2.lock{color:var(--cardmuted);font-style:italic}
+.bud-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bud-row input[type=number]{width:90px!important}
+.bud-msg{font-size:12px;color:var(--cardmuted)}
 dialog form{padding:18px;display:flex;flex-direction:column;gap:12px}
 .dtop{display:flex;gap:14px;align-items:flex-start}
 .dcov{flex:none;width:96px;height:144px;border-radius:3px;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,.3)}
@@ -1114,6 +1152,16 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     <div class="dacts"><span style="display:flex;gap:8px;margin-left:auto"><button type="button" class="b" id="tabkey-cancel">Cancel</button><button class="b p">Save</button></span></div>
   </form>
 </dialog>
+<dialog id="ob" class="obd" aria-label="Book">
+  <div class="obk"><div class="obp obl" id="ob-l"></div><div class="obp obr" id="ob-r"></div></div>
+  <div class="obact"><button type="button" class="b" id="ob-close">Put it back</button><button type="button" class="b" id="ob-buddy">👯 Buddy read</button><button type="button" class="b p" id="ob-edit">Details</button></div>
+</dialog>
+<dialog id="bud" aria-label="Buddy read">
+  <div style="padding:16px 16px 14px;display:flex;flex-direction:column;gap:12px">
+    <div class="dacts"><h2 style="margin:0">👯 Buddy read</h2><button type="button" class="b" id="bud-close">Close</button></div>
+    <div id="bud-body"></div>
+  </div>
+</dialog>
 <dialog id="cv">
   <div style="padding:18px 18px 14px">
     <div class="dacts" style="margin-bottom:10px"><h2 id="cv-title" style="margin:0"></h2><button type="button" class="b" id="cv-close">Close</button></div>
@@ -1254,6 +1302,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   const save = (changed, deleted) => {
     if (deleted && deleted.length) { const g = goneGet(), t = new Date().toISOString(); deleted.forEach(id => { g[id] = t; }); goneSet(g); }
     persist(changed, deleted); render();
+    try { buddyPush(changed); } catch (e) {}
   };
 
   function spine(b, opt) {
@@ -2216,8 +2265,133 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const add = e.target.closest('[data-add]');
     if (add) { openForm(null, add.getAttribute('data-add'), add.getAttribute('data-coll') || ''); return; }
     const bk = e.target.closest('.sp[data-id]');
-    if (bk) { const b = find(bk.getAttribute('data-id')); if (b) openForm(b); }
+    if (bk) { const b = find(bk.getAttribute('data-id')); if (b) pullOut(bk, b); }
   });
+
+  // ---- pull a book off the shelf ----
+  let obBook = null;
+  function pullOut(el, b) {
+    el.classList.add('pull');
+    const quick = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(() => { el.classList.remove('pull'); openOb(b); }, quick ? 0 : 300);
+  }
+  function openOb(b) {
+    obBook = b;
+    const src = coverSrc(coverOf(b)), pal = SPINES[hash(b.id + b.title) % SPINES.length];
+    const l = $('ob-l'); l.style.setProperty('--c', pal[0]);
+    l.innerHTML = src ? '<img alt="" src="' + esc(src) + '">' : esc(b.title);
+    const qs = (b.quotes || []).filter(q => q && q.t), q = qs.length ? qs[Math.floor(Math.random() * qs.length)] : null;
+    const st = {read: 'Read', reading: 'Reading now', tbr: 'On my TBR', dnf: 'Did not finish'}[b.status] || (b.status || '');
+    const pct = b.pages > 0 && b.page > 0 ? Math.min(100, Math.round(b.page / b.pages * 100)) : 0;
+    $('ob-r').innerHTML = (st ? '<span class="ost">' + esc(st) + (b.seriesNo && b.collection ? ' · ' + esc(b.collection) + ' #' + esc(String(b.seriesNo)) : '') + '</span>' : '')
+      + '<h3>' + esc(b.title) + '</h3>' + (b.author ? '<div class="oa">' + esc(b.author) + '</div>' : '')
+      + (+b.rating > 0 ? '<div class="os" aria-label="' + (+b.rating) + ' stars">' + '★'.repeat(Math.round(+b.rating)) + '<span style="opacity:.25">' + '★'.repeat(Math.max(0, 5 - Math.round(+b.rating))) + '</span></div>' : '')
+      + (+b.spice > 0 ? '<div class="os" aria-label="Spice ' + (+b.spice) + '">' + '🌶️'.repeat(+b.spice) + '</div>' : '')
+      + (b.status === 'reading' && pct ? '<div class="oa">Page ' + (+b.page) + ' of ' + (+b.pages) + '</div><div class="gbar"><i style="width:' + pct + '%"></i></div>' : '')
+      + (q ? '<blockquote>“' + esc(q.t) + '”' + (q.p ? '<small>page ' + (+q.p) + '</small>' : '') + '</blockquote>' : '<div class="oq">No saved quotes yet</div>');
+    $('ob-buddy').textContent = buddyFor(b.id) ? '👯 Buddy read' : '👯 Start a buddy read';
+    $('ob').showModal();
+  }
+  $('ob-close').addEventListener('click', () => $('ob').close());
+  $('ob-edit').addEventListener('click', () => { const b = obBook; $('ob').close(); if (b) openForm(b); });
+  $('ob-buddy').addEventListener('click', () => { const b = obBook; $('ob').close(); if (b) buddyStart(b); });
+  $('ob').addEventListener('click', e => { if (e.target === $('ob')) $('ob').close(); });
+
+  // ---- buddy reads ----
+  let bud = {}; try { bud = JSON.parse(localStorage.getItem(KEY + '.buddy')) || {}; } catch (e) {}
+  if (!bud.reads) bud.reads = {};
+  const rid = n => { const a = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789', u = new Uint8Array(n); crypto.getRandomValues(u); return [...u].map(x => a[x % a.length]).join(''); };
+  const saveBud = () => { try { localStorage.setItem(KEY + '.buddy', JSON.stringify(bud)); } catch (e) {} };
+  if (!bud.me) { bud.me = rid(10); saveBud(); }
+  const buddyFor = id => Object.keys(bud.reads).find(c => bud.reads[c].bookId === id) || '';
+  async function rpc(fn, args) {
+    const r = await fetch(SB_URL + '/rest/v1/rpc/' + fn, {method: 'POST', headers: {apikey: SB_KEY, 'Content-Type': 'application/json'}, body: JSON.stringify(args)});
+    if (r.status === 404) throw new Error('setup');
+    if (!r.ok) throw new Error('http ' + r.status);
+    const t = await r.text(); return t ? JSON.parse(t) : null;
+  }
+  let budCode = '', budData = null, budNote = '';
+  const AVC = ['#c0587a', '#4a7fb5', '#5a9a6e', '#b0793a', '#8060b0'];
+  function budMsg(t) { budNote = t; paintBud(); }
+  function paintBud() {
+    const el = $('bud-body'); if (!el) return;
+    if (!bud.name) {
+      el.innerHTML = '<label class="f">What name should your buddy see?<input type="text" id="bud-name" maxlength="30" placeholder="Your first name"></label><div class="bud-row"><button type="button" class="b p" id="bud-name-ok">Continue</button></div>' + (budNote ? '<div class="bud-msg">' + esc(budNote) + '</div>' : '');
+      return;
+    }
+    if (!budData) { el.innerHTML = '<div class="bud-msg">' + esc(budNote || 'Loading…') + '</div>'; return; }
+    const d = budData, mem = d.members || {}, me = mem[bud.me] || {}, myPage = +me.page || 0, tot = +d.pages || 0;
+    const ids = Object.keys(mem).sort((a, b) => (+mem[b].page || 0) - (+mem[a].page || 0));
+    const notes = (d.notes || []).slice().sort((a, b) => (+a.page || 0) - (+b.page || 0));
+    el.innerHTML = '<div class="bud-top"><span class="bc" style="--c:#7d5a8c">' + (d.cover ? '<img alt="" src="' + esc(d.cover) + '">' : '') + '</span><div><b>' + esc(d.title || '') + '</b><small style="color:var(--cardmuted)">' + esc(d.author || '') + '</small></div></div>'
+      + '<div class="bud-m">' + ids.map((id, i) => { const m = mem[id], pg = +m.page || 0; return '<div class="bm2"><span class="av" style="background:' + AVC[i % AVC.length] + '">' + esc((m.name || '?').charAt(0).toUpperCase()) + '</span><div><div>' + esc(m.name || 'Buddy') + (id === bud.me ? ' (you)' : '') + ' · page ' + pg + (tot ? ' of ' + tot : '') + '</div>' + (tot ? '<div class="gbar"><i style="width:' + Math.min(100, pg / tot * 100) + '%"></i></div>' : '') + '</div><span>' + (tot && pg >= tot ? '🏁' : '') + '</span></div>'; }).join('') + (ids.length < 2 ? '<div class="bud-msg">Waiting for your buddy to join. Send them the link below.</div>' : '') + '</div>'
+      + '<div class="bud-row"><label style="font-size:13px">My page <input type="number" id="bud-page" min="0" inputmode="numeric" value="' + myPage + '"></label><button type="button" class="b" id="bud-page-ok">Update</button></div>'
+      + '<div style="font-size:13px;color:var(--cardmuted)">Notes unlock when you reach their page</div><div class="bud-n">' + (notes.length ? notes.map(n => { const mine = n.by === bud.me, open = mine || myPage >= (+n.page || 0); return open ? '<div class="nt2"><small>' + esc(n.name || '') + ' · page ' + (+n.page || 0) + '</small>' + esc(n.text || '') + '</div>' : '<div class="nt2 lock">🔒 ' + esc(n.name || 'Your buddy') + ' left a note at page ' + (+n.page || 0) + '</div>'; }).join('') : '<div class="bud-msg">No notes yet</div>') + '</div>'
+      + '<textarea id="bud-text" rows="2" maxlength="600" placeholder="Leave a note for this page"></textarea><div class="bud-row"><label style="font-size:13px">At page <input type="number" id="bud-npage" min="0" inputmode="numeric" value="' + myPage + '"></label><button type="button" class="b p" id="bud-add">Leave note</button></div>'
+      + '<div class="bud-row"><button type="button" class="b" id="bud-share">Copy invite link</button><button type="button" class="b" id="bud-refresh">↻ Refresh</button></div>'
+      + (budNote ? '<div class="bud-msg">' + esc(budNote) + '</div>' : '');
+  }
+  async function budLoad() {
+    try { budData = await rpc('buddy_get', {p_code: budCode}); if (!budData) budNote = 'This buddy read wasn\'t found.'; else budNote = ''; }
+    catch (e) { budNote = e.message === 'setup' ? 'Buddy reads aren\'t switched on for this shelf yet.' : 'Couldn\'t reach the buddy read just now.'; }
+    paintBud();
+  }
+  async function budJoin(page) {
+    const r = bud.reads[budCode]; await rpc('buddy_member', {p_code: budCode, p_id: bud.me, p_member: {name: bud.name, page: Math.max(0, Math.round(page || 0)), at: new Date().toISOString()}});
+    if (r) { r.page = page; saveBud(); }
+  }
+  async function buddyStart(b) {
+    budNote = ''; budData = null;
+    budCode = buddyFor(b.id);
+    $('bud').showModal(); paintBud();
+    if (!bud.name) { budPending = b; return; }
+    if (!budCode) {
+      try {
+        const code = rid(12), cv = coverSrc(coverOf(b));
+        await rpc('buddy_create', {p_code: code, p_data: {title: b.title, author: b.author || '', pages: +b.pages || 0, cover: cv && /^https:/.test(cv) && cv.length < 400 ? cv : '', members: {}, notes: []}});
+        budCode = code; bud.reads[code] = {bookId: b.id, title: b.title}; saveBud();
+      } catch (e) { budMsg(e.message === 'setup' ? 'Buddy reads aren\'t switched on for this shelf yet.' : 'Couldn\'t start the buddy read just now.'); return; }
+    }
+    try { await budJoin(+b.page || 0); } catch (e) {}
+    budLoad();
+  }
+  let budPending = null;
+  async function buddyOpenCode(code) {
+    budCode = code; budData = null; budNote = '';
+    $('bud').showModal(); paintBud();
+    if (!bud.name) { budPending = 'code'; return; }
+    if (!bud.reads[code]) { bud.reads[code] = {bookId: '', title: ''}; saveBud(); try { await budJoin(0); } catch (e) {} }
+    budLoad();
+  }
+  $('bud-close').addEventListener('click', () => $('bud').close());
+  $('bud').addEventListener('click', async e => {
+    const t = e.target;
+    if (t.id === 'bud-name-ok') { const n = ($('bud-name').value || '').trim().slice(0, 30); if (!n) return; bud.name = n; saveBud(); const p = budPending; budPending = null; if (p === 'code') buddyOpenCode(budCode); else if (p) buddyStart(p); return; }
+    if (t.id === 'bud-page-ok') {
+      const pg = Math.max(0, Math.round(+$('bud-page').value || 0));
+      const r = bud.reads[budCode], b = r && r.bookId ? find(r.bookId) : null;
+      if (b && +b.page !== pg) { b.page = pg; save([b]); }
+      try { await budJoin(pg); budNote = 'Page updated'; } catch (e) { budNote = 'Couldn\'t update just now.'; }
+      budLoad(); return;
+    }
+    if (t.id === 'bud-add') {
+      const tx = ($('bud-text').value || '').trim().slice(0, 600); if (!tx) return;
+      const pg = Math.max(0, Math.round(+$('bud-npage').value || 0));
+      try { await rpc('buddy_note', {p_code: budCode, p_note: {by: bud.me, name: bud.name, page: pg, text: tx, at: new Date().toISOString()}}); budNote = 'Note left'; } catch (e) { budNote = 'Couldn\'t leave the note just now.'; }
+      budLoad(); return;
+    }
+    if (t.id === 'bud-refresh') { budNote = ''; budLoad(); return; }
+    if (t.id === 'bud-share') {
+      const url = location.origin + location.pathname + '#buddy=' + budCode, txt = 'Buddy read' + (budData && budData.title ? ' of ' + budData.title : '') + ' with me: ' + url;
+      try { if (navigator.share) { await navigator.share({text: txt}); budNote = 'Invite shared'; } else { await navigator.clipboard.writeText(url); budNote = 'Link copied. Paste it in a text to your buddy.'; } } catch (e) { budNote = 'Here is the link: ' + url; }
+      paintBud();
+    }
+  });
+  // keep her page in step when she updates the book
+  function buddyPush(changed) {
+    (changed || []).forEach(b => { const c = b && buddyFor(b.id), r = c && bud.reads[c]; if (!c || !bud.name || r.page === +b.page) return; r.page = +b.page || 0; saveBud(); rpc('buddy_member', {p_code: c, p_id: bud.me, p_member: {name: bud.name, page: r.page, at: new Date().toISOString()}}).catch(() => {}); });
+  }
+  { const m = /^#buddy=([A-Za-z0-9]{8,40})$/.exec(location.hash || ''); if (m) setTimeout(() => { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} buddyOpenCode(m[1]); }, 400); }
 
   function openCubby(i) {
     const c = cubLists[i];
@@ -2811,12 +2985,12 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('wipe').addEventListener('click', () => {
     if (!confirm('Erase every book, your reading goal and your decorations on this phone? This can\'t be undone. Download a backup first if you want to keep anything.')) return;
     if (!confirm('Are you sure? Your shelf will be empty.')) return;
-    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo', KEY + '.lore', KEY + '.season', KEY + '.sound', KEY + '.pet', KEY + '.badges', KEY + '.room', KEY + '.time', KEY + '.scene', KEY + '.gone', KEY + '.palette', KEY + '.maps', KEY + '.lib', KEY + '.series', KEY + '.release', KEY + '.chal', KEY + '.sync'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo', KEY + '.lore', KEY + '.season', KEY + '.sound', KEY + '.pet', KEY + '.badges', KEY + '.room', KEY + '.time', KEY + '.scene', KEY + '.gone', KEY + '.palette', KEY + '.maps', KEY + '.lib', KEY + '.series', KEY + '.release', KEY + '.chal', KEY + '.buddy', KEY + '.sync'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
     location.reload();
   });
   $('export').addEventListener('click', () => {
     const extras = {};
-    ['.gone', '.palette', '.maps', '.lib', '.series', '.release', '.chal', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'].forEach(k => { const v = localStorage.getItem(KEY + k); if (v != null) extras[k] = v; });
+    ['.gone', '.palette', '.maps', '.lib', '.series', '.release', '.chal', '.buddy', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'].forEach(k => { const v = localStorage.getItem(KEY + k); if (v != null) extras[k] = v; });
     const text = JSON.stringify({app: 'reading-shelf', v: 2, saved: new Date().toISOString(), books, extras}, null, 2), name = 'reading-shelf-backup-' + today() + '.json';
     const url = URL.createObjectURL(new Blob([text], {type: 'application/json'}));
     const a = document.createElement('a'); a.href = url; a.download = name;
@@ -3649,7 +3823,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   });
   // ---- cloud sync (Supabase) ----
   const SB_URL = 'https://ollrtczogeroxbfcowua.supabase.co', SB_KEY = 'sb_publishable_psyq9w6tbFwKetVOZYQzcA_DQGR0n3K';
-  const SYNC_KEYS = ['', '.gone', '.palette', '.maps', '.lib', '.series', '.release', '.chal', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'];
+  const SYNC_KEYS = ['', '.gone', '.palette', '.maps', '.lib', '.series', '.release', '.chal', '.buddy', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'];
   let sync = {};
   try { sync = JSON.parse(localStorage.getItem(KEY + '.sync')) || {}; } catch (e) {}
   const protoSet = Storage.prototype.setItem, rawSet = (k, v) => protoSet.call(localStorage, k, v);
@@ -3692,7 +3866,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 8:35 AM';
+  const APP_BUILD = 'Dec 17, 8:45 AM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
