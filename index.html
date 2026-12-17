@@ -990,7 +990,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .obr .obb-b{padding:6px 10px;font-size:12px;align-self:flex-start}
 .obr{overflow:auto}
 .obr .gbar{height:6px;background:#e5d9c2;border-radius:9px;overflow:hidden}.obr .gbar i{display:block;height:100%;background:#c9a46a}
-.obact{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.obact{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}.obact.obapps{margin-top:12px}.obact.obapps+.obact{margin-top:8px}
 @keyframes obflip{0%{transform:rotateY(-120deg);opacity:.4}100%{transform:none;opacity:1}}
 @keyframes obin{0%{transform:translateY(30px) scale(.9);opacity:0}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.obr,.obl{animation:none}.sp.pull .bk{transition:none}}
@@ -1200,6 +1200,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       </div>
     </details>
     <label class="f">Recommended by<input type="text" name="recBy" maxlength="60" autocomplete="off" placeholder="A friend, BookTok, a podcast..."></label>
+    <label class="f">Kindle or Amazon link (optional)<input type="url" name="kindleUrl" maxlength="500" autocomplete="off" inputmode="url" placeholder="Paste the book’s link so Read opens it"></label>
+    <label class="f">Audible link (optional)<input type="url" name="audibleUrl" maxlength="500" autocomplete="off" inputmode="url" placeholder="Paste the book’s link so Listen opens it"></label>
     <label class="f">Notes<textarea name="notes" rows="2" placeholder="A favorite line, which edition..."></textarea></label>
     <div class="dacts">
       <button type="button" class="b" id="del" style="color:#c0392b">Delete</button>
@@ -1326,6 +1328,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
 </dialog>
 <dialog id="ob" class="obd" aria-label="Book">
   <div class="obk"><div class="obp obl" id="ob-l"></div><div class="obp obr" id="ob-r"></div></div>
+  <div class="obact obapps"><button type="button" class="b" id="ob-read">📖 Read in Kindle</button><button type="button" class="b" id="ob-listen">🎧 Listen on Audible</button></div>
   <div class="obact"><button type="button" class="b" id="ob-close">Put it back</button><button type="button" class="b" id="ob-dust" hidden>🪶 Dust it off</button><button type="button" class="b" id="ob-buddy">👯 Buddy read</button><button type="button" class="b" id="ob-card" hidden>📸 Share card</button><button type="button" class="b p" id="ob-edit">Details</button></div>
 </dialog>
 <dialog id="bud" aria-label="Buddy read">
@@ -2785,6 +2788,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     f.finishedOn.value = b ? (b.finishedOn || '') : '';
     f.notes.value = b ? (b.notes || '') : '';
     fEl('recBy').value = b ? (b.recBy || '') : '';
+    fEl('kindleUrl').value = b ? (b.kindleUrl || '') : ''; fEl('audibleUrl').value = b ? (b.audibleUrl || '') : '';
     draftCover = b ? coverOf(b) : null;
     draftSpine = b ? spineOf(b) : null;
     $('cov-msg').textContent = 'Snap the cover or use a saved image.';
@@ -3141,6 +3145,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const title = f.title.value.trim();
     if (!title) return;
     const b = editing ? find(editing) : {id: uid()};
+    const oldTA = (b.title || '') + '|' + (b.author || '');
     if (!b) return;
     const prev = b.status;
     b.title = title;
@@ -3180,6 +3185,10 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     b.finishedOn = f.finishedOn.value;
     b.notes = f.notes.value.trim();
     { const rb = fEl('recBy').value.trim().slice(0, 60); if (rb) b.recBy = rb; else delete b.recBy; }
+    if (oldTA !== (b.title || '') + '|' + (b.author || '')) { delete b.amzId; delete b.amzTried; }
+    { const ku = shopLink(fEl('kindleUrl').value, 'kindle'), au = shopLink(fEl('audibleUrl').value, 'audible');
+      if (ku) { b.kindleUrl = ku; const a = asinIn(ku); if (a) b.asin = a; } else delete b.kindleUrl;
+      if (au) b.audibleUrl = au; else delete b.audibleUrl; }
     const autoUrl = b.coverAuto && b.coverUrl, hadCover = !!(b.coverData || b.coverUrl);
     delete b.coverId; delete b.coverData; delete b.coverUrl;
     if (draftCover && draftCover.data) b.coverData = draftCover.data;
@@ -3344,9 +3353,64 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     paintObBud(b);
     $('ob-dust').hidden = !bookAge(b).dusty;
     $('ob-card').hidden = b.status !== 'read';
+    amazonLookup(b);
     $('ob').showModal();
   }
   $('ob-close').addEventListener('click', () => $('ob').close());
+  // read or listen: a saved Kindle book opens straight away, anything else opens a search for the title and author
+  // a pasted store link is kept only when it really is Amazon, Kindle or Audible
+  function shopLink(v, k) {
+    let u; try { u = new URL(String(v || '').trim()); } catch (e) { return ''; }
+    if (u.protocol !== 'https:') return '';
+    const h = u.hostname.toLowerCase();
+    const okHost = k === 'kindle' ? /(^|\.)amazon\.[a-z.]{2,6}$|^a\.co$|^amzn\.(to|eu)$/.test(h) : /(^|\.)audible\.[a-z.]{2,6}$/.test(h);
+    return okHost ? u.href.slice(0, 500) : '';
+  }
+  const asinIn = u => { const m = String(u).match(/\/(?:dp|gp\/product|ebook\/dp|kindle-dbs\/product)\/([A-Z0-9]{10})(?:[/?]|$)/i) || String(u).match(/[?&]asin=([A-Z0-9]{10})\b/i); return m ? m[1].toUpperCase() : ''; };
+  // find the book's Amazon page by itself: Open Library lists Amazon ids (Kindle ASINs and ISBN-10s) for many books
+  const amzLook = new Map();
+  function amazonLookup(b) {
+    if (!b || b.asin || b.kindleUrl || b.amzId || b.amzTried || !b.title || !navigator.onLine) return Promise.resolve();
+    if (amzLook.has(b.id)) return amzLook.get(b.id);
+    const p = (async () => {
+      const isbn = String(b.isbn || '').replace(/[^0-9Xx]/g, '');
+      const fl = '&fields=title,id_amazon,isbn&limit=3';
+      let d = isbn ? await getJson(OL + '/search.json?isbn=' + isbn + fl, 'Open Library') : null;
+      if (!d || !d.docs || !d.docs.length) d = await getJson(OL + '/search.json?title=' + enc(b.title) + (b.author ? '&author=' + enc(b.author) : '') + fl, 'Open Library');
+      if (!d) return; // offline or blocked: try again another time
+      const want = cvKey(b.title);
+      const doc = (d.docs || []).find(x => { const t = cvKey(x.title || ''); return want && t && (t.indexOf(want) === 0 || want.indexOf(t) === 0); });
+      const ids = ((doc && doc.id_amazon) || []).map(x => String(x).trim().toUpperCase()).filter(x => /^[A-Z0-9]{10}$/.test(x));
+      const tens = ((doc && doc.isbn) || []).map(x => String(x).toUpperCase()).filter(x => /^\d{9}[\dX]$/.test(x));
+      const id = ids.find(x => /^B0/.test(x)) || ids[0] || tens[0] || '';
+      const cur = find(b.id); if (!cur) return;
+      if (id) cur.amzId = id; else cur.amzTried = 1;
+      persist([cur]);
+    })().catch(() => {}).finally(() => amzLook.delete(b.id));
+    amzLook.set(b.id, p); return p;
+  }
+  function openBookIn(k, b) {
+    if (!b) return;
+    const q = encodeURIComponent((b.title || '') + (b.author ? ' ' + b.author : ''));
+    const asin = /^[A-Z0-9]{10}$/.test(String(b.asin || '').toUpperCase()) ? String(b.asin).toUpperCase() : '';
+    const saved = k === 'kindle' ? shopLink(b.kindleUrl, 'kindle') : shopLink(b.audibleUrl, 'audible');
+    const amz = /^[A-Z0-9]{10}$/.test(String(b.amzId || '')) ? 'https://www.amazon.com/dp/' + b.amzId : '';
+    const web = k === 'kindle' ? (asin ? 'https://read.amazon.com/?asin=' + asin : saved || amz || 'https://www.amazon.com/s?k=' + q + '&i=digital-text') : saved || 'https://www.audible.com/search?keywords=' + q;
+    if (k === 'kindle' && asin) {
+      let left = false; const onHide = () => { if (document.hidden) left = true; };
+      document.addEventListener('visibilitychange', onHide);
+      setTimeout(() => { document.removeEventListener('visibilitychange', onHide); if (!left && !document.hidden) location.href = web; }, 1500);
+      location.href = 'kindle://book?action=open&asin=' + asin;
+      return;
+    }
+    const w = window.open(web, '_blank', 'noopener'); if (!w) location.href = web;
+  }
+  $('ob-read').addEventListener('click', async () => {
+    const b = obBook; if (!b) return;
+    if (amzLook.has(b.id)) { $('ob-read').disabled = true; await Promise.race([amzLook.get(b.id), new Promise(r => setTimeout(r, 2500))]); $('ob-read').disabled = false; }
+    openBookIn('kindle', find(b.id) || b);
+  });
+  $('ob-listen').addEventListener('click', () => openBookIn('audible', obBook));
   $('ob-dust').addEventListener('click', () => { const b = obBook; if (!b) return; touchBooks([b]); $('ob-dust').hidden = true; render(); const el = document.querySelector('#grid .sp[data-id="' + CSS.escape(b.id) + '"]'); if (el) { el.classList.add('puff'); setTimeout(() => el.classList.remove('puff'), 800); } toast('All clean ✨'); });
   $('ob-edit').addEventListener('click', () => { const b = obBook; $('ob').close(); if (b) openForm(b); });
   $('ob-buddy').addEventListener('click', () => { const b = obBook; $('ob').close(); if (b) buddyStart(b); });
@@ -5261,7 +5325,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 12:41 PM';
+  const APP_BUILD = 'Dec 17, 12:59 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
