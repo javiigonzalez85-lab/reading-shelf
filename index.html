@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-17 weather window, dust and sparkle, mail slot, night lamp -->
+<!-- build 2026-12-17 real twinkling sparkles on new books -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -842,10 +842,9 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .sp.dusty .bk::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(205,195,180,.55),rgba(205,195,180,.15) 22%,transparent 45%),radial-gradient(circle at 30% 12%,rgba(230,222,208,.6) 0 1px,transparent 1.5px) 0 0/6px 7px;mix-blend-mode:screen}
 .sp.puff .bk::before{content:'';position:absolute;left:-10px;right:-10px;top:-6px;height:30px;background:radial-gradient(ellipse,rgba(225,215,198,.85),transparent 70%);animation:puff .7s ease-out forwards;pointer-events:none;z-index:2}
 @keyframes puff{0%{opacity:1;transform:translateY(0) scale(.6)}100%{opacity:0;transform:translateY(-22px) scale(1.6)}}
-.sp.newbk .bk::before{content:'✦';position:absolute;top:4px;left:50%;color:#fff6c8;font-size:10px;text-shadow:0 0 6px #ffe48a,0 0 2px #fff;animation:twinkle 1.6s ease-in-out infinite;z-index:2;pointer-events:none}
-.sp.newbk .bk::after{content:'✦';position:absolute;bottom:22%;left:15%;color:#fff6c8;font-size:7px;text-shadow:0 0 5px #ffe48a;animation:twinkle 1.6s .8s ease-in-out infinite;pointer-events:none}
-@keyframes twinkle{0%,100%{opacity:0;transform:translateX(-50%) scale(.4)}50%{opacity:1;transform:translateX(-50%) scale(1.15)}}
-@media (prefers-reduced-motion:reduce){.sp.newbk .bk::before,.sp.newbk .bk::after{animation:none;opacity:.8}}
+.spk{position:absolute;width:var(--z,9px);height:var(--z,9px);margin:calc(var(--z,9px)/-2) 0 0 calc(var(--z,9px)/-2);pointer-events:none;z-index:3;animation:spk .95s ease-in-out forwards}
+.spk svg{display:block;width:100%;height:100%;fill:#fff8d6;filter:drop-shadow(0 0 1.5px #ffe27a)}
+@keyframes spk{0%{opacity:0;transform:scale(0) rotate(0)}45%{opacity:1;transform:scale(1) rotate(45deg)}100%{opacity:0;transform:scale(0) rotate(90deg)}}
 /* mail slot */
 .mail{all:unset;cursor:pointer;display:block;margin:0 auto -6px;font-size:34px;line-height:1;position:relative;z-index:3;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35));animation:maildrop 1s cubic-bezier(.3,1.5,.5,1) both,mailwiggle 2.4s 1.2s ease-in-out infinite;width:max-content}
 .mail[hidden]{display:none}
@@ -1623,6 +1622,18 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     });
   }
   setInterval(tickCd, 1000);
+  // real sparkles on new books: tiny four-point stars pop in at random spots, twinkle, fade
+  const SPK_SVG = '<svg viewBox="0 0 10 10"><path d="M5 0C5.4 3.6 6.4 4.6 10 5 6.4 5.4 5.4 6.4 5 10 4.6 6.4 3.6 5.4 0 5 3.6 4.6 4.6 3.6 5 0Z"/></svg>';
+  setInterval(() => {
+    if (document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.querySelectorAll('.sp.newbk .bk').forEach(bk => {
+      if (bk.querySelectorAll('.spk').length >= 3 || Math.random() < .45) return;
+      const k = document.createElement('span'); k.className = 'spk'; k.innerHTML = SPK_SVG;
+      k.style.left = (12 + Math.random() * 76) + '%'; k.style.top = (6 + Math.random() * 88) + '%';
+      k.style.setProperty('--z', (6 + Math.random() * 6).toFixed(1) + 'px');
+      bk.appendChild(k); setTimeout(() => k.remove(), 1000);
+    });
+  }, 350);
   function renderUpNext() {
     const box = $('upnext'); if (!box) return;
     const st = seriesState().filter(x => x.next || x.caught || (x.rel && x.rel.date));
@@ -4018,7 +4029,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 9:00 AM';
+  const APP_BUILD = 'Dec 17, 8:52 AM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
