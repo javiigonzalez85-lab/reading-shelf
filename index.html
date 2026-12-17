@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-17 board and series list moved to My year -->
+<!-- build 2026-12-17 smaller board back on bookcase, smaller currently reading -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -117,6 +117,28 @@ body.offcase .refresh-btn.gear-btn{right:60px}
 .side .glbl button{color:var(--cardink)}
 .hero .apps{margin-top:0}
 .hero .apps button{flex:1 1 140px;background:var(--case);color:#fff;padding:10px 12px}
+/* compact board and currently reading */
+.wboard.sm{padding:8px 12px 10px;border-width:6px;margin-bottom:12px}
+.wboard.sm:after{bottom:-11px;height:4px}
+.wboard.sm h3{font-size:16px;margin:0 0 4px}
+.wboard.sm .wcols{gap:8px}
+.wboard.sm .wl{font-size:13px;margin-bottom:2px}
+.wboard.sm li button{font-size:13px;padding:1px 0;gap:6px}
+.wboard.sm li button i{width:15px;height:15px;font-size:11px;border-width:1.5px}
+.wboard.sm .wb{font-size:17px;gap:4px}
+.wboard.sm .wn{font-size:12px;margin-top:3px}
+.wboard.sm .stamps{font-size:12px}
+.hero .now{padding:10px;gap:8px;border-radius:14px}
+.hero .now .nb{gap:10px}
+.hero .now .ncov{width:54px;font-size:9px}
+.hero .now .nlab{font-size:10px}
+.hero .now .nt{font-size:15px;margin:1px 0}
+.hero .now .na{font-size:12px}
+.hero .now .np{margin-top:4px;font-size:11px}
+.hero .now .np .gbar{height:6px}
+.hero .now .nlink{font-size:12px;margin-top:4px}
+.hero .apps{gap:6px}
+.hero .apps button{padding:7px 10px;font-size:12px;flex-basis:110px}
 </style>
 <script id="pal-early">try{var pp=localStorage.getItem("readingShelf.v1.palette");if(pp&&pp!=="classic")document.documentElement.setAttribute("data-palette",pp)}catch(e){}</script>
 <div id="sky" aria-hidden="true"></div><div id="sleigh" aria-hidden="true"></div>
@@ -630,6 +652,7 @@ details.more[open] summary{margin-bottom:10px}
 <main>
   <div class="view" id="v-case">
     <div class="ffbar" id="ffbar"></div>
+    <div class="wboard sm" id="wboard"></div>
     <div class="top" id="top"></div>
     <div class="garland" id="garland" aria-hidden="true"></div>
     <div class="case"><div class="grid" id="grid"></div><div id="pet" class="petw" role="button" tabindex="0" aria-label="Reading buddy. Tap to feed and play."><div class="bubble"></div><div class="pbody"></div></div><div id="pet2" class="petw hide" role="button" tabindex="0" aria-label="Second reading buddy"><div class="bubble"></div><div class="pbody"></div></div></div>
@@ -651,7 +674,7 @@ details.more[open] summary{margin-bottom:10px}
   </div>
   <div id="wishview" hidden></div>
   <div class="view" id="v-year"></div>
-  <div hidden id="yr-park"><div class="wboard" id="wboard"></div><div class="now upn" id="upnext" hidden></div></div>
+  <div hidden id="yr-park"><div class="now upn" id="upnext" hidden></div></div>
   <div class="view" id="v-journal"></div>
   <div class="view" id="v-map" style="display:none">
     <h2 class="map-h">Where your books took you</h2>
@@ -2420,11 +2443,11 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     }, 'image/png');
   });
   function renderYear() {
-    const wb = $('wboard'), up = $('upnext');
+    const up = $('upnext');
     renderYear0();
-    const el = $('v-year'); if (!el || !wb || !up) return;
+    const el = $('v-year'); if (!el || !up) return;
     const top = el.querySelector('.yr-top');
-    if (top) { top.after(wb); wb.after(up); } else { el.prepend(up); el.prepend(wb); }
+    if (top) { top.after(up); } else { el.prepend(up); }
   }
   function renderYear0() {
     const el = $('v-year'); if (!el) return;
@@ -3583,7 +3606,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 7:50 AM';
+  const APP_BUILD = 'Dec 17, 7:55 AM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
