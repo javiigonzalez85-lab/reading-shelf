@@ -969,6 +969,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .obp{position:relative;overflow:hidden}
 .obl{border-radius:12px 3px 3px 12px;background:var(--c,#7d5a8c);display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;font:700 18px/1.2 Fraunces,Georgia,serif;padding:12px;animation:obin .45s ease-out}
 .obl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.obl{overflow:hidden}.obl img.obbg{filter:blur(14px) brightness(.75);transform:scale(1.2)}.obl img.obfit{object-fit:contain}
 .obl:after{content:'';position:absolute;top:0;bottom:0;right:0;width:22px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.35))}
 .obr{border-radius:3px 12px 12px 3px;background:linear-gradient(90deg,#d9ccb2 0,#f7f0e1 7%,#fbf6ea 100%);padding:16px 14px 14px 18px;transform-origin:left center;animation:obflip .7s .15s cubic-bezier(.2,.7,.3,1) both;display:flex;flex-direction:column;gap:6px;font-size:13px}
 .obr h3{margin:0;font:700 18px/1.15 Fraunces,Georgia,serif;color:#2c2118}
@@ -3375,7 +3376,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     obBook = b;
     const src = coverSrc(coverOf(b)), pal = SPINES[hash(b.id + b.title) % SPINES.length];
     const l = $('ob-l'); l.style.setProperty('--c', pal[0]);
-    l.innerHTML = src ? '<img alt="" src="' + esc(src) + '">' : esc(b.title);
+    l.innerHTML = src ? '<img class="obbg" alt="" aria-hidden="true" src="' + esc(src) + '"><img class="obfit" alt="" src="' + esc(src) + '">' : esc(b.title);
     const qs = (b.quotes || []).filter(q => q && q.t), q = qs.length ? qs[Math.floor(Math.random() * qs.length)] : null;
     const st = {read: 'Read', reading: 'Reading now', tbr: 'On my TBR', dnf: 'Did not finish'}[b.status] || (b.status || '');
     const pct = b.pages > 0 && b.page > 0 ? Math.min(100, Math.round(b.page / b.pages * 100)) : 0;
@@ -5405,7 +5406,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 1:11 PM';
+  const APP_BUILD = 'Dec 17, 1:15 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
