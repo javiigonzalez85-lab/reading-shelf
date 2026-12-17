@@ -5099,7 +5099,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       let dev = localStorage.getItem('readingShelf-device');
       if (!dev || dev.length < 8) { dev = (crypto.randomUUID ? crypto.randomUUID() : uid() + uid()).replace(/-/g, '').slice(0, 24); localStorage.setItem('readingShelf-device', dev); }
       let signed = false; try { signed = !!(JSON.parse(localStorage.getItem(KEY + '.sync') || '{}') || {}).uid; } catch (e) {}
-      setTimeout(() => fetch(SB_URL + '/rest/v1/visits', {method: 'POST', headers: {apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=minimal'}, body: JSON.stringify({device: dev, signed_in: signed})})
+      setTimeout(() => fetch(SB_URL + '/rest/v1/visits', {method: 'POST', headers: {apikey: SB_KEY, 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=minimal'}, body: JSON.stringify({device: dev, signed_in: signed})})
         .then(r => { if (r.ok || r.status === 409) localStorage.setItem('readingShelf-visit', day); }).catch(() => {}), 3000);
     } catch (e) {}
   })();
@@ -5139,7 +5139,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 12:19 PM';
+  const APP_BUILD = 'Dec 17, 12:24 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
