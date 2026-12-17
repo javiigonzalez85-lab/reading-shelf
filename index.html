@@ -436,8 +436,34 @@ nav .new svg{width:30px;height:30px;padding:12px;box-sizing:content-box;backgrou
 .shop button.on{border-color:var(--accent)}
 .shop small{color:var(--cardmuted);font-size:11px}
 #room{padding:0;border:0;width:min(560px,100vw);max-width:100vw;max-height:calc(100dvh - 16px);border-radius:18px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#2a2230;color:#fff}
-#room-pick{flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto;width:100%;scrollbar-width:none;padding-bottom:2px}#room-pick::-webkit-scrollbar{display:none}#room-pick[hidden]{display:none!important}#room-pick button{flex:none;max-width:70%!important}
-#room-scene{position:relative;width:100%;aspect-ratio:6/5;max-height:34dvh;overflow:hidden}
+#room-scene{position:relative;width:100%;aspect-ratio:6/5;max-height:62dvh;overflow:hidden}
+#room-top{position:relative}
+.room-side{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.room-side button{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(20,12,20,.55);color:#fff;font-size:17px;line-height:1;padding:0;cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.room-side button[hidden]{display:none}
+.room-side button.on{background:#ff9a3c;border-color:#ff9a3c}
+.room-low{padding:10px 14px 14px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+#room-time{font:700 30px Inter,system-ui,sans-serif;letter-spacing:.04em;line-height:1.1}
+.room-acts{display:flex;gap:8px}
+#room-stats{font-size:12px;opacity:.8}
+#room-pop{width:100%;text-align:left;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 10px;max-height:44dvh;overflow-y:auto}
+#room-pop[hidden],#room-pop [hidden]{display:none!important}
+.rp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:14px}
+.rp-head .b{font-size:12px;padding:4px 12px}
+#room-snd{flex-wrap:wrap}
+.rp-vol{display:flex;align-items:center;gap:6px;font-size:13px;margin-top:8px}.rp-vol input{flex:1}
+.rp-bk{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-radius:8px;color:#fff;text-align:left;padding:6px;cursor:pointer;font:500 13px Inter,system-ui,sans-serif}
+.rp-bk:disabled{cursor:default;opacity:.55}.rp-bk.on{background:rgba(255,154,60,.18)}
+.rp-bk img,.rp-bk .nc{width:28px;height:40px;object-fit:cover;border-radius:3px;flex:none;background:#b8475d}
+.rp-bk small{display:block;opacity:.7;font-size:11px}
+.rp-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 0;border-top:1px solid rgba(255,255,255,.08)}
+.rp-row:first-child{border-top:0}
+.rp-row>span{width:58px;font-size:12px;opacity:.75;flex:none}
+.rp-chip{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;border-radius:999px;padding:4px 9px;font:500 12px Inter,system-ui,sans-serif;cursor:pointer}
+.rp-chip.on{background:#ff9a3c;border-color:#ff9a3c;color:#2a1608}
+.rp-sw{width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.25);padding:0;cursor:pointer}
+.rp-sw.on{border-color:#fff;box-shadow:0 0 0 2px #ff9a3c}
+#rr-book{cursor:pointer}#rr-book:focus{outline:none}#rr-book:focus-visible .rr-ring{stroke:#ff9a3c;stroke-width:2}
 #room-scene svg{width:100%;height:100%;display:block}
 #room-scene .fire{display:none}#room-scene.lit .fire{display:inline}
 #room-scene .blinds{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(.06);transition:transform 1.2s ease}
@@ -460,9 +486,9 @@ nav .new svg{width:30px;height:30px;padding:12px;box-sizing:content-box;backgrou
 @keyframes glow{from{opacity:.6}to{opacity:1}}
 .sndrow{display:flex;gap:6px;overflow-x:auto;max-width:100%;padding:2px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .sndrow::-webkit-scrollbar{display:none}
-.sndrow button,#room-fire{flex:none;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:6px 11px;font:500 13px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
-#room-blinds{flex:none;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:6px 11px;font:500 13px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}#room-blinds[hidden],.tbig[hidden]{display:none}.tbig{font-size:16px;padding:10px 18px}
-.sndrow button.on,#room-blinds.on,#room-fire.on{background:#ff9a3c;border-color:#ff9a3c;color:#2a1608}
+.sndrow button{flex:none;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:6px 11px;font:500 13px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+#room-blinds[hidden],.tbig[hidden]{display:none}.tbig{font-size:16px;padding:10px 18px}
+.sndrow button.on{background:#ff9a3c;border-color:#ff9a3c;color:#2a1608}
 @media (prefers-reduced-motion:reduce){#room-scene .fl,#room-scene .glow,#room-scene .candle,#room-scene.lit::after,#room-scene .cflame,#room-scene .cglow,#room-scene .bulb{animation:none}}
 #room-scene>svg{position:absolute;inset:0;width:100%;height:100%}
 .room-pet{position:absolute;width:24%;aspect-ratio:62/52}
@@ -1256,16 +1282,25 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   </div>
 </dialog>
 <dialog id="room" aria-label="Reading room">
-  <div id="room-scene"></div>
-  <div style="padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center">
-    <div id="room-bk" style="display:flex;gap:12px;align-items:center;justify-content:center;max-width:100%"><img id="room-cov" alt="" hidden style="width:46px;height:68px;object-fit:cover;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.35);flex:none"><div style="text-align:left;min-width:0"><div id="room-book" style="font:600 16px Fraunces,Georgia,serif"></div><div id="room-bt" style="font-size:12px;opacity:.75"></div></div></div>
-    <div id="room-pick" role="group" aria-label="Which book are you reading?" hidden style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center"></div>
-    <div id="room-time" style="font:700 34px Inter,system-ui,sans-serif;letter-spacing:.04em">0:00</div>
-    <div style="display:flex;gap:8px"><button type="button" class="b" id="room-close">Leave</button><button type="button" class="b p tbig" id="room-start">▶ Start reading</button><button type="button" class="b p tbig" id="room-end" hidden>■ End reading</button></div>
-    <div class="sndrow" id="room-snd" role="group" aria-label="Ambient sound"></div>
-    <div style="display:flex;gap:10px;align-items:center;justify-content:center;width:100%"><button type="button" class="b" id="room-fire">🔥 Fire on</button><button type="button" class="b" id="room-blinds">🪟 Close the blinds</button><label style="display:flex;align-items:center;gap:6px;font-size:13px;opacity:.85">🔈<input type="range" id="room-vol" min="0" max="100" value="70" aria-label="Volume" style="width:110px">🔊</label></div>
-    <div style="font-size:12px;opacity:.75">Your buddy naps by the fire while you read. Tap Start when you begin and End when you stop. The timer keeps going if you leave the room. Read 5 minutes or more for a treat.</div>
-    <div id="room-stats" style="font-size:13px;opacity:.85"></div>
+  <div id="room-top">
+    <div id="room-scene"></div>
+    <div class="room-side" role="group" aria-label="Room settings">
+      <button type="button" id="rs-sound" aria-label="Sounds" title="Sounds">🎵</button>
+      <button type="button" id="room-fire" aria-label="Fire" title="Fire">🔥</button>
+      <button type="button" id="room-blinds" aria-label="Blinds" title="Blinds">🪟</button>
+      <button type="button" id="rs-style" aria-label="Change the reader" title="Change the reader">👕</button>
+    </div>
+  </div>
+  <div class="room-low">
+    <div id="room-pop" hidden>
+      <div class="rp-head"><b id="rp-title"></b><button type="button" class="b" id="rp-done">Done</button></div>
+      <div id="rp-books" hidden></div>
+      <div id="rp-sound" hidden><div class="sndrow" id="room-snd" role="group" aria-label="Ambient sound"></div><label class="rp-vol">🔈<input type="range" id="room-vol" min="0" max="100" value="70" aria-label="Volume">🔊</label></div>
+      <div id="rp-style" hidden></div>
+    </div>
+    <div id="room-time">0:00</div>
+    <div class="room-acts"><button type="button" class="b" id="room-close">Leave</button><button type="button" class="b p tbig" id="room-start">▶ Start reading</button><button type="button" class="b p tbig" id="room-end" hidden>■ End reading</button></div>
+    <div id="room-stats"></div>
   </div>
 </dialog>
 <dialog id="tabkey">
@@ -4000,7 +4035,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   function stopAmb() { stopGroup(amb.scene, 1.2); stopGroup(amb.fire, 1.2); amb.scene = amb.fire = null; }
   function paintAmb() {
     $('room-snd').innerHTML = Object.keys(AMB).map(k => '<button type="button" data-snd="' + k + '"' + (roomPref.snd === k ? ' class="on"' : '') + '>' + AMB[k][0] + ' ' + AMB[k][1] + '</button>').join('');
-    $('room-fire').textContent = roomPref.fire ? '🔥 Fire on' : '🪵 Fire off';
+    $('room-fire').textContent = roomPref.fire ? '🔥' : '🪵'; $('room-fire').setAttribute('aria-label', roomPref.fire ? 'Fire is on, tap to put it out' : 'Fire is off, tap to light it'); $('room-fire').title = roomPref.fire ? 'Fire on' : 'Fire off';
     $('room-fire').classList.toggle('on', roomPref.fire);
     $('room-vol').value = Math.round(roomPref.vol * 100);
     $('room-scene').classList.toggle('lit', roomPref.fire);
@@ -4025,7 +4060,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const p1 = petSvg(pet.type, pet.wear), p2 = pet.pet2 ? petSvg(pet.pet2.type, pet.pet2.wear) : '';
     const bulbs = []; for (let i = 0; i <= 12; i++) { const x = 96 + i * 21.5, y = 14 + Math.sin(i / 12 * Math.PI) * 14 + (i % 2) * 2; bulbs.push('<circle cx="' + x.toFixed(1) + '" cy="' + (y + 4).toFixed(1) + '" r="3" fill="' + ['#ffd36b', '#ffb4a8', '#fff1b8', '#ffcf8a'][i % 4] + '" class="bulb" style="animation-delay:' + (i * 0.37 % 2.4).toFixed(2) + 's"/>'); }
     const slats = []; for (let i = 0; i < 11; i++) slats.push('<rect x="212" y="' + (32 + i * 9) + '" width="114" height="8" rx="1.5" fill="#e8d8c0" stroke="#c9b394" stroke-width=".6"/>');
-    $('room-scene').innerHTML = '<svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>'
+    $('room-scene').innerHTML = '<svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMax slice"><defs>'
       + '<radialGradient id="cg"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".55"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient>'
       + '<linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4" stop-opacity=".35"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></linearGradient>'
       + '<pattern id="wp" width="18" height="300" patternUnits="userSpaceOnUse"><rect width="9" height="300" fill="rgba(255,255,255,.035)"/></pattern></defs>'
@@ -4064,22 +4099,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       + candleSvg(266, 240, 22, 9, '#f2d8b8', 0.9) + candleSvg(280, 240, 14, 8, '#f4ecdc', 1.6) + candleSvg(338, 262, 14, 8, '#e8c9a0', 0.2)
       + '<path d="M342 200 c-10 -20 -4 -44 6 -54 c-2 18 4 30 0 54 Z" fill="#4f7a49"/><path d="M350 200 c4 -18 12 -30 18 -36 c-4 16 -6 26 -10 36 Z" fill="#628f58"/><rect x="334" y="198" width="26" height="22" rx="4" fill="#8c5a3c"/>'
       // a reader on the armchair holding the book being timed
-      + '<g class="reader">'
-      + '<rect x="157" y="188" width="14" height="44" rx="6" fill="#3b4a66"/><rect x="175" y="188" width="14" height="44" rx="6" fill="#3b4a66"/>'
-      + '<ellipse cx="163" cy="234" rx="10" ry="5" fill="#2a2024"/><ellipse cx="183" cy="234" rx="10" ry="5" fill="#2a2024"/>'
-      + '<rect x="150" y="178" width="46" height="20" rx="9" fill="#3b4a66"/>'
-      + '<path d="M150 186 C148 160 152 140 160 134 L186 134 C194 140 198 160 196 186 Z" fill="#d8a85a"/>'
-      + '<rect x="167" y="126" width="12" height="10" rx="3" fill="#b77f5c"/>'
-      + '<circle cx="173" cy="116" r="15" fill="#c48b66"/>'
-      + '<path d="M157 117 C155 99 168 94 176 96 C186 97 191 106 189 118 C186 109 179 104 171 105 C165 106 160 110 157 117 Z" fill="#3d2b24"/>'
-      + '<path d="M165 119 q3 2.2 6 0 M176 119 q3 2.2 6 0" stroke="#3d2b24" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
-      + '<path d="M170 126 q3 1.6 6 0" stroke="#8a4f3c" stroke-width="1.4" fill="none" stroke-linecap="round"/>'
-      + '<path d="M156 142 C148 152 150 166 160 168 M190 142 C198 152 196 166 186 168" stroke="#d8a85a" stroke-width="9" fill="none" stroke-linecap="round"/>'
-      + '<g id="rr-book"><rect x="158" y="136" width="30" height="40" rx="2" fill="#b8475d"/><rect x="158" y="136" width="4" height="40" fill="rgba(0,0,0,.25)"/>'
-      + '<image id="rr-cov" x="158" y="136" width="30" height="40" preserveAspectRatio="xMidYMid slice"/>'
-      + '<rect x="158" y="136" width="30" height="40" rx="2" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1"/></g>'
-      + '<circle cx="160" cy="166" r="4.5" fill="#c48b66"/><circle cx="186" cy="166" r="4.5" fill="#c48b66"/>'
-      + '</g>'
+      + '<g class="reader" id="rr">' + readerSvg(readerOf()) + '</g>'
       // pet bed on the rug, by the fire
       + '<g class="rbed"><ellipse cx="' + (p2 ? 120 : 116) + '" cy="270" rx="' + (p2 ? 56 : 42) + '" ry="15" fill="#3a2a5a"/><ellipse cx="' + (p2 ? 120 : 116) + '" cy="266" rx="' + (p2 ? 50 : 35) + '" ry="10" fill="#7a8fb8"/><ellipse cx="' + (p2 ? 120 : 116) + '" cy="266" rx="' + (p2 ? 42 : 28) + '" ry="6.5" fill="#9fb2d6"/></g>'
       + '<g class="rpet">' + petAt(p1, p2 ? 70 : 86, 222, 60, false) + '</g>'
@@ -4089,25 +4109,144 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     $('room-scene').classList.toggle('day', !night);
     $('room-scene').classList.toggle('shut', !!roomPref.blinds && !night);
     $('room-blinds').hidden = night;
-    $('room-blinds').textContent = roomPref.blinds ? '🪟 Open the blinds' : '🪟 Close the blinds';
+    $('room-blinds').setAttribute('aria-label', roomPref.blinds ? 'Open the blinds' : 'Close the blinds'); $('room-blinds').title = $('room-blinds').getAttribute('aria-label');
     $('room-blinds').classList.toggle('on', !!roomPref.blinds);
     paintRoomBook();
   }
   function paintRoomBook() {
-    const r = roomBook(), reading = books.filter(b => b.status === 'reading');
+    const r = roomBook();
     if (roomPref.book !== (r ? r.id : '')) { roomPref.book = r ? r.id : ''; saveRoomPref(); }
     const src = r ? coverSrc(coverOf(r)) : '';
-    $('room-cov').hidden = !src; if (src) $('room-cov').src = src; else $('room-cov').removeAttribute('src');
-    $('room-book').textContent = r ? 'Reading ' + r.title + (r.pages && r.page ? ', page ' + r.page + ' of ' + r.pages : '') : 'Cozy reading time';
-    const bt = r ? bookTime(r).s : 0;
-    $('room-bt').textContent = r ? (bt >= 60 ? '⏱️ ' + fmtMin(bt) + ' read so far' : 'Your time here adds up on this book') : '';
     const rc = $('rr-cov');
     if (rc) { if (src) { rc.setAttribute('href', src); rc.style.display = ''; } else { rc.removeAttribute('href'); rc.style.display = 'none'; } }
-    const pk = $('room-pick');
-    pk.hidden = !!roomPref.run || reading.length < 2;
-    pk.innerHTML = pk.hidden ? '' : reading.map(b => '<button type="button" class="b' + (r && b.id === r.id ? ' on' : '') + '" data-rb="' + esc(b.id) + '" aria-pressed="' + (r && b.id === r.id) + '" style="font-size:12px;padding:5px 10px;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(b.title) + '</button>').join('');
+    const rb = $('rr-book');
+    if (rb) { const lbl = r ? 'Reading ' + r.title + '. Tap to see or switch books' : 'Pick a book to read'; rb.setAttribute('aria-label', lbl); const t = rb.querySelector('title'); if (t) t.textContent = lbl; }
+    if (!$('room-pop').hidden && !$('rp-books').hidden) paintRoomBooks();
   }
-  $('room-blinds').addEventListener('click', () => { roomPref.blinds = !roomPref.blinds; saveRoomPref(); $('room-scene').classList.toggle('shut', roomPref.blinds); $('room-blinds').textContent = roomPref.blinds ? '🪟 Open the blinds' : '🪟 Close the blinds'; $('room-blinds').classList.toggle('on', roomPref.blinds); });
+  // ---- small panel under the scene: books, sounds or the reader's look ----
+  let roomPopMode = '';
+  function openRoomPop(mode) {
+    if (roomPopMode === mode && !$('room-pop').hidden) { closeRoomPop(); return; }
+    roomPopMode = mode;
+    $('rp-books').hidden = mode !== 'books'; $('rp-sound').hidden = mode !== 'sound'; $('rp-style').hidden = mode !== 'style';
+    $('rp-title').textContent = mode === 'books' ? 'Your books in progress' : mode === 'sound' ? 'Sounds' : 'Your reader';
+    if (mode === 'books') paintRoomBooks(); else if (mode === 'style') paintStyle();
+    $('room-pop').hidden = false;
+    $('rs-sound').classList.toggle('on', mode === 'sound'); $('rs-style').classList.toggle('on', mode === 'style');
+  }
+  function closeRoomPop() { roomPopMode = ''; $('room-pop').hidden = true; $('rs-sound').classList.remove('on'); $('rs-style').classList.remove('on'); }
+  function paintRoomBooks() {
+    const reading = books.filter(b => b.status === 'reading'), cur = roomBook();
+    $('rp-books').innerHTML = (reading.length ? reading.map(b => {
+      const src = coverSrc(coverOf(b)), t = bookTime(b).s, on = cur && b.id === cur.id;
+      return '<button type="button" class="rp-bk' + (on ? ' on' : '') + '" data-rb="' + esc(b.id) + '"' + (roomPref.run && !on ? ' disabled' : '') + ' aria-pressed="' + !!on + '">' + (src ? '<img src="' + esc(src) + '" alt="">' : '<span class="nc"></span>') + '<span>' + esc(b.title) + '<small>' + (on ? 'Reading now' : 'Switch to this book') + (t >= 60 ? ' · ' + fmtMin(t) + ' read' : '') + '</small></span></button>';
+    }).join('') : '<div style="font-size:13px;opacity:.8">No books in progress yet. Start one from your shelf.</div>')
+      + (roomPref.run && reading.length > 1 ? '<div style="font-size:12px;opacity:.75;padding:4px 6px">End this session to switch books.</div>' : '');
+  }
+  $('rp-books').addEventListener('click', e => { const t = e.target.closest('[data-rb]'); if (!t || t.disabled || roomPref.run) return; roomPref.book = t.dataset.rb; saveRoomPref(); paintRoomBook(); paintRoomBooks(); });
+  $('room-scene').addEventListener('click', e => { if (e.target.closest && e.target.closest('#rr-book')) openRoomPop('books'); });
+  $('room-scene').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('#rr-book')) { e.preventDefault(); openRoomPop('books'); } });
+  $('rs-sound').addEventListener('click', () => openRoomPop('sound'));
+  $('rs-style').addEventListener('click', () => openRoomPop('style'));
+  $('rp-done').addEventListener('click', closeRoomPop);
+  // ---- the reader in the armchair ----
+  const RD = {who: 'm', skin: '#c48b66', hair: 'short', hairC: '#3d2b24', top: 'sweater', topC: '#d8a85a', bot: 'pants', botC: '#3b4a66', shoe: 'sneakers', shoeC: '#2a2024', hat: 'none', hatC: '#b8475d', glasses: 'no'};
+  const RD_OPT = {
+    who: [['f', 'Woman'], ['m', 'Man']],
+    hair: [['short', 'Short'], ['long', 'Long'], ['bun', 'Bun'], ['ponytail', 'Ponytail'], ['curly', 'Curly'], ['buzz', 'Buzz'], ['bald', 'Bald']],
+    top: [['sweater', 'Sweater'], ['tee', 'T-shirt'], ['hoodie', 'Hoodie'], ['dress', 'Dress']],
+    bot: [['pants', 'Pants'], ['shorts', 'Shorts'], ['skirt', 'Skirt']],
+    shoe: [['sneakers', 'Sneakers'], ['boots', 'Boots'], ['slippers', 'Slippers']],
+    hat: [['none', 'None'], ['beanie', 'Beanie'], ['cap', 'Cap'], ['sunhat', 'Sun hat'], ['bow', 'Bow']],
+    glasses: [['no', 'None'], ['yes', 'Round']]
+  };
+  const RD_SKIN = ['#f2d0b5', '#e2b48f', '#c48b66', '#a86f4c', '#7a4d32', '#553321'];
+  const RD_HAIR = ['#1f1a18', '#3d2b24', '#6b4428', '#a4552f', '#d9b06a', '#a7a7a7', '#c46e86'];
+  const RD_CLOTH = ['#d8a85a', '#b8475d', '#c46e86', '#e07a3c', '#4f7a49', '#3f8fa8', '#3b4a66', '#6d5fa8', '#e8e1d6', '#2a2024'];
+  const hexOk = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
+  function readerOf() {
+    const o = Object.assign({}, RD), r = roomPref.reader && typeof roomPref.reader === 'object' ? roomPref.reader : {};
+    Object.keys(RD).forEach(k => { const v = r[k]; if (v == null) return; if (/C$|^skin$/.test(k)) { if (hexOk(v)) o[k] = v; } else if (RD_OPT[k].some(x => x[0] === v)) o[k] = v; });
+    return o;
+  }
+  function shade(h, f) { const n = parseInt(h.slice(1), 16), c = x => Math.max(0, Math.min(255, Math.round(x * f))).toString(16).padStart(2, '0'); return '#' + c(n >> 16) + c((n >> 8) & 255) + c(n & 255); }
+  function readerSvg(o) {
+    const S = o.skin, H = o.hairC, T = o.topC, B = o.botC, F = o.shoeC, C = o.hatC, fem = o.who === 'f', dress = o.top === 'dress';
+    const bot = dress ? 'dress' : o.bot, tw = fem ? 3 : 0;
+    let g = '';
+    // hair that falls behind the shoulders
+    if (o.hair === 'long') g += '<path d="M156 110 C150 130 152 152 158 160 L188 160 C194 152 196 130 190 110 Z" fill="' + H + '"/>';
+    if (o.hair === 'ponytail') g += '<path d="M185 104 C200 106 203 130 196 150 C191 136 189 121 182 112 Z" fill="' + H + '"/>';
+    // legs and shoes
+    const legC = bot === 'pants' ? B : S, legY = bot === 'pants' ? 188 : 200;
+    g += '<rect x="157" y="' + legY + '" width="14" height="' + (232 - legY) + '" rx="6" fill="' + legC + '"/><rect x="175" y="' + legY + '" width="14" height="' + (232 - legY) + '" rx="6" fill="' + legC + '"/>';
+    if (bot === 'shorts') g += '<rect x="156" y="188" width="16" height="18" rx="5" fill="' + B + '"/><rect x="174" y="188" width="16" height="18" rx="5" fill="' + B + '"/>';
+    if (o.shoe === 'boots') g += '<rect x="156" y="214" width="16" height="20" rx="4" fill="' + F + '"/><rect x="174" y="214" width="16" height="20" rx="4" fill="' + F + '"/>';
+    const sh = o.shoe === 'slippers' ? [12, 6] : [10, 5];
+    g += '<ellipse cx="163" cy="234" rx="' + sh[0] + '" ry="' + sh[1] + '" fill="' + F + '"/><ellipse cx="183" cy="234" rx="' + sh[0] + '" ry="' + sh[1] + '" fill="' + F + '"/>';
+    if (o.shoe === 'sneakers') g += '<path d="M154 237.5 h18 M174 237.5 h18" stroke="#f3ece4" stroke-width="1.8" stroke-linecap="round"/>';
+    if (o.shoe === 'slippers') g += '<ellipse cx="163" cy="231" rx="7" ry="2.5" fill="rgba(255,255,255,.35)"/><ellipse cx="183" cy="231" rx="7" ry="2.5" fill="rgba(255,255,255,.35)"/>';
+    // lap
+    if (bot === 'dress') g += '<path d="M147 178 L199 178 L205 212 L141 212 Z" fill="' + T + '"/>';
+    else if (bot === 'skirt') g += '<rect x="150" y="178" width="46" height="20" rx="9" fill="' + B + '"/><path d="M148 186 L198 186 L205 210 L141 210 Z" fill="' + B + '"/>';
+    else g += '<rect x="150" y="178" width="46" height="20" rx="9" fill="' + B + '"/>';
+    // body
+    g += '<path d="M' + (150 + tw) + ' 186 C' + (150 + tw) + ' 160 154 140 160 134 L186 134 C192 140 ' + (196 - tw) + ' 160 ' + (196 - tw) + ' 186 Z" fill="' + T + '"/>';
+    if (o.top === 'sweater') g += '<rect x="' + (150 + tw) + '" y="181" width="' + (46 - 2 * tw) + '" height="5" rx="2" fill="' + shade(T, .85) + '"/>';
+    if (o.top === 'dress') g += '<rect x="' + (151 + tw) + '" y="176" width="' + (44 - 2 * tw) + '" height="4" rx="2" fill="' + shade(T, .82) + '"/>';
+    if (o.top === 'hoodie') g += '<path d="M157 137 C159 127 187 127 189 137 C184 143 162 143 157 137 Z" fill="' + shade(T, .82) + '"/><path d="M169 141 v12 M177 141 v12" stroke="#f3ece4" stroke-width="1.3" stroke-linecap="round"/>';
+    // neck, head, face
+    g += '<rect x="167" y="126" width="12" height="10" rx="3" fill="' + shade(S, .9) + '"/><circle cx="173" cy="116" r="15" fill="' + S + '"/>';
+    // hair on top
+    const cap = '<path d="M157 117 C155 99 168 94 176 96 C186 97 191 106 189 118 C186 109 179 104 171 105 C165 106 160 110 157 117 Z" fill="' + H + '"/>';
+    if (o.hair === 'short' || o.hair === 'ponytail') g += cap;
+    else if (o.hair === 'bun') g += cap + '<circle cx="173" cy="98" r="7" fill="' + H + '"/>';
+    else if (o.hair === 'long') g += '<path d="M156 118 C153 98 168 93 176 95 C187 96 193 106 190 118 C187 109 181 104 173 104 C166 104 160 109 156 118 Z" fill="' + H + '"/><path d="M157 112 C153 128 155 144 159 152 L165 150 C161 138 161 124 163 112 Z M189 112 C193 128 191 144 187 152 L181 150 C185 138 185 124 183 112 Z" fill="' + H + '"/>';
+    else if (o.hair === 'curly') { g += cap; [[158, 110], [161, 103], [167, 99], [174, 97], [181, 99], [186, 104], [188, 111]].forEach(p => { g += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="5" fill="' + H + '"/>'; }); }
+    else if (o.hair === 'buzz') g += '<path d="M158.5 112 C159 100 187 100 187.5 112 C182 106 164 106 158.5 112 Z" fill="' + H + '" opacity=".85"/>';
+    g += '<path d="M165 119 q3 2.2 6 0 M176 119 q3 2.2 6 0" stroke="#3d2b24" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+    if (fem) g += '<path d="M164.5 119 l-2 -1.5 M182.5 119 l2 -1.5" stroke="#3d2b24" stroke-width="1.2" stroke-linecap="round"/>';
+    g += '<path d="M170 126 q3 1.6 6 0" stroke="#8a4f3c" stroke-width="1.4" fill="none" stroke-linecap="round"/>';
+    if (o.glasses === 'yes') g += '<circle cx="168" cy="119" r="4.8" fill="rgba(255,255,255,.18)" stroke="#2a2024" stroke-width="1.3"/><circle cx="179" cy="119" r="4.8" fill="rgba(255,255,255,.18)" stroke="#2a2024" stroke-width="1.3"/><path d="M172.8 118.5 h1.4" stroke="#2a2024" stroke-width="1.3"/>';
+    // hat
+    if (o.hat === 'beanie') g += '<path d="M156.5 112 C156 92 190 92 189.5 112 Z" fill="' + C + '"/><rect x="155.5" y="107" width="35" height="7" rx="3.5" fill="' + shade(C, .8) + '"/><circle cx="173" cy="92" r="4" fill="' + shade(C, 1.25) + '"/>';
+    else if (o.hat === 'cap') g += '<path d="M157.5 110 C157.5 94 188.5 94 188.5 110 Z" fill="' + C + '"/><ellipse cx="173" cy="110.5" rx="19" ry="3.6" fill="' + shade(C, .78) + '"/>';
+    else if (o.hat === 'sunhat') g += '<ellipse cx="173" cy="107" rx="29" ry="6" fill="' + C + '"/><path d="M160 107 C160 92 186 92 186 107 Z" fill="' + C + '"/><rect x="160" y="101" width="26" height="4" rx="2" fill="' + shade(C, .75) + '"/>';
+    else if (o.hat === 'bow') g += '<path d="M184 103 l-7 -5 v10 Z M184 103 l7 -5 v10 Z" fill="' + C + '"/><circle cx="184" cy="103" r="2.3" fill="' + shade(C, .8) + '"/>';
+    // arms and sleeves
+    const sleeve = o.top === 'sweater' || o.top === 'hoodie';
+    g += '<path d="M156 142 C148 152 150 166 160 168 M190 142 C198 152 196 166 186 168" stroke="' + (sleeve ? T : S) + '" stroke-width="9" fill="none" stroke-linecap="round"/>';
+    if (o.top === 'tee') g += '<path d="M157 140 C153 145 152 149 152 152 M189 140 C193 145 194 149 194 152" stroke="' + T + '" stroke-width="10" fill="none" stroke-linecap="round"/>';
+    // the book in their hands
+    g += '<g id="rr-book" role="button" tabindex="0" aria-label="Your book"><title>Your book</title><rect x="150" y="130" width="46" height="52" fill="transparent"/>'
+      + '<rect x="158" y="136" width="30" height="40" rx="2" fill="#b8475d"/><rect x="158" y="136" width="4" height="40" fill="rgba(0,0,0,.25)"/>'
+      + '<image id="rr-cov" x="158" y="136" width="30" height="40" preserveAspectRatio="xMidYMid slice"/>'
+      + '<rect class="rr-ring" x="158" y="136" width="30" height="40" rx="2" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1"/></g>';
+    g += '<circle cx="160" cy="166" r="4.5" fill="' + S + '"/><circle cx="186" cy="166" r="4.5" fill="' + S + '"/>';
+    return g;
+  }
+  function paintReader() { const el = $('rr'); if (el) { el.innerHTML = readerSvg(readerOf()); paintRoomBook(); } }
+  function paintStyle() {
+    const o = readerOf();
+    const chips = k => RD_OPT[k].map(x => '<button type="button" class="rp-chip' + (o[k] === x[0] ? ' on' : '') + '" data-rk="' + k + '" data-rv="' + x[0] + '" aria-pressed="' + (o[k] === x[0]) + '">' + x[1] + '</button>').join('');
+    const sw = (k, list, name) => list.map(c => '<button type="button" class="rp-sw' + (o[k] === c ? ' on' : '') + '" data-rk="' + k + '" data-rv="' + c + '" style="background:' + c + '" aria-label="' + name + ' color" aria-pressed="' + (o[k] === c) + '"></button>').join('');
+    const row = (label, inner, hide) => '<div class="rp-row"' + (hide ? ' hidden' : '') + '><span>' + label + '</span>' + inner + '</div>';
+    $('rp-style').innerHTML = row('Reader', chips('who')) + row('Skin', sw('skin', RD_SKIN, 'Skin'))
+      + row('Hair', chips('hair')) + row('', sw('hairC', RD_HAIR, 'Hair'), o.hair === 'bald')
+      + row('Top', chips('top')) + row('', sw('topC', RD_CLOTH, o.top === 'dress' ? 'Dress' : 'Top'))
+      + row('Bottom', chips('bot'), o.top === 'dress') + row('', sw('botC', RD_CLOTH, 'Bottom'), o.top === 'dress')
+      + row('Shoes', chips('shoe')) + row('', sw('shoeC', RD_CLOTH, 'Shoe'))
+      + row('Hat', chips('hat')) + row('', sw('hatC', RD_CLOTH, 'Hat'), o.hat === 'none')
+      + row('Glasses', chips('glasses'));
+  }
+  $('rp-style').addEventListener('click', e => {
+    const t = e.target.closest('[data-rk]'); if (!t) return;
+    const k = t.dataset.rk, v = t.dataset.rv, o = readerOf();
+    o[k] = v;
+    if (k === 'who' && v === 'f' && (o.hair === 'short' || o.hair === 'buzz')) o.hair = 'long';
+    if (k === 'who' && v === 'm' && o.hair === 'long') o.hair = 'short';
+    roomPref.reader = o; saveRoomPref(); paintReader(); paintStyle();
+  });
   function timeLog() { try { const t = JSON.parse(localStorage.getItem(KEY + '.time')); return Array.isArray(t) ? t : []; } catch (e) { return []; } }
   // reading-room time for one book: sessions saved with its id, or with its title from before it had one
   function bookTime(b) {
@@ -4129,13 +4268,13 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     $('room-time').textContent = fmtClock(sec);
     $('room-start').hidden = !!run; $('room-end').hidden = !run;
     const t = timeTotals();
-    $('room-stats').textContent = run ? 'Reading now… Today so far: ' + fmtMin(t.today + sec) : (t.n ? 'Today: ' + fmtMin(t.today) + ' · This week: ' + fmtMin(t.week) : 'Tap Start to time your reading.');
+    $('room-stats').textContent = run ? 'Reading now… Today so far: ' + fmtMin(t.today + sec) : (t.n ? 'Today: ' + fmtMin(t.today) + ' · This week: ' + fmtMin(t.week) : 'Tap Start when you begin. Read 5 minutes for a pet treat.');
   }
   function heroTimer() { const tb = $('tab-room'); if (tb) { tb.classList.toggle('run', !!roomPref.run); $('tab-room-l').textContent = roomPref.run ? fmtMin((Date.now() - roomPref.run) / 1000) : 'Room'; tb.setAttribute('aria-label', roomPref.run ? 'Reading room, timer running' : 'Reading room'); } const b = $('room-open'); if (!b) return; b.innerHTML = roomPref.run ? '<span aria-hidden="true">⏱️</span> Reading · ' + fmtMin((Date.now() - roomPref.run) / 1000) : '<span aria-hidden="true">🛋️</span> Reading room'; }
   setInterval(heroTimer, 30000); heroTimer();
   function openRoom() { paintRoom(); paintAmb(); roomTime(); clearInterval(roomTick); roomTick = setInterval(roomTime, 1000); $('room').showModal(); startScene(roomPref.snd); if (roomPref.fire) startFire(); }
-  function closeRoom() { clearInterval(roomTick); stopAmb(); $('room').close(); heroTimer(); }
-  function startReading() { const r = roomBook(); roomPref.book = r ? r.id : ''; roomPref.run = Date.now(); saveRoomPref(); paintRoomBook(); roomTime(); heroTimer(); if (navigator.vibrate) navigator.vibrate(30); }
+  function closeRoom() { closeRoomPop(); clearInterval(roomTick); stopAmb(); $('room').close(); heroTimer(); }
+  function startReading() { const r = roomBook(); roomPref.book = r ? r.id : ''; roomPref.run = Date.now(); saveRoomPref(); paintRoomBook(); if (roomPopMode === 'books') closeRoomPop(); roomTime(); heroTimer(); if (navigator.vibrate) navigator.vibrate(30); }
   function endReading() {
     if (!roomPref.run) return;
     const sec = Math.floor((Date.now() - roomPref.run) / 1000), min = Math.floor(sec / 60);
@@ -4152,7 +4291,6 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     render();
     if (r) { openForm(r); $('cov-msg').textContent = 'You read ' + fmtMin(sec) + (sec >= 30 ? '. ' + r.title + ' total: ' + fmtMin(bookTime(r).s) : '') + '. Update your page, then Save.'; }
   }
-  $('room-pick').addEventListener('click', e => { const t = e.target.closest('[data-rb]'); if (!t || roomPref.run) return; roomPref.book = t.dataset.rb; saveRoomPref(); paintRoomBook(); });
   $('room-start').addEventListener('click', startReading);
   $('room-end').addEventListener('click', endReading);
   $('room-close').addEventListener('click', closeRoom);
@@ -4506,7 +4644,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 10:30 AM';
+  const APP_BUILD = 'Dec 17, 10:42 AM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
