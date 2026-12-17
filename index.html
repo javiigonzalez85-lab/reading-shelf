@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-16 living scenery day night sleigh -->
+<!-- build 2026-12-16 cubby signs with candles -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -450,6 +450,14 @@ main{max-width:1000px;margin:0 auto;padding:10px 16px 0}
 .cl{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 8px 0}
 .cl b{font:600 12px Inter,system-ui,sans-serif;color:#1d1a17;background:#efe7da;border-radius:2px;padding:2px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 2px rgba(0,0,0,.5)}
 .cl small{font-size:11px;color:#9a9188;white-space:nowrap}
+/* cubby signs: small black board with a candle */
+.cl b.sign{display:inline-flex;align-items:center;gap:7px;min-width:0;max-width:100%;background:linear-gradient(180deg,#2a2725,#161413);color:#f3ead8;font:italic 600 13px Fraunces,Georgia,serif;letter-spacing:.02em;border-radius:4px;padding:3px 8px 3px 9px;border:2px solid #6b4a31;box-shadow:0 2px 4px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.06);overflow:visible;text-shadow:0 0 1px rgba(255,255,255,.35)}
+.cl b.sign i{font-style:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cl .cdl{position:relative;flex:none;width:5px;height:10px;margin:4px 2px 0 0;border-radius:1px 1px 0 0;background:linear-gradient(90deg,#e8dbbd,#fff7e2 45%,#d6c49d)}
+.cl .cdl::before{content:"";position:absolute;left:50%;bottom:100%;width:6px;height:9px;margin-left:-3px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(circle at 50% 72%,#fffbe3 0,#ffd24d 42%,#ff8a1f 88%);transform-origin:50% 100%;animation:flick 1.7s ease-in-out infinite alternate}
+.cl .cdl::after{content:"";position:absolute;left:50%;bottom:4px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:radial-gradient(circle,rgba(255,196,90,.55),rgba(255,170,60,.18) 45%,transparent 70%);pointer-events:none}
+@keyframes flick{0%{transform:scale(1,1) rotate(-2deg)}45%{transform:scale(.9,1.12) rotate(2deg);opacity:.9}100%{transform:scale(1.06,.94) rotate(-1deg)}}
+@media (prefers-reduced-motion:reduce){.cl .cdl::before{animation:none}}
 .rows{--rh:132px;--bd:10px;flex:1;display:flex;flex-wrap:wrap;align-content:flex-start;padding:0 8px;column-gap:2px;min-height:calc(var(--rh) + var(--bd));background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--rh)),var(--board) calc(var(--rh)),var(--board) calc(var(--rh) + var(--bd) - 2px),#000 calc(var(--rh) + var(--bd) - 2px),#000 calc(var(--rh) + var(--bd)))}
 @media (max-width:420px){.rows{--rh:118px;padding:0 5px}}
 .sp{height:calc(var(--rh) + var(--bd));padding:0 0 var(--bd);display:flex;align-items:flex-end;background:none;border:0;cursor:pointer;font:inherit}
@@ -1292,7 +1300,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     if (!list.length) rows += '<div class="decor">' + (dk === 'none' ? '' : dk ? decSvg(dk) : PLANT) + '<span>' + esc(opts.empty || 'Empty for now') + '</span></div>';
     else if (dk && dk !== 'none' && DECOR[dk]) rows += '<div class="cdec" aria-hidden="true">' + decSvg(dk) + '</div>';
     const ci = cubLists.push({name, list}) - 1;
-    const label = list.length ? '<button type="button" class="cn" data-cub="' + ci + '" aria-label="See every book in ' + esc(name) + '"><b>' + esc(name) + '</b></button>' : '<b>' + esc(name) + '</b>';
+    const label = list.length ? '<button type="button" class="cn" data-cub="' + ci + '" aria-label="See every book in ' + esc(name) + '"><b class="sign"><i>' + esc(name) + '</i><span class="cdl" aria-hidden="true"></span></b></button>' : '<b class="sign"><i>' + esc(name) + '</i><span class="cdl" aria-hidden="true"></span></b>';
     return '<section class="cub"><div class="cl">' + label + '<small>' + esc(count) + '</small></div><div class="rows">' + rows + '</div></section>';
   }
 
@@ -1360,7 +1368,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       const done = list.filter(b => b.status === 'read').length;
       html += cubby(c.name, done + ' of ' + list.length + ' read', list, {add: 'coll', coll: c.name, spine: b => ({num: b.seriesNo ? String(b.seriesNo) : '', readDot: true})});
     });
-    html += '<section class="cub"><div class="cl"><b>New collection</b><small></small></div><div class="rows"><button class="sp addsp" data-add="coll" aria-label="Start a new collection"><span class="bk">+</span></button><div class="decor"><span>Start a cubby for a series, like ACOTAR</span></div></div></section>';
+    html += '<section class="cub"><div class="cl"><b class="sign"><i>New collection</i><span class="cdl" aria-hidden="true"></span></b><small></small></div><div class="rows"><button class="sp addsp" data-add="coll" aria-label="Start a new collection"><span class="bk">+</span></button><div class="decor"><span>Start a cubby for a series, like ACOTAR</span></div></div></section>';
     $('grid').innerHTML = html;
     renderFilterBar();
 
@@ -3328,7 +3336,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 16, 10:30 PM';
+  const APP_BUILD = 'Dec 16, 10:40 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
