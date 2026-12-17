@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-17 smaller board back on bookcase, smaller currently reading -->
+<!-- build 2026-12-17 board beside currently reading, chips below board -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -118,6 +118,20 @@ body.offcase .refresh-btn.gear-btn{right:60px}
 .hero .apps{margin-top:0}
 .hero .apps button{flex:1 1 140px;background:var(--case);color:#fff;padding:10px 12px}
 /* compact board and currently reading */
+.nowrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.nowrow .wboard.sm{margin:0 0 10px;padding:8px 9px 9px;border-width:5px;min-width:0}
+.nowrow .wboard.sm .wcols{grid-template-columns:1fr;gap:6px}
+.nowrow .wboard.sm h3{font-size:14px;margin:0 0 2px}
+.nowrow .wboard.sm li button{font-size:12px}
+.nowrow .wboard.sm .wb{font-size:15px}
+.nowrow .wboard.sm .stamps{display:none}
+.nowrow .now{min-width:0}
+.nowrow .now .nb{flex-direction:column;gap:6px}
+.nowrow .now .ncov{width:60px}
+.hero .nowrow .apps button{flex:1 1 0;min-width:0;font-size:0;padding:7px 4px;justify-content:center}
+.hero .nowrow .apps button span{font-size:16px}
+.hero .nowrow .apps #room-open{flex-basis:100%;font-size:11px}
+.hero .nowrow .apps #room-open span{font-size:13px}
 .wboard.sm{padding:8px 12px 10px;border-width:6px;margin-bottom:12px}
 .wboard.sm:after{bottom:-11px;height:4px}
 .wboard.sm h3{font-size:16px;margin:0 0 4px}
@@ -151,10 +165,10 @@ body.offcase .refresh-btn.gear-btn{right:60px}
     <div class="hello" id="greet">Hello</div>
     <h1 id="shelf-name" title="Tap to rename your shelf"><span id="shelf-title">My Reading Shelf</span><span class="pen" aria-hidden="true">✎</span></h1>
     <div class="hgrid">
-      <section class="now" aria-label="Currently reading">
+      <div class="nowrow"><section class="now" aria-label="Currently reading">
         <div id="now-body"></div>
-        <div class="apps"><button type="button" data-app="kindle"><span aria-hidden="true">📖</span> Keep reading in Kindle</button><button type="button" data-app="audible"><span aria-hidden="true">🎧</span> Keep listening in Audible</button><button type="button" id="room-open"><span aria-hidden="true">🛋️</span> Reading room</button></div>
-      </section>
+        <div class="apps"><button type="button" data-app="kindle" aria-label="Keep reading in Kindle" title="Kindle"><span aria-hidden="true">📖</span> Keep reading in Kindle</button><button type="button" data-app="audible" aria-label="Keep listening in Audible" title="Audible"><span aria-hidden="true">🎧</span> Keep listening in Audible</button><button type="button" id="room-open"><span aria-hidden="true">🛋️</span> Reading room</button></div>
+      </section><div class="wboard sm" id="wboard"></div></div>
       <section class="side">
         <div class="stats">
           <div class="stat"><span class="si" aria-hidden="true">📖</span><b id="st-reading">0</b><small>reading now</small></div>
@@ -652,7 +666,6 @@ details.more[open] summary{margin-bottom:10px}
 <main>
   <div class="view" id="v-case">
     <div class="ffbar" id="ffbar"></div>
-    <div class="wboard sm" id="wboard"></div>
     <div class="top" id="top"></div>
     <div class="garland" id="garland" aria-hidden="true"></div>
     <div class="case"><div class="grid" id="grid"></div><div id="pet" class="petw" role="button" tabindex="0" aria-label="Reading buddy. Tap to feed and play."><div class="bubble"></div><div class="pbody"></div></div><div id="pet2" class="petw hide" role="button" tabindex="0" aria-label="Second reading buddy"><div class="bubble"></div><div class="pbody"></div></div></div>
@@ -1436,7 +1449,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const next = L.find(x => !x[3]);
     el.innerHTML = '<div class="wcols"><div><h3>' + MONTHS[nowD.getMonth()] + ' challenge ' + ch[0] + '</h3><div class="wl">' + (doneN === 3 ? 'All done, stamp earned! 🏅' : doneN + ' of 3 done') + '</div><ul>'
       + ch[1].map((q, i) => { const b = cc[i] && find(cc[i]); return '<li class="' + (b ? 'ok' : '') + '"><button type="button" data-ch="' + i + '"><i>' + (b ? '✓' : '') + '</i><span>' + esc(q) + (b ? ' · ' + esc(b.title) : '') + '</span></button></li>'; }).join('')
-      + '</ul></div><div><h3>Badges · ' + got.length + ' of ' + L.length + '</h3><div class="wb">' + L.map(x => '<span class="' + (x[3] ? '' : 'lock') + '" title="' + esc(x[1] + ': ' + x[2]) + '">' + x[0] + '</span>').join('') + '</div>'
+      + '</ul></div><div><h3>Badges · ' + got.length + ' of ' + L.length + '</h3><div class="wb">' + (got.length ? got.map(x => '<span title="' + esc(x[1] + ': ' + x[2]) + '">' + x[0] + '</span>').join('') : '<small class="wn">None yet</small>') + '</div>'
       + '<div class="stamps">' + CHAL.map((c, i) => { const k = nowD.getFullYear() + '-' + String(i + 1).padStart(2, '0'); return '<span class="' + (chalDone(k) ? 'got' : '') + '" title="' + MONTHS[i] + '">' + c[0] + '</span>'; }).join('') + '</div>'
       + (next ? '<div class="wn">Next up: ' + esc(next[1]) + ', ' + esc(next[2].charAt(0).toLowerCase() + next[2].slice(1)) + '</div>' : '<div class="wn">Every badge earned!</div>') + '</div></div>';
   }
@@ -3606,7 +3619,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 7:55 AM';
+  const APP_BUILD = 'Dec 17, 8:00 AM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
