@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-17 board beside currently reading, chips below board -->
+<!-- build 2026-12-17 next year's reading goal in December -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -554,6 +554,7 @@ main{max-width:1000px;margin:0 auto;padding:10px 16px 0}
 .gbar{height:12px;border-radius:999px;background:rgba(0,0,0,.1);overflow:hidden;margin-top:6px}
 .gbar i{display:block;height:100%;background:linear-gradient(90deg,#b8475d,#e0a526);border-radius:999px;transition:width .6s}
 .glbl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px}
+.gnext{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(127,127,127,.35);font-size:13px}
 .glbl button{font:500 13px Inter,system-ui,sans-serif;color:var(--ink);background:rgba(0,0,0,.07);border:0;border-radius:999px;padding:6px 12px;cursor:pointer}
 .pg{position:absolute;z-index:2;left:-2px;right:-2px;height:3px;background:#e0a526;box-shadow:0 0 0 1px rgba(0,0,0,.55)}
 .pg::after{content:"";position:absolute;right:-1px;top:3px;width:5px;height:9px;background:#e0a526;clip-path:polygon(0 0,100% 0,100% 100%,50% 70%,0 100%)}
@@ -1572,6 +1573,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     $('goalbox').innerHTML = g
       ? '<div class="glbl"><span><b>' + readYear + ' of ' + g + '</b> books in ' + year + (readYear >= g ? ' · goal reached!' : '') + '</span><button type="button" id="goal-btn">Change goal</button></div><div class="gbar" role="progressbar" aria-valuemin="0" aria-valuemax="' + g + '" aria-valuenow="' + readYear + '"><i style="width:' + Math.min(100, readYear / g * 100) + '%"></i></div>'
       : '<div class="glbl"><span style="color:var(--muted)">How many books will you read in ' + year + '?</span><button type="button" id="goal-btn">Set a reading goal</button></div>';
+    if (new Date().getMonth() === 11) { const ny = +year + 1, gn = goals[ny]; $('goalbox').insertAdjacentHTML('beforeend', '<div class="glbl gnext"><span>' + (gn ? '<b>' + gn + ' books</b> planned for ' + ny : '<span style="color:var(--muted)">Ready to plan ' + ny + '?</span>') + '</span><button type="button" id="goal-next">' + (gn ? 'Change ' + ny + ' goal' : 'Set ' + ny + ' goal') + '</button></div>'); }
     renderYear();
     renderJournal();
     setTimeout(badgeCheck, 0);
@@ -2179,22 +2181,23 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   document.addEventListener('animationend', e => { const sp = e.target.closest && e.target.closest('.sp'); if (sp) sp.classList.remove('brush'); });
 
   // ---- reading goal ----
-  function goalBtn() {
-    const y = String(new Date().getFullYear());
+  let goalY = '';
+  function goalBtn(next) {
+    const y = String(new Date().getFullYear() + (next ? 1 : 0)); goalY = y;
     $('goal-h').textContent = 'Reading goal for ' + y;
     $('goal-form').n.value = goals[y] || '';
     $('goal-rm').hidden = !goals[y];
     $('goal-dlg').showModal();
   }
-  document.addEventListener('click', e => { if (e.target.closest('#goal-btn')) goalBtn(); });
+  document.addEventListener('click', e => { if (e.target.closest('#goal-btn')) goalBtn(); else if (e.target.closest('#goal-next')) goalBtn(true); });
   $('goal-form').addEventListener('submit', e => {
     e.preventDefault();
     const n = Math.round(+e.target.n.value);
-    if (n > 0) { goals[String(new Date().getFullYear())] = n; saveGoals(); }
+    if (n > 0) { goals[goalY || String(new Date().getFullYear())] = n; saveGoals(); }
     $('goal-dlg').close(); render();
   });
   $('goal-cancel').addEventListener('click', () => $('goal-dlg').close());
-  $('goal-rm').addEventListener('click', () => { delete goals[String(new Date().getFullYear())]; saveGoals(); $('goal-dlg').close(); render(); });
+  $('goal-rm').addEventListener('click', () => { delete goals[goalY || String(new Date().getFullYear())]; saveGoals(); $('goal-dlg').close(); render(); });
 
   // ---- celebration ----
   let toastT = 0;
@@ -3619,7 +3622,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 8:00 AM';
+  const APP_BUILD = 'Dec 17, 8:05 AM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
