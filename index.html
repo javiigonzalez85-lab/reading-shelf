@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-17 real twinkling sparkles on new books -->
+<!-- build 2026-12-17 every scenery theme follows the real weather -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -371,10 +371,10 @@ nav .new svg{width:30px;height:30px;padding:12px;box-sizing:content-box;backgrou
 .tw{animation:twinkle 3s ease-in-out infinite alternate}
 @keyframes twinkle{from{opacity:.25}to{opacity:1}}
 :root.has-scene[data-season][data-tod="night"] #sky{opacity:1}
-:root[data-season][data-tod="night"] .nveil{opacity:.55}
-:root[data-season][data-tod="dusk"] .nveil{opacity:.28}
-:root[data-season][data-tod="night"] .win,:root[data-season][data-tod="dusk"] .win{fill:#ffd76a}
-:root[data-season][data-tod="night"] .cloud{opacity:.25}
+:root[data-tod="night"] .nveil{opacity:.55}
+:root[data-tod="dusk"] .nveil{opacity:.28}
+:root[data-tod="night"] .win,:root[data-tod="dusk"] .win{fill:#ffd76a}
+:root[data-tod="night"] .cloud{opacity:.25}
 :root[data-season][data-tod="dusk"] body{background:linear-gradient(180deg,color-mix(in srgb,#f2a56b 35%,var(--wall)) 0,var(--wall) 420px)}
 :root[data-season="winter"][data-tod="night"]{--wall:#18233a;--ink:#eef3fa;--muted:#a9b6c7;color-scheme:dark}
 :root[data-season="spring"][data-tod="night"]{--wall:#251f35;--ink:#f6eef3;--muted:#c4b2c0;color-scheme:dark}
@@ -822,7 +822,19 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 /* weather by the window */
 #wx{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;opacity:0;transition:opacity 1.5s}
 :root.wx-on #wx{opacity:1}
-:root.wx-on #season-fx{display:none}
+:root.wx-on:is([data-wx="rain"],[data-wx="snow"],[data-wx="storm"],[data-wx="fog"]) #season-fx{display:none}
+/* every scenery theme follows the real weather */
+.wveil,.wsnow,.bsun{opacity:0;transition:opacity 2s}
+:root.wx-on[data-wx="cloudy"] .wveil{opacity:.2}
+:root.wx-on[data-wx="rain"] .wveil{opacity:.32}
+:root.wx-on[data-wx="storm"] .wveil{opacity:.45}
+:root.wx-on[data-wx="fog"] .wveil{opacity:.3;fill:#d9dde2}
+:root.wx-on[data-wx="snow"] .wveil{opacity:.12;fill:#dfe6ee}
+:root.wx-on[data-wx="snow"] .wsnow{opacity:.95}
+:root.wx-on[data-wx="clear"]:not([data-tod="night"]) .bsun,:root.wx-on[data-wx="partly"]:not([data-tod="night"]) .bsun{opacity:1}
+:root.wx-on[data-tod="dusk"] .bsun g,:root.wx-on[data-tod="dusk"] .bsun circle{fill:#ff9d5c}
+:root.wx-on.has-scene[data-season][data-tod="night"]:is([data-wx="cloudy"],[data-wx="rain"],[data-wx="storm"],[data-wx="fog"],[data-wx="snow"]) #sky{opacity:.2}
+:root.wx-on:is([data-wx="rain"],[data-wx="storm"],[data-wx="fog"]):not([data-tod="night"]) body{background:linear-gradient(180deg,color-mix(in srgb,#7d8896 30%,var(--wall)) 0,var(--wall) 420px)}
 #wx i{position:absolute;top:-40px;font-style:normal}
 #wx .rd{width:1.5px;height:22px;background:linear-gradient(transparent,rgba(170,200,235,.75));animation:rain .7s linear infinite}
 #wx .sf{color:#fff;opacity:.9;animation:fall linear infinite;text-shadow:0 0 3px rgba(0,0,0,.2)}
@@ -2383,6 +2395,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   function paintWx() {
     const k = wx.on && wx.now ? wxKind(wx.now.code) : '', el = $('wx');
     document.documentElement.classList.toggle('wx-on', !!k && sceneOn !== false);
+    if (k) document.documentElement.setAttribute('data-wx', k); else document.documentElement.removeAttribute('data-wx');
     let h = '';
     const R = rnd(7), n = (a, f) => Array.from({length: a}, (_, i) => f(i)).join('');
     if (k === 'rain' || k === 'storm') h += n(70, () => '<i class="rd" style="left:' + (R() * 105).toFixed(1) + '%;animation-delay:-' + (R() * 1).toFixed(2) + 's;animation-duration:' + (0.55 + R() * 0.35).toFixed(2) + 's"></i>');
@@ -3002,7 +3015,9 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     S.band(r).forEach(([x, k, s], i) => { const xx = Math.round(x), yy = H - 22 - (i % 2) * 8, ss = +s.toFixed(2);
       if (k === 'cabin') { const c = SC.cabin(xx, yy, ss); g += c[0]; wins += c[1]; return; }
       const it = sceneItem(k, xx, yy, ss); g += SWAY[k] ? '<g class="sw" style="animation-delay:-' + (i * 1.3).toFixed(1) + 's">' + it + '</g>' : it; });
-    g += '<rect class="nveil" width="' + W + '" height="' + H + '" fill="#0b1630"/>' + wins;
+    g += '<path class="wsnow" d="M0 ' + (H - 16) + ' Q150 ' + (H - 26) + ' 300 ' + (H - 17) + ' T600 ' + (H - 15) + ' T900 ' + (H - 18) + ' T1200 ' + (H - 15) + ' V' + H + ' H0Z" fill="#f4f8fc"/>'
+      + '<rect class="wveil" width="' + W + '" height="' + H + '" fill="#5d6876"/><rect class="nveil" width="' + W + '" height="' + H + '" fill="#0b1630"/>' + wins;
+    g = '<g class="bsun"><circle cx="150" cy="34" r="30" fill="#ffe7a0" opacity=".35"/><circle cx="150" cy="34" r="17" fill="#ffd25e"/></g>' + g;
     if (S.moon) g = '<circle cx="1040" cy="34" r="22" fill="#f6e7b0"/><circle cx="1050" cy="28" r="20" style="fill:var(--wall)"/>' + g;
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMax slice">' + g + '</svg>';
   }
@@ -3010,7 +3025,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const S = BGSC[sn], W = 300, H = 520, it = S.side;
     let g = '<path d="M0 ' + (H - 70) + ' Q150 ' + (H - 110) + ' 300 ' + (H - 80) + ' V' + H + ' H0Z" fill="' + S.g[1] + '"/><path d="M0 ' + (H - 36) + ' Q160 ' + (H - 60) + ' 300 ' + (H - 40) + ' V' + H + ' H0Z" fill="' + S.g[0] + '"/>';
     const sw = (k, h, d) => SWAY[k] ? '<g class="sw" style="animation-delay:-' + d + 's">' + h + '</g>' : h;
-    g += sw(it[0], sceneItem(it[0], 90, H - 70, 1.7), 1) + sw(it[1], sceneItem(it[1], 210, H - 56, 1.2), 3) + sceneItem(it[2], 150, H - 26, 1.3) + '<rect class="nveil" width="' + W + '" height="' + H + '" fill="#0b1630"/>';
+    g += sw(it[0], sceneItem(it[0], 90, H - 70, 1.7), 1) + sw(it[1], sceneItem(it[1], 210, H - 56, 1.2), 3) + sceneItem(it[2], 150, H - 26, 1.3) + '<path class="wsnow" d="M0 ' + (H - 30) + ' Q160 ' + (H - 52) + ' 300 ' + (H - 34) + ' V' + H + ' H0Z" fill="#f4f8fc"/><rect class="wveil" width="' + W + '" height="' + H + '" fill="#5d6876"/><rect class="nveil" width="' + W + '" height="' + H + '" fill="#0b1630"/>';
     if (S.moon && flip) g = '<circle cx="200" cy="80" r="34" fill="#f6e7b0"/><circle cx="214" cy="70" r="31" style="fill:var(--wall)"/>' + g;
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMax meet"' + (flip ? ' style="transform:scaleX(-1)"' : '') + '>' + g + '</svg>';
   }
@@ -4029,7 +4044,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 8:52 AM';
+  const APP_BUILD = 'Dec 17, 9:00 AM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
