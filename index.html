@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-17 buddy read shown on the pulled-out book's page -->
+<!-- build 2026-12-17 buddy read links to her own copy of the book -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -2517,7 +2517,23 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   const rid = n => { const a = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789', u = new Uint8Array(n); crypto.getRandomValues(u); return [...u].map(x => a[x % a.length]).join(''); };
   const saveBud = () => { try { localStorage.setItem(KEY + '.buddy', JSON.stringify(bud)); } catch (e) {} };
   if (!bud.me) { bud.me = rid(10); saveBud(); }
-  const buddyFor = id => Object.keys(bud.reads).find(c => bud.reads[c].bookId === id) || '';
+  // a buddy read belongs to her copy of the book: by id, or else by title (and author when both have one)
+  const normBT = t => String(t || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/^(the|a|an) /, '').replace(/\s+/g, ' ').trim();
+  const sameBook = (b, r) => !!b && !!r && normBT(b.title) && normBT(b.title) === normBT(r.title) && (!b.author || !r.author || normBT(b.author) === normBT(r.author));
+  const buddyFor = id => {
+    const c = Object.keys(bud.reads).find(k => bud.reads[k].bookId === id); if (c) return c;
+    const b = find(id); if (!b) return '';
+    const m = Object.keys(bud.reads).find(k => { const r = bud.reads[k]; return (!r.bookId || !find(r.bookId)) && sameBook(b, r); });
+    if (m) { bud.reads[m].bookId = b.id; saveBud(); }
+    return m || '';
+  };
+  // fill in the title of buddy reads she joined from a link, so her own copy finds them
+  async function linkBuddies() {
+    const open = Object.keys(bud.reads).filter(k => !bud.reads[k].title);
+    for (const k of open) { try { const d = await rpc('buddy_get', {p_code: k}); if (d) { bud.reads[k].title = d.title || ''; bud.reads[k].author = d.author || ''; saveBud(); } } catch (e) {} }
+    if (open.length && obBook && $('ob').open) paintObBud(obBook);
+  }
+  setTimeout(linkBuddies, 2500);
   async function rpc(fn, args) {
     const r = await fetch(SB_URL + '/rest/v1/rpc/' + fn, {method: 'POST', headers: {apikey: SB_KEY, 'Content-Type': 'application/json'}, body: JSON.stringify(args)});
     if (r.status === 404) throw new Error('setup');
@@ -2546,7 +2562,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       + (budNote ? '<div class="bud-msg">' + esc(budNote) + '</div>' : '');
   }
   async function budLoad() {
-    try { budData = await rpc('buddy_get', {p_code: budCode}); if (!budData) budNote = 'This buddy read wasn\'t found.'; else budNote = ''; }
+    try { budData = await rpc('buddy_get', {p_code: budCode}); if (!budData) budNote = 'This buddy read wasn\'t found.'; else { budNote = ''; const r = bud.reads[budCode]; if (r && !r.title) { r.title = budData.title || ''; r.author = budData.author || ''; const mine = books.find(b => sameBook(b, r)); if (mine && !r.bookId) r.bookId = mine.id; saveBud(); } } }
     catch (e) { budNote = e.message === 'setup' ? 'Buddy reads aren\'t switched on for this shelf yet.' : 'Couldn\'t reach the buddy read just now.'; }
     paintBud();
   }
@@ -4086,7 +4102,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 9:05 AM';
+  const APP_BUILD = 'Dec 17, 9:10 AM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
