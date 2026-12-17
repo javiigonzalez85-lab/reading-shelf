@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-16 standalone/series choice, two jars -->
+<!-- build 2026-12-16 series cubbies show owned or read books only -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1387,7 +1387,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const dnf = books.filter(b => b.status === 'dnf');
     put(dnf, cubby('DNF', dnf.length || '', dnf, {add: 'dnf', empty: 'Books you stopped reading'}));
     cols.forEach(c => {
-      const list = c.books.slice().sort((a, b) => (+a.seriesNo || 999) - (+b.seriesNo || 999) || a.title.localeCompare(b.title));
+      const list = c.books.filter(b => b.physical || b.digital || b.audio || b.status === 'none' || b.status === 'read' || b.status === 'reading' || b.status === 'dnf').sort((a, b) => (+a.seriesNo || 999) - (+b.seriesNo || 999) || a.title.localeCompare(b.title));
+      if (!list.length) return;
       const done = list.filter(b => b.status === 'read').length;
       const tot = seriesTotal(c.name), cfull = tot > 0 && list.length >= tot;
       put(list, cubby(c.name, done + ' of ' + (tot > list.length ? tot : list.length) + ' read' + (cfull ? ' · complete' : ''), list, {add: cfull ? '' : 'coll', coll: c.name, spine: b => ({num: b.seriesNo ? String(b.seriesNo) : '', readDot: true})}));
@@ -3381,7 +3382,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 16, 11:45 PM';
+  const APP_BUILD = 'Dec 16, 11:50 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
