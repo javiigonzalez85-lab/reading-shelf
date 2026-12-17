@@ -759,6 +759,8 @@ details.more[open] summary{margin-bottom:10px}
 .lentt{position:absolute;z-index:2;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-90deg);background:#c9773e;color:#fff;font:700 8px/1 Inter,system-ui,sans-serif;padding:3px 4px;border-radius:3px;letter-spacing:.06em;white-space:nowrap}
 .olent{font-size:13px;margin:6px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .olent button{font:500 12px Inter,system-ui,sans-serif;border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:4px 10px;cursor:pointer}
+.set-pair{display:flex;gap:6px;align-items:stretch}.set-pair>.set-row{flex:1;min-width:0}.guide-btn{flex:none;border:0;border-radius:14px;padding:0 12px;background:color-mix(in srgb,var(--cardink) 6%,transparent);color:var(--cardink);font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+#guide-body h3{margin:6px 0 0;font-size:15px}#guide-body ul{margin:4px 0;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:14px}
 .kd-guide{border:1px solid var(--line);border-radius:10px;padding:6px 10px}.kd-guide summary{cursor:pointer;font-weight:600}.kd-guide ol{margin:6px 0 4px;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:14px}
 .gr-list{max-height:40vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px 10px}
 .gr-list>div{padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.gr-list>div:last-child{border-bottom:0}
@@ -883,8 +885,8 @@ details.more[open] summary{margin-bottom:10px}
   <button type="button" class="set-row" id="sync-btn" hidden>☁️ Turn on sync</button>
   <p class="hint" id="set-sync-v" style="margin:0 4px"></p>
   <button type="button" class="set-row" id="export"><span>⬇️</span><b>Download backup<small>Save a copy of everything to this device</small></b></button>
-  <label class="set-row"><span>📗</span><b>Import from Goodreads<small>Add books from a Goodreads library export file (.csv). You see a preview first.</small></b><input type="file" id="gr-file" accept=".csv,text/csv,text/comma-separated-values" hidden></label>
-  <button type="button" class="set-row" id="kd-open"><span>📱</span><b>Import from Kindle<small>Add your Kindle books from a Kindle library list or Amazon’s data download. A short guide shows you how to get the file.</small></b></button>
+<div class="set-pair"><label class="set-row"><span>📗</span><b>Import from Goodreads<small>Add books from a Goodreads library export file (.csv). You see a preview first.</small></b><input type="file" id="gr-file" accept=".csv,text/csv,text/comma-separated-values" hidden></label><button type="button" class="guide-btn" data-guide="gr" aria-label="Goodreads import guide">Guide</button></div>
+  <div class="set-pair"><button type="button" class="set-row" id="kd-open"><span>📱</span><b>Import from Kindle<small>Add your Kindle books from a Kindle library list or Amazon’s data download. A short guide shows you how to get the file.</small></b></button><button type="button" class="guide-btn" data-guide="kd" aria-label="Kindle import guide">Guide</button></div>
   <label class="set-row"><span>🖼️</span><b>Restore covers from backup<small>Copies only the covers and spine photos from a backup file. Everything else you changed since stays as it is.</small></b><input type="file" id="import-covers" hidden></label>
   <label class="set-row"><span>⬆️</span><b>Restore backup<small>Puts back everything from a backup file. Changes made after that backup are replaced.</small></b><input type="file" id="import" hidden></label>
   <div class="set-sec">Danger zone</div>
@@ -1358,6 +1360,11 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   <div class="dacts"><h2 style="margin:0">📗 Import from Goodreads</h2><button type="button" class="b" id="gr-close" style="margin-left:auto">Cancel</button></div>
   <div id="gr-body" style="display:flex;flex-direction:column;gap:8px"></div>
   <button type="button" class="b p" id="gr-add" hidden>Add books</button>
+</div></dialog>
+<dialog id="guide-dlg" aria-label="Import guide"><div class="lib-in">
+  <div class="dacts"><h2 style="margin:0" id="guide-h"></h2><button type="button" class="b" id="guide-close" style="margin-left:auto">Close</button></div>
+  <div id="guide-body" style="display:flex;flex-direction:column;gap:8px"></div>
+  <button type="button" class="b p" id="guide-go"></button>
 </div></dialog>
 <dialog id="kd-dlg" aria-label="Import from Kindle"><div class="lib-in">
   <div class="dacts"><h2 style="margin:0">📱 Import from Kindle</h2><button type="button" class="b" id="kd-close" style="margin-left:auto">Cancel</button></div>
@@ -1877,7 +1884,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     $('gr-body').innerHTML = '<p style="margin:0"><b>' + list.length + ' book' + (list.length === 1 ? '' : 's') + '</b> in the file. <b>' + grNew.length + '</b> ' + (grNew.length === 1 ? 'is' : 'are') + ' new' + (dup ? ', and ' + dup + ' already on this shelf will be skipped' : '') + '.</p>'
       + (parts.length ? '<p class="hint" style="margin:0">New books: ' + parts.join(', ') + '.</p>' : '')
       + (grNew.length ? '<div class="gr-list">' + grNew.slice(0, 60).map(g => '<div><b>' + esc(g.title) + '</b>' + (g.collection ? ' <small>' + esc(g.collection) + (g.seriesNo ? ' #' + g.seriesNo : '') + '</small>' : '') + '<small>' + esc(g.author || '') + ' · ' + ST[g.status] + (g.rating ? ' · ' + g.rating + '★' : '') + (g.owned ? ' · owned' : '') + '</small></div>').join('') + (grNew.length > 60 ? '<div><small>and ' + (grNew.length - 60) + ' more</small></div>' : '') + '</div>' : '<p class="hint" style="margin:0">Nothing new to add.</p>')
-      + '<p class="hint" style="margin:0">Ratings, read dates, page counts, series and reviews come along. Covers don’t, but Settings, Find missing covers can look them up afterward.</p>';
+      + '<p class="hint" style="margin:0">Ratings, read dates, page counts, series and reviews come along. Covers are looked up by themselves right after you add the books.</p>';
     $('gr-add').textContent = 'Add ' + grNew.length + ' book' + (grNew.length === 1 ? '' : 's');
     $('gr-add').hidden = !grNew.length;
     $('gr-dlg').showModal();
@@ -1903,6 +1910,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     add.forEach(b => books.push(b)); grNew = [];
     save(add); $('gr-dlg').close();
     toast(add.length + ' book' + (add.length === 1 ? '' : 's') + ' added from Goodreads 📗');
+    importCovers('goodreads', 'Goodreads', false);
   });
   // ---- Kindle import: library lists (CSV, table) and Amazon data files (zip, CSV, JSON) ----
   let kdNew = [], kdHl = [], kdMatch = new Map();
@@ -2059,23 +2067,29 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     save([...ch], del);
     return del.length;
   }
-  // look up covers for Kindle books in the background, one at a time
-  let kdCoverRun = false;
-  async function kdCovers(quiet) {
-    if (kdCoverRun || !navigator.onLine) return; kdCoverRun = true;
+  // look up covers for imported books in the background, a few at a time
+  let impCoverRun = false, impCoverMore = [];
+  async function importCovers(src, label, quiet) {
+    if (impCoverRun) { const q = impCoverMore.find(x => x[0] === src); if (q) q[2] = q[2] && quiet; else impCoverMore.push([src, label, quiet]); return; }
+    if (!navigator.onLine) return; impCoverRun = true; gbOff = false;
     try {
-      const todo = books.filter(b => b.from === 'kindle' && !b.coverData && !b.coverUrl && !b.coverTried);
-      let n = 0;
-      for (let i = 0; i < todo.length; i++) {
-        if (!quiet) showSync('Finding covers for your Kindle books… ' + (i + 1) + ' of ' + todo.length);
-        let ok = false; try { ok = await autoCover(todo[i]); } catch (e) {}
-        if (ok) n++; else { const b = find(todo[i].id); if (b && !b.coverData && !b.coverUrl) { b.coverTried = true; persist([b]); } }
-      }
-      if (todo.length && !quiet) showSync('Found covers for ' + n + ' of ' + todo.length + ' Kindle books.' + (n < todo.length ? ' Add the rest with Find cover online or a photo.' : ''));
-      else if (n) render();
-    } finally { kdCoverRun = false; }
+      const todo = books.filter(b => b.from === src && !b.coverData && !b.coverUrl && !b.coverTried && !b.coverOff);
+      let n = 0, done = 0;
+      const one = async b0 => {
+        let ok = false; try { ok = await autoCover(b0); } catch (e) {}
+        if (ok) n++; else { const b = find(b0.id); if (b && !b.coverData && !b.coverUrl) { b.coverTried = true; persist([b]); } }
+        done++; if (!quiet) showSync('Finding covers for your ' + label + ' books… ' + done + ' of ' + todo.length);
+      };
+      for (let i = 0; i < todo.length; i += 3) await Promise.all(todo.slice(i, i + 3).map(one));
+      if (todo.length && !quiet) { const m = 'Found covers for ' + n + ' of ' + todo.length + ' ' + label + ' books.' + (n < todo.length ? ' For the rest, try Settings, Fix covers later, or add a photo.' : ''); showSync(m); toast(m, 8000); }
+      if (n) render();
+    } finally {
+      impCoverRun = false;
+      if (impCoverMore.length) { const a = impCoverMore.shift(); importCovers(a[0], a[1], a[2]); }
+    }
   }
-  setTimeout(() => { try { if (kdDedupe()) toast('Merged Kindle copies into books you already had 📱'); } catch (e) {} kdCovers(true); }, 2500);
+  const kdCovers = quiet => importCovers('kindle', 'Kindle', quiet);
+  setTimeout(() => { try { if (kdDedupe()) toast('Merged Kindle copies into books you already had 📱'); } catch (e) {} kdCovers(true); importCovers('goodreads', 'Goodreads', true); }, 2500);
   function kdShow(files, note) {
     const r = kdCollect(files);
     const key = b => grNorm(b.title) + '|' + grNorm(b.author);
@@ -2143,6 +2157,29 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     if (typeof renderJournal === 'function') renderJournal();
     if (add.length) kdCovers(false);
   });
+  // ---- import guides ----
+  const GUIDES = {
+    gr: ['📗 Goodreads import guide', 'Pick Goodreads file', () => '<details class="kd-guide" open><summary>How to get your Goodreads file</summary><ol>'
+      + '<li>The Goodreads app can’t export, so use a web browser. A computer is easiest. On a phone, open goodreads.com in the browser and switch to the desktop site.</li>'
+      + '<li>Sign in, open My Books, then Import and export. On a computer it’s near the bottom of the list on the left.</li>'
+      + '<li>Tap Export library. It can take a few minutes. Refresh the page until a link like “Your export from…” shows.</li>'
+      + '<li>Download that .csv file. Then in this app open Settings, Import from Goodreads, and pick the file. You see a preview before anything is added.</li></ol></details>'
+      + '<h3>What comes in</h3><ul><li>Title, author, and series with its number</li><li>Your shelf: read, reading now, to read, or did not finish</li><li>Ratings, reviews, read dates, page counts and owned copies</li><li>Covers, looked up by themselves right after you add the books</li></ul>'
+      + '<h3>If something goes wrong</h3><ul><li>“Doesn’t look like a Goodreads export”: pick the .csv from Export library as it downloaded, without opening and saving it in another app first.</li><li>Books already on your shelf are skipped, so importing twice won’t add doubles.</li><li>Some covers missing: open Settings and tap Fix covers, or add a photo in the book.</li><li>On a work or school Wi-Fi, cover sites can be blocked. Try again at home.</li></ul>'],
+    kd: ['📱 Kindle import guide', 'Pick Kindle file', () => [...document.querySelectorAll('#kd-start details.kd-guide')].map(d => d.outerHTML).join('')
+      + '<h3>What comes in</h3><ul><li>Titles and authors, and series when the file has them</li><li>Each book marked as on Kindle</li><li>Highlights, from Amazon’s data download or a My Clippings.txt</li><li>Covers, looked up by themselves right after you add the books</li></ul>'
+      + '<h3>If something goes wrong</h3><ul><li>File not recognized: use the CSV from the add-on, or the .zip from Amazon as it downloaded.</li><li>Books you already have are matched and marked as on Kindle, not added twice.</li><li>Some covers missing: open Settings and tap Fix covers, or add a photo in the book.</li><li>On a work or school Wi-Fi, cover sites can be blocked. Try again at home.</li></ul>']
+  };
+  let guideOn = '';
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('.guide-btn[data-guide]'); if (!b) return;
+    e.preventDefault(); guideOn = b.getAttribute('data-guide'); const g = GUIDES[guideOn]; if (!g) return;
+    const sd = $('set-dlg'); if (sd && sd.open) sd.close();
+    $('guide-h').textContent = g[0]; $('guide-body').innerHTML = g[2](); $('guide-go').textContent = g[1];
+    $('guide-dlg').showModal();
+  });
+  $('guide-close').addEventListener('click', () => $('guide-dlg').close());
+  $('guide-go').addEventListener('click', () => { $('guide-dlg').close(); if (guideOn === 'gr') $('gr-file').click(); else $('kd-open').click(); });
   // ---- framed quote on the wall ----
   let qfBookId = '';
   function frameBook() {
@@ -2518,7 +2555,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   // Covers live in the book itself (a photo, or a link to Open Library or Google Books). A link can stop loading,
   // and a cover can get lost, so each one is also copied into the phone's own picture store.
   // A cover that won't load shows the saved copy, and "Use last cover" or Find missing covers bring it back.
-  var coverBak = new Map(), coverDb = null, coverSaving = false;
+  var coverBak = new Map(), coverDb = null, coverSaving = false, coverSaveAgain = false;
   const cvKey = t => String(t || '').toLowerCase().split(/\s*[:(\[]/)[0].replace(/[^a-z0-9]+/g, ' ').trim();
   function coverOpenDb() {
     if (coverDb) return coverDb;
@@ -2546,7 +2583,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   }
   // copy covers that aren't saved yet, one at a time, in the background
   async function coverSaveAll() {
-    if (coverSaving) return; coverSaving = true;
+    if (coverSaving) { coverSaveAgain = true; return; } coverSaving = true; coverSaveAgain = false;
     try {
       for (const b of books.slice()) {
         const c = coverOf(b); if (!c || !coverSrc(c)) continue;
@@ -2556,7 +2593,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
         const data = navigator.onLine ? await coverCopy(c.url) : '';
         await coverPut({id: b.id, title: b.title, author: b.author || '', url: c.url, data, at: Date.now(), tries: data ? 0 : ((old && old.url === c.url && old.tries) || 0) + 1});
       }
-    } finally { coverSaving = false; }
+    } finally { coverSaving = false; if (coverSaveAgain) setTimeout(coverSaveAll, 500); }
   }
   // a cover link that won't load shows the saved copy instead
   document.addEventListener('error', e => {
@@ -3160,7 +3197,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     if (!editing) books.push(b);
     $('dlg').close();
     save([b]); if (b.place && !b.geo && typeof placeBook === "function") placeBook(b);
-    if (!b.coverData && !b.coverUrl) autoCover(b);
+    if (scanIsbn) { if (!b.isbn) b.isbn = scanIsbn; scanIsbn = ''; }
+    if (!b.coverData && !b.coverUrl && !b.coverOff) autoCover(b);
     if (!b.pages) fillPages(b);
     if (b.status === 'read' && prev !== 'read') celebrate(b);
   });
@@ -4122,7 +4160,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       try { const raw = JSON.parse(r.result); data = raw && !Array.isArray(raw) && raw.app === 'reading-shelf' ? raw.books : raw; if (!Array.isArray(data)) throw 0; }
       catch (err) { coverNote("That file doesn't look like a Reading Shelf backup.", 1); return; }
       const auth = a => String(a || '').toLowerCase().replace(/[^a-z]+/g, ' ').trim();
-      const okUrl = u => typeof u === 'string' && /^https:\/\/(covers\.openlibrary\.org|books\.google\.com|books\.googleusercontent\.com)\//.test(u);
+      const okUrl = u => typeof u === 'string' && !!coverSrc({url: u});
       const okData = d => typeof d === 'string' && /^data:image\//.test(d);
       const ch = new Map(); let covers = 0, spines = 0, kept = 0, same = 0;
       data.forEach(d => {
@@ -4963,6 +5001,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     }
   }
   function gotCode(c) { if (scanBusy) return; scanBusy = true; if (navigator.vibrate) navigator.vibrate(60); stopScan(); $('scan-box').style.display = 'none'; lookupIsbn(c); }
+  let scanIsbn = '';
   async function lookupIsbn(raw) {
     const isbn = String(raw).replace(/[^0-9Xx]/g, '').toUpperCase();
     if (!isbnOk(isbn)) { scanBusy = false; $('scan-msg').textContent = 'That doesn’t look like an ISBN. It has 10 or 13 digits, and the 13-digit ones start with 978 or 979.'; return; }
@@ -4987,11 +5026,17 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const f = $('bookform');
     f.title.value = info.title; f.author.value = info.author;
     if (info.pages && !f.pages.value) f.pages.value = info.pages;
-    if (info.cover && coverSrc({url: info.cover})) { draftCover = {url: info.cover}; $('cov-msg').textContent = 'Cover added from the barcode. Tap Save to keep it.'; }
-    else $('cov-msg').textContent = 'No cover online for this one. You can snap a photo of it.';
-    paintDialogCover();
+    scanIsbn = isbn;
     $('scan').close();
     toast('Found ' + info.title);
+    $('cov-msg').textContent = 'Looking for the cover…';
+    const want = info.title, before = draftCover;
+    let pick = '';
+    try { if (info.cover && coverSrc({url: info.cover}) && await coverLoads(info.cover)) pick = info.cover; } catch (e) {}
+    if (!pick) { gbOff = false; try { pick = await coverFor({title: info.title, author: info.author, isbn}); } catch (e) {} }
+    if (!$('dlg').open || f.title.value !== want || draftCover !== before) return;
+    if (pick) { draftCover = {url: pick}; $('cov-msg').textContent = 'Cover added from the barcode. Tap Save to keep it.'; paintDialogCover(); }
+    else $('cov-msg').textContent = 'No cover online for this one. You can snap a photo of it, or Save and the app keeps looking.';
   }
   $('scan-btn').addEventListener('click', startScan);
   $('scan-go').addEventListener('click', () => { stopScan(); $('scan-box').style.display = 'none'; scanBusy = true; lookupIsbn($('scan-isbn').value); });
@@ -5106,12 +5151,32 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     serFound = null;
     $('cov-msg').textContent = 'Added ' + added.length + ' book' + (added.length > 1 ? 's' : '') + ' to ' + coll + '. Save this book to put it there too.';
   });
+  // find a cover that really loads: by ISBN first, then title and author on Open Library, Google Books and Apple Books
+  async function coverFor(b) {
+    const isbn = String(b.isbn || '').replace(/[^0-9Xx]/g, '').toUpperCase();
+    const tryList = async list => { for (const u of list.filter(u => coverSrc({url: u})).slice(0, 4)) { if (await coverLoads(u)) return u; } return ''; };
+    let pick = '';
+    if (isbn) {
+      pick = await tryList(['https://covers.openlibrary.org/b/isbn/' + isbn + '-L.jpg?default=false']);
+      if (!pick) {
+        const d = await getJson('https://www.googleapis.com/books/v1/volumes?q=isbn:' + isbn, 'Google Books');
+        const l = [];
+        ((d && d.items) || []).forEach(it => { const im = it.volumeInfo && it.volumeInfo.imageLinks, u = im && (im.thumbnail || im.smallThumbnail); if (u) l.push(u.replace(/^http:/, 'https:').replace('&edge=curl', '').replace('zoom=1', 'zoom=2')); });
+        pick = await tryList(l);
+      }
+    }
+    if (!b.title) return pick;
+    try { if (!pick) pick = await tryList(await findCovers(b.title, b.author)); } catch (e) {}
+    try { if (!pick) pick = await tryList(await gbCovers(b.title, b.author)); } catch (e) {}
+    try { if (!pick) pick = await tryList(await appleCovers(b.title, b.author)); } catch (e) {}
+    return pick;
+  }
   async function autoCover(b) {
-    const list = await findCovers(b.title, b.author);
+    const pick = await coverFor(b);
     const cur = find(b.id);
-    if (!list.length || !cur || cur.coverData || cur.coverUrl) return false;
-    cur.coverUrl = list[0];
-    save([cur]);
+    if (!pick || !cur || cur.coverData || cur.coverUrl || cur.coverOff) return false;
+    cur.coverUrl = pick; cur.coverAuto = 1; delete cur.coverTried;
+    save([cur]); coverSaveAll();
     return true;
   }
   $('cov-find').addEventListener('click', async () => {
@@ -5196,7 +5261,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 12:37 PM';
+  const APP_BUILD = 'Dec 17, 12:41 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
