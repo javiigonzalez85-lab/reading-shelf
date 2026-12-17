@@ -2503,7 +2503,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
         const c = coverOf(b); if (!c || !coverSrc(c)) continue;
         const old = coverBak.get(b.id);
         if (c.data) { if (!old || old.data !== c.data) await coverPut({id: b.id, title: b.title, author: b.author || '', data: c.data, url: '', at: Date.now()}); continue; }
-        if (old && old.url === c.url && (old.data || old.tries >= 3)) { if (old.title !== b.title) await coverPut(Object.assign({}, old, {title: b.title, author: b.author || ''})); continue; }
+        if (old && old.url === c.url && (old.data || old.tries >= 3 && Date.now() - (old.at || 0) < 864e5)) { if (old.title !== b.title) await coverPut(Object.assign({}, old, {title: b.title, author: b.author || ''})); continue; }
         const data = navigator.onLine ? await coverCopy(c.url) : '';
         await coverPut({id: b.id, title: b.title, author: b.author || '', url: c.url, data, at: Date.now(), tries: data ? 0 : ((old && old.url === c.url && old.tries) || 0) + 1});
       }
@@ -5139,7 +5139,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 12:16 PM';
+  const APP_BUILD = 'Dec 17, 12:19 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
