@@ -435,8 +435,10 @@ nav .new svg{width:30px;height:30px;padding:12px;box-sizing:content-box;backgrou
 .shop button{border:2px solid transparent;border-radius:12px;background:rgba(127,127,127,.1);cursor:pointer;padding:6px 4px;font:500 11px/1.2 Inter,system-ui,sans-serif;color:var(--cardink);display:flex;flex-direction:column;align-items:center;gap:2px}
 .shop button.on{border-color:var(--accent)}
 .shop small{color:var(--cardmuted);font-size:11px}
-#room{padding:0;border:0;width:min(560px,100vw);max-width:100vw;border-radius:18px;overflow:hidden;background:#2a2230;color:#fff}
-#room-scene{position:relative;width:100%;aspect-ratio:6/5;overflow:hidden}
+#room{padding:0;border:0;width:min(560px,100vw);max-width:100vw;max-height:calc(100dvh - 16px);border-radius:18px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#2a2230;color:#fff}
+#room-pick{flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto;width:100%;scrollbar-width:none;padding-bottom:2px}#room-pick::-webkit-scrollbar{display:none}#room-pick[hidden]{display:none!important}#room-pick button{flex:none;max-width:70%!important}
+#room-scene{position:relative;width:100%;aspect-ratio:6/5;max-height:34dvh;overflow:hidden}
+#room-scene svg{width:100%;height:100%;display:block}
 #room-scene .fire{display:none}#room-scene.lit .fire{display:inline}
 #room-scene .blinds{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(.06);transition:transform 1.2s ease}
 #room-scene.shut .blinds{transform:scaleY(1)}
@@ -1257,10 +1259,10 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     <div id="room-bk" style="display:flex;gap:12px;align-items:center;justify-content:center;max-width:100%"><img id="room-cov" alt="" hidden style="width:46px;height:68px;object-fit:cover;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.35);flex:none"><div style="text-align:left;min-width:0"><div id="room-book" style="font:600 16px Fraunces,Georgia,serif"></div><div id="room-bt" style="font-size:12px;opacity:.75"></div></div></div>
     <div id="room-pick" role="group" aria-label="Which book are you reading?" hidden style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center"></div>
     <div id="room-time" style="font:700 34px Inter,system-ui,sans-serif;letter-spacing:.04em">0:00</div>
+    <div style="display:flex;gap:8px"><button type="button" class="b" id="room-close">Leave</button><button type="button" class="b p tbig" id="room-start">▶ Start reading</button><button type="button" class="b p tbig" id="room-end" hidden>■ End reading</button></div>
     <div class="sndrow" id="room-snd" role="group" aria-label="Ambient sound"></div>
     <div style="display:flex;gap:10px;align-items:center;justify-content:center;width:100%"><button type="button" class="b" id="room-fire">🔥 Fire on</button><button type="button" class="b" id="room-blinds">🪟 Close the blinds</button><label style="display:flex;align-items:center;gap:6px;font-size:13px;opacity:.85">🔈<input type="range" id="room-vol" min="0" max="100" value="70" aria-label="Volume" style="width:110px">🔊</label></div>
     <div style="font-size:12px;opacity:.75">Your buddy naps by the fire while you read. Tap Start when you begin and End when you stop. The timer keeps going if you leave the room. Read 5 minutes or more for a treat.</div>
-    <div style="display:flex;gap:8px"><button type="button" class="b" id="room-close">Leave</button><button type="button" class="b p tbig" id="room-start">▶ Start reading</button><button type="button" class="b p tbig" id="room-end" hidden>■ End reading</button></div>
     <div id="room-stats" style="font-size:13px;opacity:.85"></div>
   </div>
 </dialog>
@@ -4473,7 +4475,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 10:17 AM';
+  const APP_BUILD = 'Dec 17, 10:25 AM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
