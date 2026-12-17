@@ -872,7 +872,7 @@ details.more[open] summary{margin-bottom:10px}
   <button type="button" class="set-row" id="set-goal"><span>🎯</span><b>Reading goal<small id="set-goal-v"></small></b></button>
   <button type="button" class="set-row" id="set-wx"><span>🌦️</span><b>Weather by the window<small id="set-wx-v"></small></b></button>
   <button type="button" class="set-row" id="set-sound"><span>🔔</span><b>Sounds<small id="set-sound-v"></small></b></button>
-  <button type="button" class="set-row" id="fill-covers"><span>🖼️</span><b>Find missing covers<small>Look up pictures for books without one</small></b></button>
+  <button type="button" class="set-row" id="fill-covers"><span>🖼️</span><b>Find missing covers<small>Brings back covers saved on this device first, then looks online for the rest</small></b></button>
   <div class="set-sec">Sync and backup</div>
   <button type="button" class="set-row" id="sync-btn" hidden>☁️ Turn on sync</button>
   <p class="hint" id="set-sync-v" style="margin:0 4px"></p>
@@ -1074,6 +1074,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
           <button type="button" class="b p" id="cov-find">Find cover online</button>
           <label class="b">Add cover photo<input type="file" id="cov-file" accept="image/*" hidden></label>
           <button type="button" class="b" id="cov-clear">Remove cover</button>
+          <button type="button" class="b" id="cov-last" hidden>Use last cover</button>
           <button type="button" class="b" id="ser-find">Find the rest of the series</button>
         </div>
         <div class="covbtns" style="align-items:center">
@@ -1534,6 +1535,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     persist(changed, deleted); render();
     try { buddyPush(changed); } catch (e) {}
     try { touchBooks(changed); } catch (e) {}
+    try { if (typeof coverSaveAll === 'function' && coverBak) setTimeout(coverSaveAll, 3000); } catch (e) {}
   };
 
   // ---- dust and sparkle ----
@@ -2456,11 +2458,74 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const f = $('bookform');
     $('d-cover').innerHTML = dialogCoverHTML({title: f.title.value || 'New book', author: f.author.value}, draftCover);
     $('cov-clear').hidden = !draftCover;
+    { const bk = !draftCover ? coverBackupFor(editing ? find(editing) : {title: f.title.value, author: f.author.value}) : null; $('cov-last').hidden = !bk; }
     const ss = coverSrc(draftSpine);
     $('d-spine').style.display = ss ? 'inline-block' : 'none';
     $('d-spine').innerHTML = ss ? '<img alt="" src="' + esc(ss) + '" style="width:100%;height:100%;object-fit:cover;display:block">' : '';
     $('sp-clear').hidden = !draftSpine;
   }
+  // ---- cover safety: a saved copy of every cover on this device ----
+  // Covers live in the book itself (a photo, or a link to Open Library or Google Books). A link can stop loading,
+  // and a cover can get lost, so each one is also copied into the phone's own picture store.
+  // A cover that won't load shows the saved copy, and "Use last cover" or Find missing covers bring it back.
+  var coverBak = new Map(), coverDb = null, coverSaving = false;
+  const cvKey = t => String(t || '').toLowerCase().split(/\s*[:(\[]/)[0].replace(/[^a-z0-9]+/g, ' ').trim();
+  function coverOpenDb() {
+    if (coverDb) return coverDb;
+    coverDb = new Promise(ok => { try { const r = indexedDB.open('readingShelf-covers', 1); r.onupgradeneeded = () => r.result.createObjectStore('c', {keyPath: 'id'}); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); } catch (e) { ok(null); } });
+    return coverDb;
+  }
+  async function coverPut(rec) { coverBak.set(rec.id, rec); const db = await coverOpenDb(); if (!db) return; try { db.transaction('c', 'readwrite').objectStore('c').put(rec); } catch (e) {} }
+  function coverBackupFor(b) {
+    if (!b) return null;
+    let r = b.id && coverBak.get(b.id);
+    if (!r || (!r.data && !r.url)) { const k = cvKey(b.title); r = null; if (k) for (const x of coverBak.values()) if ((x.data || x.url) && cvKey(x.title) === k && (!b.author || !x.author || cvKey(x.author) === cvKey(b.author))) { if (!r || x.at > r.at) r = x; } }
+    return r && (r.data || r.url) ? r : null;
+  }
+  const coverFromBackup = r => r.url && coverSrc({url: r.url}) ? {url: r.url} : r.data ? {data: r.data} : null;
+  function coverCopy(url) {
+    return new Promise(ok => {
+      fetch(url, {mode: 'cors'}).then(r => r.ok ? r.blob() : null).then(bl => {
+        if (!bl || !/^image\//.test(bl.type)) return ok('');
+        const u = URL.createObjectURL(bl), img = new Image();
+        img.onload = () => { try { const c = document.createElement('canvas'); c.width = img.naturalWidth || 1; c.height = img.naturalHeight || 1; if (c.width < 20 || c.height < 20) { URL.revokeObjectURL(u); return ok(''); } c.getContext('2d').drawImage(img, 0, 0); URL.revokeObjectURL(u); ok(smallData(c)); } catch (e) { URL.revokeObjectURL(u); ok(''); } };
+        img.onerror = () => { URL.revokeObjectURL(u); ok(''); };
+        img.src = u;
+      }).catch(() => ok(''));
+    });
+  }
+  // copy covers that aren't saved yet, one at a time, in the background
+  async function coverSaveAll() {
+    if (coverSaving) return; coverSaving = true;
+    try {
+      for (const b of books.slice()) {
+        const c = coverOf(b); if (!c || !coverSrc(c)) continue;
+        const old = coverBak.get(b.id);
+        if (c.data) { if (!old || old.data !== c.data) await coverPut({id: b.id, title: b.title, author: b.author || '', data: c.data, url: '', at: Date.now()}); continue; }
+        if (old && old.url === c.url && (old.data || old.tries >= 3)) { if (old.title !== b.title) await coverPut(Object.assign({}, old, {title: b.title, author: b.author || ''})); continue; }
+        const data = navigator.onLine ? await coverCopy(c.url) : '';
+        await coverPut({id: b.id, title: b.title, author: b.author || '', url: c.url, data, at: Date.now(), tries: data ? 0 : ((old && old.url === c.url && old.tries) || 0) + 1});
+      }
+    } finally { coverSaving = false; }
+  }
+  // a cover link that won't load shows the saved copy instead
+  document.addEventListener('error', e => {
+    const im = e.target; if (!im || im.tagName !== 'IMG' || im.dataset.bak) return;
+    const src = im.getAttribute('src') || ''; if (!/^https:/.test(src)) return;
+    const b = books.find(x => x.coverUrl === src); const r = b && coverBak.get(b.id);
+    if (r && r.data) { im.dataset.bak = '1'; im.src = r.data; }
+  }, true);
+  // bring back saved covers for books that lost theirs; returns how many came back
+  function coverRestoreAll() {
+    const ch = [];
+    books.forEach(b => { if (b.coverData || b.coverUrl) return; const r = coverBackupFor(b); const c = r && coverFromBackup(r); if (!c) return; if (c.url) b.coverUrl = c.url; else b.coverData = c.data; delete b.coverTried; ch.push(b); });
+    if (ch.length) save(ch);
+    return ch.length;
+  }
+  coverOpenDb().then(db => {
+    if (!db) return;
+    try { const q = db.transaction('c').objectStore('c').getAll(); q.onsuccess = () => { (q.result || []).forEach(r => { if (r && r.id) coverBak.set(r.id, r); }); setTimeout(coverSaveAll, 4000); }; } catch (e) {}
+  });
   function quickButtons(b) {
     const q = [];
     if (b) {
@@ -2872,6 +2937,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('cov-file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) pickPhoto(f, 'cover'); });
   $('sp-file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) pickPhoto(f, 'spine'); });
   $('sp-clear').addEventListener('click', () => { draftSpine = null; $('cov-msg').textContent = 'Spine removed. Tap Save to keep the change.'; paintDialogCover(); });
+  $('cov-last').addEventListener('click', () => { const f = $('bookform'), r = coverBackupFor(editing ? find(editing) : {title: f.title.value, author: f.author.value}); const c = r && coverFromBackup(r); if (!c) return; draftCover = c; $('cov-msg').textContent = 'Your last cover is back. Tap Save to keep it.'; paintDialogCover(); });
   $('cov-clear').addEventListener('click', () => { draftCover = null; $('cov-msg').textContent = 'Cover removed. Tap Save to keep the change.'; paintDialogCover(); });
   $('bookform').title.addEventListener('input', paintDialogCover);
   $('bookform').author.addEventListener('input', paintDialogCover);
@@ -4858,8 +4924,10 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     paintDialogCover();
   });
   $('fill-covers').addEventListener('click', async () => {
+    const back = coverRestoreAll();
     const missing = books.filter(b => !b.coverData && !b.coverUrl);
-    if (!missing.length) { showSync('Every book already has a cover.'); return; }
+    if (!missing.length) { showSync(back ? 'Brought back ' + back + ' saved cover' + (back === 1 ? '' : 's') + '. Every book has a cover now.' : 'Every book already has a cover.'); return; }
+    if (back) toast('Brought back ' + back + ' saved cover' + (back === 1 ? '' : 's'));
     let n = 0;
     for (let i = 0; i < missing.length; i++) {
       showSync('Finding covers... ' + (i + 1) + ' of ' + missing.length);
@@ -4918,7 +4986,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 11:37 AM';
+  const APP_BUILD = 'Dec 17, 11:41 AM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
