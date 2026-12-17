@@ -3467,10 +3467,10 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   // Android: open the Kindle or Audible app itself; Chrome goes to the website only when the app isn't installed
   const APP_PKG = {kindle: 'com.amazon.kindle', audible: 'com.audible.application'};
   function androidAppLink(k, asin, saved, web) {
+    // Chrome only hands a link to an app that accepts web links, so each one carries a link the app is set up to open
     const tail = ';package=' + APP_PKG[k] + ';S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
-    if (k === 'kindle' && asin) return 'intent://book/?action=open&book_id=AMZNID0/' + asin + '/0/#Intent;scheme=kindle;action=android.intent.action.VIEW' + tail;
-    if (k === 'audible' && saved) return 'intent://' + saved.split('#')[0].replace(/^https:\/\//, '') + '#Intent;scheme=https;action=android.intent.action.VIEW' + tail;
-    return 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER' + tail;
+    if (k === 'kindle') return 'intent://book/?action=open' + (asin ? '&book_id=AMZNID0/' + asin + '/0/&asin=' + asin : '') + '#Intent;scheme=kindle;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE' + tail;
+    return 'intent://' + web.split('#')[0].replace(/^https:\/\//, '') + '#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE' + tail;
   }
   function openBookIn(k, b) {
     if (!b) return;
@@ -3479,7 +3479,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const saved = k === 'kindle' ? shopLink(b.kindleUrl, 'kindle') : shopLink(b.audibleUrl, 'audible');
     const amz = /^[A-Z0-9]{10}$/.test(String(b.amzId || '')) ? 'https://www.amazon.com/dp/' + b.amzId : '';
     const web = k === 'kindle' ? (asin ? 'https://read.amazon.com/?asin=' + asin : saved || amz || 'https://www.amazon.com/s?k=' + q + '&i=digital-text') : saved || 'https://www.audible.com/search?keywords=' + q;
-    if (/Android/i.test(navigator.userAgent || '')) { location.href = androidAppLink(k, asin, saved, web); return; }
+    if (/Android/i.test(navigator.userAgent || '')) { const kid = asin || (/^B0[A-Z0-9]{8}$/.test(String(b.amzId || '')) ? b.amzId : ''); location.href = androidAppLink(k, kid, saved, k === 'kindle' && kid && !asin ? 'https://www.amazon.com/dp/' + kid : web); return; }
     if (k === 'kindle' && asin) {
       let left = false; const onHide = () => { if (document.hidden) left = true; };
       document.addEventListener('visibilitychange', onHide);
@@ -5415,7 +5415,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 1:22 PM';
+  const APP_BUILD = 'Dec 17, 1:25 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
