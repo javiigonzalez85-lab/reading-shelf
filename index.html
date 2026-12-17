@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-16 physical by default -->
+<!-- build 2026-12-16 tidy bookcase -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1443,7 +1443,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     f.page.value = b && b.page ? b.page : '';
     f.pages.value = b && b.pages ? b.pages : '';
     f.status.value = b ? b.status : (preset === 'coll' ? 'none' : (preset || 'tbr'));
-    f.physical.checked = b ? !!b.physical : true;
+    f.physical.checked = b ? !!b.physical : false;
     f.digital.checked = b ? !!b.digital : false;
     f.audio.checked = b ? !!b.audio : false;
     f.narrator.value = b ? (b.narrator || '') : '';
@@ -3250,7 +3250,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       const i = +cb.getAttribute('data-i');
       const w = serFound.list[i];
       if (!w) return;
-      const nb = {id: uid(), title: w.title, author: serFound.author, collection: coll, seriesNo: serFound.series ? i + 1 : 0, status, physical: true, digital: false, rating: 0, review: '', finishedOn: status === 'read' ? today() : '', notes: ''};
+      const nb = {id: uid(), title: w.title, author: serFound.author, collection: coll, seriesNo: serFound.series ? i + 1 : 0, status, physical: false, digital: false, rating: 0, review: '', finishedOn: status === 'read' ? today() : '', notes: ''};
       if (w.cover_i) nb.coverUrl = olCover(w.cover_i);
       if (status === 'tbr') nb.tbrOrder = nextTbr() + added.length;
       added.push(nb);
@@ -3344,7 +3344,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 16, 11:05 PM';
+  const APP_BUILD = 'Dec 16, 11:00 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
