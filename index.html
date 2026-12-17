@@ -722,6 +722,7 @@ details.more[open] summary{margin-bottom:10px}
 .gr-list{max-height:40vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px 10px}
 .gr-list>div{padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.gr-list>div:last-child{border-bottom:0}
 .gr-list small{display:block;color:var(--cardmuted);font-size:12px}.gr-list b+small{display:inline;margin-left:4px}
+.wel-in{padding:22px 20px;display:flex;flex-direction:column;gap:12px;max-width:420px}.wel-in h2{margin:0;font-size:22px}.wel-in p{margin:0}.wel-hi{font-size:40px;line-height:1}.wel-in .pal-row{margin-top:4px}
 </style>
 <main>
   <div class="view" id="v-case">
@@ -1301,6 +1302,16 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   <div class="dacts"><h2 style="margin:0">📗 Import from Goodreads</h2><button type="button" class="b" id="gr-close" style="margin-left:auto">Cancel</button></div>
   <div id="gr-body" style="display:flex;flex-direction:column;gap:8px"></div>
   <button type="button" class="b p" id="gr-add" hidden>Add books</button>
+</div></dialog>
+<dialog id="wel-dlg" aria-label="Welcome"><div class="wel-in">
+  <div class="wel-hi" aria-hidden="true">📚</div>
+  <h2>Welcome to your reading shelf</h2>
+  <p class="hint">Three quick things and your shelf is ready. You can change any of them later in Settings.</p>
+  <label class="f">Your first name<input type="text" id="wel-name" maxlength="30" autocomplete="given-name" placeholder="Your name"></label>
+  <label class="f">How many books would you like to read this year?<input type="number" id="wel-goal" min="1" max="999" inputmode="numeric" placeholder="For example 24"></label>
+  <div class="f" style="display:flex;flex-direction:column;font-size:13px;color:var(--cardmuted)">Pick your colors<div class="pal-row" id="wel-pal"></div></div>
+  <button type="button" class="b p" id="wel-go">Start my shelf</button>
+  <button type="button" class="b" id="wel-acct">I already have an account</button>
 </div></dialog>
 <dialog id="cv">
   <div style="padding:18px 18px 14px">
@@ -3501,7 +3512,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('wipe').addEventListener('click', () => {
     if (!confirm('Erase every book, your reading goal and your decorations on this phone? This can\'t be undone. Download a backup first if you want to keep anything.')) return;
     if (!confirm('Are you sure? Your shelf will be empty.')) return;
-    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo', KEY + '.lore', KEY + '.season', KEY + '.sound', KEY + '.pet', KEY + '.badges', KEY + '.room', KEY + '.time', KEY + '.scene', KEY + '.gone', KEY + '.palette', KEY + '.maps', KEY + '.lib', KEY + '.series', KEY + '.release', KEY + '.chal', KEY + '.buddy', KEY + '.dust', KEY + '.wx', KEY + '.sync'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo', KEY + '.lore', KEY + '.season', KEY + '.sound', KEY + '.pet', KEY + '.badges', KEY + '.room', KEY + '.time', KEY + '.scene', KEY + '.gone', KEY + '.palette', KEY + '.maps', KEY + '.lib', KEY + '.series', KEY + '.release', KEY + '.chal', KEY + '.buddy', KEY + '.dust', KEY + '.wx', KEY + '.sync', KEY + '.owner', KEY + '.setup'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
     location.reload();
   });
   $('export').addEventListener('click', () => {
@@ -4344,6 +4355,12 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   try { sync = JSON.parse(localStorage.getItem(KEY + '.sync')) || {}; } catch (e) {}
   const protoSet = Storage.prototype.setItem, rawSet = (k, v) => protoSet.call(localStorage, k, v);
   const saveSync = () => { try { rawSet(KEY + '.sync', JSON.stringify(sync)); } catch (e) {} };
+  // which account the shelf on this device belongs to, so a second person signing in never gets the first person's books
+  const OWN_KEY = KEY + '.owner';
+  let owner = ''; try { owner = localStorage.getItem(OWN_KEY) || ''; } catch (e) {}
+  const setOwner = u => { owner = u || ''; try { if (u) rawSet(OWN_KEY, u); else localStorage.removeItem(OWN_KEY); } catch (e) {} };
+  if (sync.uid && !owner) setOwner(sync.uid);
+  const clearDevice = () => { try { Object.keys(localStorage).filter(k => k.indexOf(KEY) === 0).forEach(k => localStorage.removeItem(k)); } catch (e) {} };
   let syncTimer = null, syncBusy = false, applying = false;
   const syncReady = () => !!(SB_URL && SB_KEY);
   try { Storage.prototype.setItem = function (k, v) { protoSet.call(this, k, v); if (this === localStorage && !applying && typeof k === 'string' && k.indexOf(KEY) === 0 && k !== KEY + '.sync' && sync.uid) { sync.dirty = true; saveSync(); clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 3000); } }; } catch (e) {}
@@ -4382,7 +4399,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 9:31 AM';
+  const APP_BUILD = 'Dec 17, 9:53 AM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
@@ -4452,8 +4469,13 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
         keepSession(j);
       } else keepSession(await sbAuth('token?grant_type=password', {email, password: pw}));
       $('sync-pw').value = '';
+      const switched = !!owner && owner !== sync.uid;
+      if (switched) { const s = sync; clearDevice(); sync = s; }
+      setOwner(sync.uid);
       sync.dirty = true; saveSync(); paintSyncDlg('Signed in. Syncing your shelf…');
-      sync.err = ''; await syncNow(true); paintSyncDlg(sync.err ? 'Signed in, but syncing didn’t work yet: ' + sync.err : '');
+      sync.err = ''; await syncNow(true);
+      if (switched) { location.reload(); return; }
+      paintSyncDlg(sync.err ? 'Signed in, but syncing didn’t work yet: ' + sync.err : '');
     } catch (e) { paintSyncDlg(/confirm/i.test(e.message) ? 'Please confirm your email first. The link is in your inbox.' : /invalid/i.test(e.message) ? 'That email and password don’t match. Try again, or create an account.' : e.message); }
   }
   if (syncReady()) {
@@ -4462,7 +4484,11 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     $('sync-signin').addEventListener('click', () => signIn(false));
     $('sync-create').addEventListener('click', () => signIn(true));
     $('sync-run').addEventListener('click', () => syncNow(true));
-    $('sync-out').addEventListener('click', () => { sync = {}; saveSync(); paintSyncDlg(); paintSync(); });
+    $('sync-out').addEventListener('click', async () => {
+      if (!confirm('Sign out? Your shelf stays saved in your account. This device goes back to an empty shelf until you sign in again.')) return;
+      if (sync.dirty) { await syncNow(true); if (sync.dirty) { paintSyncDlg('Some changes haven’t reached the cloud yet, so you’re still signed in. Check your internet and try again.'); return; } }
+      clearDevice(); sync = {}; owner = ''; location.reload();
+    });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); });
     window.addEventListener('online', () => syncNow());
     setInterval(() => syncNow(), 120000);
@@ -4477,6 +4503,21 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   applyPalette();
   function paintPal() { $('pal-row').innerHTML = Object.keys(PALETTES).map(k => '<button type="button" data-pal="' + k + '"' + (k === palette ? ' class="on"' : '') + '><i>' + PALETTES[k][1].map(c => '<b style="background:' + c + '"></b>').join('') + '</i>' + esc(PALETTES[k][0]) + '</button>').join(''); }
   $('pal-row').addEventListener('click', e => { const b = e.target.closest('[data-pal]'); if (!b) return; palette = b.getAttribute('data-pal'); try { localStorage.setItem(KEY + '.palette', palette); } catch (er) {} applyPalette(); paintPal(); });
+  // ---- first-time welcome ----
+  function paintWelPal() { $('wel-pal').innerHTML = Object.keys(PALETTES).map(k => '<button type="button" data-pal="' + k + '"' + (k === palette ? ' class="on"' : '') + '><i>' + PALETTES[k][1].map(c => '<b style="background:' + c + '"></b>').join('') + '</i>' + esc(PALETTES[k][0]) + '</button>').join(''); }
+  $('wel-pal').addEventListener('click', e => { const b = e.target.closest('[data-pal]'); if (!b) return; palette = b.getAttribute('data-pal'); try { localStorage.setItem(KEY + '.palette', palette); } catch (er) {} applyPalette(); paintWelPal(); });
+  const isNewHere = () => { try { return !books.length && !localStorage.getItem(KEY + '.name') && !localStorage.getItem(KEY + '.setup') && !sync.uid; } catch (e) { return false; } };
+  function openWelcome() { paintWelPal(); $('wel-dlg').showModal(); }
+  $('wel-go').addEventListener('click', () => {
+    const nm = $('wel-name').value.trim().slice(0, 30), g = Math.round(+$('wel-goal').value || 0), y = String(new Date().getFullYear());
+    if (nm) { shelfName = (nm + (/s$/i.test(nm) ? '’' : '’s') + ' Reading Shelf').slice(0, 40); try { localStorage.setItem(KEY + '.name', shelfName); } catch (e) {} bud.name = nm; saveBud(); }
+    if (g > 0 && g < 1000) { goals[y] = g; saveGoals(); }
+    try { localStorage.setItem(KEY + '.setup', today()); } catch (e) {}
+    $('wel-dlg').close(); render();
+    toast(nm ? 'Welcome, ' + nm + '! Tap + to add your first book.' : 'Your shelf is ready. Tap + to add your first book.');
+  });
+  $('wel-acct').addEventListener('click', () => { $('wel-dlg').close(); paintSyncDlg(); $('sync-dlg').showModal(); });
+  if (isNewHere() && !/^#(buddy|wish)=/.test(location.hash || '')) setTimeout(() => { if (isNewHere() && !document.querySelector('dialog[open]')) openWelcome(); }, 700);
   function paintSettings() {
     const y = String(new Date().getFullYear());
     paintPal();
