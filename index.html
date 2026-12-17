@@ -753,6 +753,7 @@ details.more[open] summary{margin-bottom:10px}
 .lentt{position:absolute;z-index:2;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-90deg);background:#c9773e;color:#fff;font:700 8px/1 Inter,system-ui,sans-serif;padding:3px 4px;border-radius:3px;letter-spacing:.06em;white-space:nowrap}
 .olent{font-size:13px;margin:6px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .olent button{font:500 12px Inter,system-ui,sans-serif;border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:4px 10px;cursor:pointer}
+.kd-guide{border:1px solid var(--line);border-radius:10px;padding:6px 10px}.kd-guide summary{cursor:pointer;font-weight:600}.kd-guide ol{margin:6px 0 4px;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:14px}
 .gr-list{max-height:40vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px 10px}
 .gr-list>div{padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.gr-list>div:last-child{border-bottom:0}
 .gr-list small{display:block;color:var(--cardmuted);font-size:12px}.gr-list b+small{display:inline;margin-left:4px}
@@ -877,6 +878,7 @@ details.more[open] summary{margin-bottom:10px}
   <p class="hint" id="set-sync-v" style="margin:0 4px"></p>
   <button type="button" class="set-row" id="export"><span>⬇️</span><b>Download backup<small>Save a copy of everything to this device</small></b></button>
   <label class="set-row"><span>📗</span><b>Import from Goodreads<small>Add books from a Goodreads library export file (.csv). You see a preview first.</small></b><input type="file" id="gr-file" accept=".csv,text/csv,text/comma-separated-values" hidden></label>
+  <button type="button" class="set-row" id="kd-open"><span>📱</span><b>Import from Kindle<small>Add your Kindle books from a Kindle library list or Amazon’s data download. A short guide shows you how to get the file.</small></b></button>
   <label class="set-row"><span>⬆️</span><b>Restore backup<small>Load a backup file you saved before</small></b><input type="file" id="import" accept=".json,application/json" hidden></label>
   <div class="set-sec">Danger zone</div>
   <button type="button" class="set-row" id="wipe" style="color:#b8475d"><span>🗑️</span><b>Start over<small>Erase this shelf on this device</small></b></button>
@@ -906,7 +908,8 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 #wx i{position:absolute;top:-40px;font-style:normal}
 #wx .rd{width:1.5px;height:22px;background:linear-gradient(transparent,rgba(170,200,235,.75));animation:rain .7s linear infinite}
 #wx .sf{color:#fff;opacity:.9;animation:fall linear infinite;text-shadow:0 0 3px rgba(0,0,0,.2)}
-#wx .cl{top:auto;width:180px;height:60px;border-radius:60px;background:rgba(235,238,243,.55);filter:blur(6px);animation:drift 70s linear infinite}
+#wx.low .cl{opacity:0!important}
+#wx .cl{top:auto;max-height:60px;transition:opacity .6s;width:180px;height:60px;border-radius:60px;background:rgba(235,238,243,.55);filter:blur(6px);animation:drift 70s linear infinite}
 #wx .sun{top:-120px;right:-120px;left:auto;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(255,226,140,.45),rgba(255,226,140,0) 65%);animation:glow 6s ease-in-out infinite alternate}
 #wx .fog{inset:0;top:0;background:linear-gradient(transparent,rgba(220,224,230,.35) 40%,rgba(220,224,230,.5));}
 #wx .fl{inset:0;top:0;background:rgba(255,255,255,.0);animation:flash 9s infinite}
@@ -1347,6 +1350,35 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   <div class="dacts"><h2 style="margin:0">📗 Import from Goodreads</h2><button type="button" class="b" id="gr-close" style="margin-left:auto">Cancel</button></div>
   <div id="gr-body" style="display:flex;flex-direction:column;gap:8px"></div>
   <button type="button" class="b p" id="gr-add" hidden>Add books</button>
+</div></dialog>
+<dialog id="kd-dlg" aria-label="Import from Kindle"><div class="lib-in">
+  <div class="dacts"><h2 style="margin:0">📱 Import from Kindle</h2><button type="button" class="b" id="kd-close" style="margin-left:auto">Cancel</button></div>
+  <div id="kd-start" style="display:flex;flex-direction:column;gap:8px">
+    <p style="margin:0">Pick a file with your Kindle books. You see a preview first, and books already on your shelf are skipped.</p>
+    <details class="kd-guide" open><summary>How to get your Kindle library list</summary>
+      <ol>
+        <li>Use a computer with Chrome, Edge or Firefox. This doesn’t work on a phone.</li>
+        <li>Open Amazon’s Kindle web library (read.amazon.com, then Library) and sign in with your Amazon account. Check that your books show.</li>
+        <li>Open your browser’s official add-on store: the Chrome Web Store, Edge Add-ons, or Firefox Add-ons.</li>
+        <li>Search for “Kindle library export”. Pick one with good reviews and many users. Other people make these, not Amazon, so read what permissions it asks for. It should only need the Kindle library page, not all your websites.</li>
+        <li>Add it to your browser, go back to the Kindle library tab and refresh it. Click the add-on’s button and choose to export or download as CSV.</li>
+        <li>Save the file. Then open this app on that computer, or send the file to your phone, and pick it below.</li>
+        <li>When you’re done, you can remove the add-on from your browser.</li>
+      </ol>
+    </details>
+    <details class="kd-guide"><summary>Or use Amazon’s own data download</summary>
+      <ol>
+        <li>On Amazon, open Your Account, then Request your data (under Data and privacy).</li>
+        <li>Choose Kindle, or All your data, and confirm. Amazon emails you, then sends a download link, usually within a few days.</li>
+        <li>Download the .zip file and pick it below. You can also pick the files from its Kindle folder.</li>
+      </ol>
+      <p class="hint" style="margin:0">This file shows books you’ve read and highlights, but it may not list every book you own.</p>
+    </details>
+    <p class="hint" style="margin:0">Your My Clippings.txt from a Kindle works here too, for highlights.</p>
+    <label class="b p" style="align-self:flex-start;cursor:pointer">Pick Kindle file<input type="file" id="kd-file" multiple accept=".csv,.tsv,.json,.md,.txt,.zip,.html,.htm,text/csv,text/plain,application/json,application/zip,text/html" hidden></label>
+  </div>
+  <div id="kd-body" style="display:flex;flex-direction:column;gap:8px" hidden></div>
+  <button type="button" class="b p" id="kd-add" hidden>Add books</button>
 </div></dialog>
 <dialog id="wel-dlg" aria-label="Welcome"><div class="wel-in">
   <div class="wel-hi" aria-hidden="true">📚</div>
@@ -1819,6 +1851,202 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     add.forEach(b => books.push(b)); grNew = [];
     save(add); $('gr-dlg').close();
     toast(add.length + ' book' + (add.length === 1 ? '' : 's') + ' added from Goodreads 📗');
+  });
+  // ---- Kindle import: library lists (CSV, table) and Amazon data files (zip, CSV, JSON) ----
+  let kdNew = [], kdHl = [];
+  async function kdInflate(data) {
+    const ds = new DecompressionStream('deflate-raw'), wr = ds.writable.getWriter(); wr.write(data); wr.close();
+    const rd = ds.readable.getReader(), parts = []; let len = 0;
+    for (;;) { const x = await rd.read(); if (x.done) break; parts.push(x.value); len += x.value.length; }
+    const o = new Uint8Array(len); let i = 0; parts.forEach(x => { o.set(x, i); i += x.length; }); return o;
+  }
+  async function kdUnzip(buf) {
+    const v = new DataView(buf), u8 = new Uint8Array(buf), out = [], dec = new TextDecoder();
+    let e = -1; for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 70000); i--) if (v.getUint32(i, true) === 0x06054b50) { e = i; break; }
+    if (e < 0) throw new Error('zip');
+    const n = v.getUint16(e + 10, true); let p = v.getUint32(e + 16, true);
+    if (p === 0xffffffff) throw new Error('zip64');
+    for (let k = 0; k < n && p + 46 <= buf.byteLength && v.getUint32(p, true) === 0x02014b50; k++) {
+      const method = v.getUint16(p + 10, true), csize = v.getUint32(p + 20, true), usize = v.getUint32(p + 24, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), off = v.getUint32(p + 42, true);
+      const name = dec.decode(u8.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
+      // only Kindle and digital-content files, so retail orders don't turn into books
+      if (/\/$/.test(name) || !/\.(csv|tsv|json|txt|md|html?)$/i.test(name) || !/kindle|digital|clipping|ebook|e-book/i.test(name) || usize > 40e6 || off + 30 > buf.byteLength) continue;
+      const start = off + 30 + v.getUint16(off + 26, true) + v.getUint16(off + 28, true), data = u8.subarray(start, start + csize);
+      let bytes = null;
+      if (method === 0) bytes = data; else if (method === 8 && typeof DecompressionStream === 'function') { try { bytes = await kdInflate(data); } catch (err) { bytes = null; } }
+      if (bytes) out.push({name, text: dec.decode(bytes)});
+    }
+    return out;
+  }
+  const kdH = h => String(h || '').toLowerCase().replace(/[^a-z0-9%]+/g, ' ').trim();
+  const kdPick = (keys, tests) => { for (const t of tests) { const k = keys.find(x => t.test(x)); if (k != null) return k; } return null; };
+  function kdCols(keys) {
+    return {
+      title: kdPick(keys, [/^(book )?title$/, /^(display |product |book )?title\b/, /^product ?name$/, /\btitle\b/, /^name$/]),
+      author: kdPick(keys, [/^authors?$/, /\bauthors?\b/, /creator|contributor|writer/]),
+      asin: kdPick(keys, [/^asin$/, /\basin\b/, /product id|item id/]),
+      pct: kdPick(keys, [/percent|progress|%|read pct|completion/]),
+      ms: kdPick(keys, [/millis|milliseconds/]),
+      mins: kdPick(keys, [/reading (time|minutes)|minutes read|time read/]),
+      date: kdPick(keys, [/last (read|opened|accessed|annotated)|last ?read|end ?time|end timestamp|finished|read date/, /\bdate\b|timestamp|time$/]),
+      type: kdPick(keys, [/content ?type|resource ?type|product ?type|item ?type|category|format/]),
+      hl: kdPick(keys, [/^highlight( text)?$/, /highlight|annotation text|clipping/]),
+      page: kdPick(keys, [/^page$|\bpage\b/])
+    };
+  }
+  function kdTable(text) {
+    const t = String(text || '').replace(/^\uFEFF/, ''), first = t.split('\n').find(l => l.trim()) || '';
+    if (/^\s*\|/.test(first)) {
+      const rows = t.split('\n').map(l => l.trim()).filter(l => l.startsWith('|')).map(l => l.replace(/^\||\|$/g, '').split('|').map(c => c.trim()));
+      return rows.filter(r => !r.every(c => /^:?-{2,}:?$/.test(c) || c === ''));
+    }
+    if (first.indexOf('\t') >= 0 && first.indexOf(',') < 0) return t.split('\n').filter(l => l.trim()).map(l => l.replace(/\r$/, '').split('\t'));
+    return parseCSV(t);
+  }
+  function kdRowsFromTable(rows) {
+    if (!rows || rows.length < 2) return [];
+    const keys = rows[0].map(kdH), out = [];
+    rows.slice(1).forEach(r => { const o = {}; keys.forEach((k, i) => { if (k && o[k] == null) o[k] = r[i] == null ? '' : String(r[i]).trim(); }); out.push(o); });
+    return out;
+  }
+  function kdRowsFromJson(j) {
+    const out = [];
+    const flat = (o, depth, into) => { Object.keys(o).forEach(k => { const v = o[k], kk = kdH(k); if (v == null) return; if (Array.isArray(v)) { if (v.every(x => typeof x !== 'object')) { if (into[kk] == null) into[kk] = v.join(', '); } else if (/author|creator|contributor/.test(kk)) { const n = v.map(x => x && (x.name || x.authorName || x.displayName || x.firstName && (x.firstName + ' ' + (x.lastName || '')))).filter(Boolean); if (n.length && into[kk] == null) into[kk] = n.join(', '); } } else if (typeof v === 'object') { if (depth < 2) flat(v, depth + 1, into); } else if (into[kk] == null) into[kk] = String(v); }); return into; };
+    const walk = (x, d) => {
+      if (d > 8 || x == null || typeof x !== 'object') return;
+      if (Array.isArray(x)) { x.forEach(y => walk(y, d + 1)); return; }
+      const f = flat(x, 0, {}), c = kdCols(Object.keys(f));
+      if ((c.title && f[c.title]) || (c.asin && f[c.asin] && (c.ms || c.pct || c.date))) out.push(f);
+      Object.keys(x).forEach(k => { if (x[k] && typeof x[k] === 'object') walk(x[k], d + 1); });
+    };
+    walk(j, 0);
+    return out;
+  }
+  function kdNum(v) { const m = String(v || '').replace(/,/g, '').match(/-?\d+(\.\d+)?/); return m ? +m[0] : NaN; }
+  function kdDay(v) {
+    const s = String(v || '').trim(); if (!s) return '';
+    if (/^\d{10,13}$/.test(s)) { const d = new Date(s.length > 10 ? +s : +s * 1000); return isNaN(d) ? '' : d.toISOString().slice(0, 10); }
+    const m = s.match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/); if (m) return m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0');
+    const d = new Date(s); return isNaN(d) || d.getFullYear() < 2000 ? '' : d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function kdSplitTitle(t) {
+    let title = String(t || '').replace(/\s+/g, ' ').trim(), collection = '', seriesNo = 0;
+    const m = title.match(/^(.*?)\s*[(\[]([^()\[\]]*?)[,:]?\s+(?:Book|#|Vol\.?|Volume|Part)\s*(\d+(?:\.\d+)?)[^()\[\]]*[)\]]\s*$/i);
+    if (m && m[1]) { title = m[1].trim(); collection = m[2].replace(/\s*series$/i, '').trim(); seriesNo = +m[3] || 0; }
+    return {title, collection, seriesNo};
+  }
+  // turn every file into one list of books, merged by ASIN or title
+  function kdCollect(files) {
+    const byKey = new Map(), titles = new Map(), hl = []; let noTitle = new Set(), skipped = 0;
+    const keyOf = (asin, title, author) => asin ? 'a:' + asin.toUpperCase() : 't:' + grNorm(title) + '|' + grNorm(author);
+    const put = r => {
+      const k = keyOf(r.asin, r.title, r.author); let b = byKey.get(k);
+      if (!b && !r.asin && r.title) { for (const [kk, x] of byKey) if (grNorm(x.title) === grNorm(r.title)) { b = x; break; } }
+      if (!b) { b = {asin: r.asin || '', title: '', author: '', pct: NaN, ms: 0, date: ''}; byKey.set(k, b); }
+      if (r.title && !b.title) b.title = r.title; if (r.author && !b.author) b.author = r.author;
+      if (!isNaN(r.pct)) b.pct = isNaN(b.pct) ? r.pct : Math.max(b.pct, r.pct);
+      b.ms += r.ms || 0; if (r.date && r.date > b.date) b.date = r.date;
+      if (r.asin && r.title) titles.set(r.asin.toUpperCase(), {title: r.title, author: r.author});
+    };
+    files.forEach(f => {
+      const text = f.text || '';
+      if (/==========/.test(text) || /class=["']?(noteText|bookTitle)/i.test(text)) {
+        parseClippings(text).forEach(c => { const m = c.book.match(/^(.*\S)\s*\(([^()]+)\)\s*$/); const title = (m ? m[1] : c.book).trim(), author = m ? m[2].trim() : ''; hl.push({book: title, t: c.t, p: c.p}); put({title, author, ms: 0, pct: NaN, date: ''}); });
+        return;
+      }
+      let rows = [];
+      if (/\.json$/i.test(f.name) || /^\s*[\[{]/.test(text)) { try { rows = kdRowsFromJson(JSON.parse(text)); } catch (e) { rows = []; } }
+      else rows = kdRowsFromTable(kdTable(text));
+      if (!rows.length) return;
+      const c = kdCols(Object.keys(rows[0]).concat(...rows.slice(1, 5).map(Object.keys)));
+      rows.forEach(r => {
+        const g = k => (c[k] && r[c[k]] != null ? String(r[c[k]]).trim() : '');
+        if (c.type && /audio|audible|music|song|album|video|movie|app\b|game|software|subscription|magazine|newspaper|sample/i.test(g('type'))) { skipped++; return; }
+        const asin = (g('asin').match(/\b[A-Z0-9]{10}\b/i) || [''])[0];
+        let title = g('title'); const author = g('author').replace(/\s+/g, ' ').slice(0, 120);
+        if (/^(n\/?a|null|unknown|-)$/i.test(title)) title = '';
+        if (c.hl && g('hl') && title) { hl.push({book: title, t: g('hl'), p: Math.max(0, Math.round(kdNum(g('page')) || 0))}); }
+        let pct = NaN; const pv = g('pct');
+        if (pv !== '') { pct = kdNum(pv); if (!isNaN(pct) && pct <= 1 && /\./.test(pv) && !/%/.test(pv)) pct *= 100; if (pct < 0 || pct > 100) pct = NaN; }
+        let ms = Math.max(0, kdNum(g('ms')) || 0); if (!ms && c.mins) ms = Math.max(0, kdNum(g('mins')) || 0) * 60000;
+        if (!title && !asin) return;
+        put({asin, title: title.slice(0, 220), author, pct, ms, date: kdDay(g('date'))});
+      });
+    });
+    const list = [];
+    byKey.forEach(b => {
+      if (!b.title && b.asin && titles.has(b.asin.toUpperCase())) { const t = titles.get(b.asin.toUpperCase()); b.title = t.title; b.author = b.author || t.author; }
+      if (!b.title) { noTitle.add(b.asin); return; }
+      const st = kdSplitTitle(b.title);
+      const status = !isNaN(b.pct) ? (b.pct >= 97 ? 'read' : b.pct > 0 ? 'reading' : 'tbr') : b.ms > 0 ? 'none' : 'tbr';
+      list.push({title: st.title.slice(0, 200), author: b.author, collection: st.collection.slice(0, 80), seriesNo: st.seriesNo, asin: b.asin, pct: isNaN(b.pct) ? -1 : Math.round(b.pct), status, finishedOn: status === 'read' ? b.date : ''});
+    });
+    // one entry per title, in case the same book came with and without an ASIN
+    const seen = new Set(), uniq = list.filter(x => { const k = grNorm(x.title) + '|' + grNorm(x.author); if (seen.has(k)) return false; seen.add(k); return true; });
+    return {list: uniq, hl, noTitle: noTitle.size, skipped};
+  }
+  function kdShow(files, note) {
+    const r = kdCollect(files);
+    const key = b => grNorm(b.title) + '|' + grNorm(b.author);
+    const have = new Set(), haveT = new Set(), haveA = new Set();
+    books.forEach(b => { have.add(key(b)); haveT.add(grNorm(b.title)); if (b.asin) haveA.add(String(b.asin).toUpperCase()); });
+    kdNew = []; let dup = 0;
+    r.list.forEach(g => { if ((g.asin && haveA.has(g.asin.toUpperCase())) || have.has(key(g)) || (!g.author && haveT.has(grNorm(g.title)))) { dup++; return; } have.add(key(g)); kdNew.push(g); });
+    kdHl = r.hl;
+    const cnt = s => kdNew.filter(g => g.status === s).length;
+    const parts = [[cnt('read'), 'finished'], [cnt('reading'), 'in progress'], [cnt('tbr'), 'not started'], [cnt('none'), 'opened, progress unknown']].filter(x => x[0]).map(x => x[0] + ' ' + x[1]);
+    const ST = {read: 'Read', reading: 'Reading', tbr: 'TBR', none: 'Shelf'};
+    let h;
+    if (!r.list.length && !r.hl.length) {
+      h = '<p style="margin:0">' + (note || 'I couldn’t find any Kindle books in ' + (files.length === 1 ? 'that file' : 'those files') + '.') + '</p><p class="hint" style="margin:0">The file needs at least a column with book titles. Open the guide above to see how to get your Kindle library list.</p>';
+    } else {
+      h = '<p style="margin:0"><b>' + r.list.length + ' book' + (r.list.length === 1 ? '' : 's') + '</b> found. <b>' + kdNew.length + '</b> ' + (kdNew.length === 1 ? 'is' : 'are') + ' new' + (dup ? ', and ' + dup + ' already on your shelf will be skipped' : '') + '.</p>'
+        + (parts.length ? '<p class="hint" style="margin:0">New books: ' + parts.join(', ') + '. They’re added as Kindle copies you own.</p>' : '')
+        + (r.hl.length ? '<p class="hint" style="margin:0">' + r.hl.length + ' highlight' + (r.hl.length === 1 ? '' : 's') + ' will go into each book’s favorite quotes, skipping ones you already have.</p>' : '')
+        + (r.noTitle ? '<p class="hint" style="margin:0">' + r.noTitle + ' item' + (r.noTitle === 1 ? '' : 's') + ' had no title in the file, so I left ' + (r.noTitle === 1 ? 'it' : 'them') + ' out.</p>' : '')
+        + (kdNew.length ? '<div class="gr-list">' + kdNew.slice(0, 60).map(g => '<div><b>' + esc(g.title) + '</b>' + (g.collection ? ' <small>' + esc(g.collection) + (g.seriesNo ? ' #' + g.seriesNo : '') + '</small>' : '') + '<small>' + esc(g.author || 'Author not in file') + ' · ' + ST[g.status] + (g.pct >= 0 ? ' · ' + g.pct + '%' : '') + '</small></div>').join('') + (kdNew.length > 60 ? '<div><small>and ' + (kdNew.length - 60) + ' more</small></div>' : '') + '</div>' : '')
+        + '<p class="hint" style="margin:0">Covers don’t come along, but Settings, Find missing covers can look them up afterward.</p>';
+    }
+    $('kd-body').innerHTML = h; $('kd-body').hidden = false;
+    const n = kdNew.length;
+    $('kd-add').textContent = n ? 'Add ' + n + ' book' + (n === 1 ? '' : 's') : 'Add highlights';
+    $('kd-add').hidden = !n && !r.hl.length;
+  }
+  const kdBuf = f => new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsArrayBuffer(f); });
+  $('kd-open').addEventListener('click', () => { kdNew = []; kdHl = []; $('kd-body').hidden = true; $('kd-add').hidden = true; $('set-dlg') && $('set-dlg').open && $('set-dlg').close(); $('kd-dlg').showModal(); });
+  $('kd-file').addEventListener('change', async e => {
+    const picked = [...(e.target.files || [])]; e.target.value = ''; if (!picked.length) return;
+    const files = []; let note = '';
+    for (const f of picked) {
+      try {
+        const buf = await kdBuf(f), u8 = new Uint8Array(buf);
+        if (u8[0] === 0x50 && u8[1] === 0x4b) {
+          if (typeof DecompressionStream !== 'function') { note = 'This browser can’t open .zip files. Unzip it first, then pick the files from its Kindle folder.'; continue; }
+          try { const inner = await kdUnzip(buf); files.push(...inner); if (!inner.length) note = 'That .zip has no Kindle files in it. Check that you picked Kindle when you asked Amazon for your data.'; }
+          catch (err) { note = 'I couldn’t open that .zip. Unzip it on your computer, then pick the files from its Kindle folder.'; }
+        } else files.push({name: f.name, text: new TextDecoder().decode(u8)});
+      } catch (err) { note = 'I couldn’t read ' + f.name + '.'; }
+    }
+    kdShow(files, note);
+  });
+  $('kd-close').addEventListener('click', () => $('kd-dlg').close());
+  $('kd-add').addEventListener('click', () => {
+    let tOrd = books.reduce((m, b) => Math.max(m, +b.tbrOrder || 0), 0);
+    const add = kdNew.map(g => {
+      const nb = {id: uid(), title: g.title, author: g.author, collection: g.collection, seriesNo: g.collection ? g.seriesNo : 0, status: g.status,
+        physical: false, digital: true, audio: false, readOn: ['Kindle'], rating: 0, review: '', finishedOn: g.finishedOn || '', notes: '', pages: 0, from: 'kindle'};
+      if (g.asin) nb.asin = g.asin.toUpperCase();
+      if (g.status === 'tbr') nb.tbrOrder = ++tOrd;
+      if (g.status === 'reading') nb.page = 0;
+      return nb;
+    });
+    add.forEach(b => books.push(b));
+    const ch = new Set(add); let nh = 0;
+    kdHl.forEach(h => { const b = matchBook(h.book); if (!b || !h.t) return; const q = b.quotes || (b.quotes = []); if (q.some(x => norm(x.t) === norm(h.t))) return; q.push({t: h.t.slice(0, 2000), p: h.p || 0, src: 'kindle'}); ch.add(b); nh++; });
+    kdNew = []; kdHl = [];
+    save([...ch]); $('kd-dlg').close();
+    toast((add.length ? add.length + ' Kindle book' + (add.length === 1 ? '' : 's') + ' added' : 'No new books') + (nh ? ', with ' + nh + ' highlight' + (nh === 1 ? '' : 's') : '') + ' 📱');
+    if (typeof renderJournal === 'function') renderJournal();
   });
   // ---- framed quote on the wall ----
   let qfBookId = '';
@@ -2730,6 +2958,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   const saveWx = () => { try { localStorage.setItem(KEY + '.wx', JSON.stringify(wx)); } catch (e) {} };
   const wxKind = c => c == null ? '' : c === 0 ? 'clear' : c <= 2 ? 'partly' : c === 3 ? 'cloudy' : c === 45 || c === 48 ? 'fog' : (c >= 51 && c <= 67) || (c >= 80 && c <= 82) ? 'rain' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'snow' : c >= 95 ? 'storm' : 'cloudy';
   const WXI = {clear: ['☀️', 'Clear'], partly: ['⛅', 'Partly cloudy'], cloudy: ['☁️', 'Cloudy'], fog: ['🌫️', 'Foggy'], rain: ['🌧️', 'Rain'], snow: ['❄️', 'Snow'], storm: ['⛈️', 'Storm']};
+  // clouds stay in the sky: they fade once you scroll down to the shelves
+  addEventListener('scroll', () => { const el = $('wx'); if (el) el.classList.toggle('low', scrollY > 60); }, {passive: true});
   function paintWx() {
     const k = wx.on && wx.now ? wxKind(wx.now.code) : '', el = $('wx');
     document.documentElement.classList.toggle('wx-on', !!k && sceneOn !== false);
@@ -2739,7 +2969,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     if (k === 'rain' || k === 'storm') h += n(70, () => '<i class="rd" style="left:' + (R() * 105).toFixed(1) + '%;animation-delay:-' + (R() * 1).toFixed(2) + 's;animation-duration:' + (0.55 + R() * 0.35).toFixed(2) + 's"></i>');
     if (k === 'storm') h += '<i class="fl"></i>';
     if (k === 'snow') h += n(45, () => '<i class="sf" style="left:' + (R() * 100).toFixed(1) + '%;font-size:' + (8 + R() * 12).toFixed(0) + 'px;animation-duration:' + (7 + R() * 8).toFixed(1) + 's;animation-delay:-' + (R() * 12).toFixed(1) + 's">❄</i>');
-    if (k === 'partly' || k === 'cloudy' || k === 'rain' || k === 'storm') h += n(k === 'partly' ? 3 : 6, i => '<i class="cl" style="top:' + (2 + R() * 22).toFixed(1) + '%;animation-delay:-' + (R() * 70).toFixed(0) + 's;opacity:' + (k === 'partly' ? .6 : .9) + '"></i>');
+    if (k === 'partly' || k === 'cloudy' || k === 'rain' || k === 'storm') h += n(k === 'partly' ? 3 : 6, i => '<i class="cl" style="top:' + (R() * 6).toFixed(1) + '%;animation-delay:-' + (R() * 70).toFixed(0) + 's;opacity:' + (k === 'partly' ? .6 : .9) + '"></i>');
     if (k === 'clear' || k === 'partly') h += '<i class="sun"></i>';
     if (k === 'fog') h += '<i class="fog"></i>';
     el.innerHTML = h;
@@ -4645,7 +4875,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 10:52 AM';
+  const APP_BUILD = 'Dec 17, 11:05 AM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
