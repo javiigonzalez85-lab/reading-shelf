@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-17 pull a book off the shelf, buddy reads -->
+<!-- build 2026-12-17 weather window, dust and sparkle, mail slot, night lamp -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -183,14 +183,14 @@ body.offcase .refresh-btn.gear-btn{right:60px}
 .hero .apps button{padding:7px 10px;font-size:12px;flex-basis:110px}
 </style>
 <script id="pal-early">try{var pp=localStorage.getItem("readingShelf.v1.palette");if(pp&&pp!=="classic")document.documentElement.setAttribute("data-palette",pp)}catch(e){}</script>
-<div id="sky" aria-hidden="true"></div><div id="sleigh" aria-hidden="true"></div>
+<div id="sky" aria-hidden="true"></div><div id="wx" aria-hidden="true"></div><div id="sleigh" aria-hidden="true"></div>
 <div id="scene-l" class="scene-side l" aria-hidden="true"></div><div id="scene-r" class="scene-side r" aria-hidden="true"></div>
 <div id="scene-top" class="scene-band" aria-hidden="true"></div>
 <header class="hero">
   <div class="panel">
     <button type="button" class="refresh-btn gear-btn" id="set-open" aria-label="Settings" title="Settings">⚙︎</button>
     <button type="button" class="refresh-btn" id="refresh-btn" aria-label="Refresh the page" title="Refresh">↻</button>
-    <div class="hello" id="greet">Hello</div>
+    <div class="hello"><span id="greet">Hello</span><span id="wx-chip"></span></div>
     <h1 id="shelf-name" title="Tap to rename your shelf"><span id="shelf-title">My Reading Shelf</span><span class="pen" aria-hidden="true">✎</span></h1>
     <div class="hgrid">
       <div class="nowrow"><section class="now" aria-label="Currently reading">
@@ -697,7 +697,8 @@ details.more[open] summary{margin-bottom:10px}
     <div class="ffbar" id="ffbar"></div>
     <div class="top" id="top"></div>
     <div class="garland" id="garland" aria-hidden="true"></div>
-    <div class="case"><div class="grid" id="grid"></div><div id="pet" class="petw" role="button" tabindex="0" aria-label="Reading buddy. Tap to feed and play."><div class="bubble"></div><div class="pbody"></div></div><div id="pet2" class="petw hide" role="button" tabindex="0" aria-label="Second reading buddy"><div class="bubble"></div><div class="pbody"></div></div></div>
+    <button type="button" id="mail" class="mail" hidden aria-label="You have mail">✉️</button>
+    <div class="case main-case"><div class="lamp" aria-hidden="true"><i></i></div><div class="grid" id="grid"></div><div id="pet" class="petw" role="button" tabindex="0" aria-label="Reading buddy. Tap to feed and play."><div class="bubble"></div><div class="pbody"></div></div><div id="pet2" class="petw hide" role="button" tabindex="0" aria-label="Second reading buddy"><div class="bubble"></div><div class="pbody"></div></div></div>
     <p class="hint">Tap a spine to see the cover, add a photo of the real spine, move it to another shelf or mark it read. A pink number is its place in the TBR, a green dot means read, and P, D or A means a physical, digital or audio copy.</p>
   </div>
 
@@ -801,6 +802,7 @@ details.more[open] summary{margin-bottom:10px}
   <div class="set-sec">Reading</div>
   <button type="button" class="set-row" id="set-name"><span>✎</span><b>Shelf name<small id="set-name-v"></small></b></button>
   <button type="button" class="set-row" id="set-goal"><span>🎯</span><b>Reading goal<small id="set-goal-v"></small></b></button>
+  <button type="button" class="set-row" id="set-wx"><span>🌦️</span><b>Weather by the window<small id="set-wx-v"></small></b></button>
   <button type="button" class="set-row" id="set-sound"><span>🔔</span><b>Sounds<small id="set-sound-v"></small></b></button>
   <button type="button" class="set-row" id="fill-covers"><span>🖼️</span><b>Find missing covers<small>Look up pictures for books without one</small></b></button>
   <div class="set-sec">Sync and backup</div>
@@ -817,6 +819,57 @@ details.more[open] summary{margin-bottom:10px}
 <style>
 dialog{border:none;border-radius:18px;padding:0;width:min(560px,calc(100vw - 20px));max-height:calc(100vh - 20px);background:var(--card);color:var(--cardink)}
 dialog::backdrop{background:rgba(0,0,0,.55)}
+/* weather by the window */
+#wx{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;opacity:0;transition:opacity 1.5s}
+:root.wx-on #wx{opacity:1}
+:root.wx-on #season-fx{display:none}
+#wx i{position:absolute;top:-40px;font-style:normal}
+#wx .rd{width:1.5px;height:22px;background:linear-gradient(transparent,rgba(170,200,235,.75));animation:rain .7s linear infinite}
+#wx .sf{color:#fff;opacity:.9;animation:fall linear infinite;text-shadow:0 0 3px rgba(0,0,0,.2)}
+#wx .cl{top:auto;width:180px;height:60px;border-radius:60px;background:rgba(235,238,243,.55);filter:blur(6px);animation:drift 70s linear infinite}
+#wx .sun{top:-120px;right:-120px;left:auto;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(255,226,140,.45),rgba(255,226,140,0) 65%);animation:glow 6s ease-in-out infinite alternate}
+#wx .fog{inset:0;top:0;background:linear-gradient(transparent,rgba(220,224,230,.35) 40%,rgba(220,224,230,.5));}
+#wx .fl{inset:0;top:0;background:rgba(255,255,255,.0);animation:flash 9s infinite}
+:root[data-tod="night"] #wx .sun{display:none}
+#wx-chip{margin-left:8px;opacity:.85;white-space:nowrap}
+@keyframes rain{0%{transform:translateY(-40px) translateX(0)}100%{transform:translateY(110vh) translateX(-30px)}}
+@keyframes drift{0%{transform:translateX(-220px)}100%{transform:translateX(110vw)}}
+@keyframes glow{0%{opacity:.7}100%{opacity:1}}
+@keyframes flash{0%,93%,100%{background:rgba(255,255,255,0)}94%{background:rgba(255,255,255,.35)}95%{background:rgba(255,255,255,0)}96%{background:rgba(255,255,255,.25)}}
+@media (prefers-reduced-motion:reduce){#wx i{animation:none!important}#wx .rd,#wx .sf{display:none}}
+/* dust and sparkle */
+.sp.dusty .bk{filter:saturate(.55) brightness(.9)}
+.sp.dusty .bk::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(205,195,180,.55),rgba(205,195,180,.15) 22%,transparent 45%),radial-gradient(circle at 30% 12%,rgba(230,222,208,.6) 0 1px,transparent 1.5px) 0 0/6px 7px;mix-blend-mode:screen}
+.sp.puff .bk::before{content:'';position:absolute;left:-10px;right:-10px;top:-6px;height:30px;background:radial-gradient(ellipse,rgba(225,215,198,.85),transparent 70%);animation:puff .7s ease-out forwards;pointer-events:none;z-index:2}
+@keyframes puff{0%{opacity:1;transform:translateY(0) scale(.6)}100%{opacity:0;transform:translateY(-22px) scale(1.6)}}
+.sp.newbk .bk::before{content:'✦';position:absolute;top:4px;left:50%;color:#fff6c8;font-size:10px;text-shadow:0 0 6px #ffe48a,0 0 2px #fff;animation:twinkle 1.6s ease-in-out infinite;z-index:2;pointer-events:none}
+.sp.newbk .bk::after{content:'✦';position:absolute;bottom:22%;left:15%;color:#fff6c8;font-size:7px;text-shadow:0 0 5px #ffe48a;animation:twinkle 1.6s .8s ease-in-out infinite;pointer-events:none}
+@keyframes twinkle{0%,100%{opacity:0;transform:translateX(-50%) scale(.4)}50%{opacity:1;transform:translateX(-50%) scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.sp.newbk .bk::before,.sp.newbk .bk::after{animation:none;opacity:.8}}
+/* mail slot */
+.mail{all:unset;cursor:pointer;display:block;margin:0 auto -6px;font-size:34px;line-height:1;position:relative;z-index:3;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35));animation:maildrop 1s cubic-bezier(.3,1.5,.5,1) both,mailwiggle 2.4s 1.2s ease-in-out infinite;width:max-content}
+.mail[hidden]{display:none}
+.mail b{position:absolute;top:-4px;right:-8px;background:#c0392b;color:#fff;font:700 11px Inter,system-ui,sans-serif;border-radius:999px;padding:1px 6px}
+@keyframes maildrop{0%{transform:translateY(-120px) rotate(-25deg);opacity:0}70%{opacity:1}100%{transform:none}}
+@keyframes mailwiggle{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-10deg)}90%{transform:rotate(8deg)}95%{transform:rotate(-4deg)}}
+.mail-dlg{background:transparent;overflow:visible;width:min(360px,calc(100vw - 20px))}
+.env{position:relative;margin:70px auto 0;width:280px;height:170px;background:#e9d6b0;border-radius:6px;box-shadow:0 18px 30px rgba(0,0,0,.4)}
+.env:before{content:'';position:absolute;inset:0;border-radius:6px;background:linear-gradient(to top right,transparent 49.5%,#dcc59a 50%) left/50% 100% no-repeat,linear-gradient(to top left,transparent 49.5%,#dcc59a 50%) right/50% 100% no-repeat;z-index:3}
+.env .flap{position:absolute;left:0;right:0;top:0;height:95px;background:#d9c08f;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;animation:flap .6s .3s ease-in forwards;z-index:4}
+.env .letter{position:absolute;left:16px;right:16px;bottom:10px;height:140px;background:#fffaf0;border-radius:4px;padding:14px;color:#3a2e22;font:15px/1.35 Fraunces,Georgia,serif;text-align:center;z-index:2;animation:letter .7s .8s cubic-bezier(.3,1.3,.5,1) forwards;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.env .letter b{display:block;font-size:17px;margin:6px 0}
+@keyframes flap{to{transform:rotateX(180deg);z-index:1}}
+@keyframes letter{to{transform:translateY(-110px);z-index:5}}
+@media (prefers-reduced-motion:reduce){.env .flap,.env .letter,.mail{animation:none}.env .letter{transform:translateY(-110px);z-index:5}}
+/* lamp at night */
+.main-case .lamp{display:none}
+:root[data-tod="night"] .main-case .lamp{display:block;position:absolute;left:50%;top:-34px;transform:translateX(-50%);width:70px;height:34px;z-index:4;pointer-events:none}
+.main-case .lamp:before{content:'';position:absolute;left:50%;top:0;width:3px;height:14px;background:#3a2c20;transform:translateX(-50%)}
+.main-case .lamp i{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:54px;height:22px;background:linear-gradient(#2f4a3a,#1f3328);border-radius:28px 28px 4px 4px;box-shadow:inset 0 -3px 0 #c9a46a}
+.main-case .lamp i:after{content:'';position:absolute;left:50%;top:20px;transform:translateX(-50%);width:16px;height:8px;border-radius:0 0 10px 10px;background:#ffe7a8;box-shadow:0 0 14px 6px rgba(255,214,130,.8)}
+:root[data-tod="night"] .main-case::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:3;border-radius:3px;background:radial-gradient(ellipse 70% 60% at 50% 0,rgba(255,206,120,.32),rgba(255,190,100,.1) 55%,transparent 80%);mix-blend-mode:screen;animation:lampflick 7s ease-in-out infinite}
+@keyframes lampflick{0%,100%{opacity:1}50%{opacity:.88}}
+@media (prefers-reduced-motion:reduce){:root[data-tod="night"] .main-case::after{animation:none}}
 /* pull a book off the shelf */
 .sp.pull .bk{transition:transform .32s cubic-bezier(.3,1.4,.5,1);transform:translateY(-18px) scale(1.08) rotate(-3deg);box-shadow:0 14px 18px rgba(0,0,0,.4)}
 .obd{background:transparent;width:min(540px,calc(100vw - 14px));overflow:visible;color:#3a2e22}
@@ -1154,13 +1207,27 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
 </dialog>
 <dialog id="ob" class="obd" aria-label="Book">
   <div class="obk"><div class="obp obl" id="ob-l"></div><div class="obp obr" id="ob-r"></div></div>
-  <div class="obact"><button type="button" class="b" id="ob-close">Put it back</button><button type="button" class="b" id="ob-buddy">👯 Buddy read</button><button type="button" class="b p" id="ob-edit">Details</button></div>
+  <div class="obact"><button type="button" class="b" id="ob-close">Put it back</button><button type="button" class="b" id="ob-dust" hidden>🪶 Dust it off</button><button type="button" class="b" id="ob-buddy">👯 Buddy read</button><button type="button" class="b p" id="ob-edit">Details</button></div>
 </dialog>
 <dialog id="bud" aria-label="Buddy read">
   <div style="padding:16px 16px 14px;display:flex;flex-direction:column;gap:12px">
     <div class="dacts"><h2 style="margin:0">👯 Buddy read</h2><button type="button" class="b" id="bud-close">Close</button></div>
     <div id="bud-body"></div>
   </div>
+</dialog>
+<dialog id="wx-dlg" aria-label="Weather by the window">
+  <div style="padding:16px;display:flex;flex-direction:column;gap:12px">
+    <div class="dacts"><h2 style="margin:0">🌦️ Weather by the window</h2><button type="button" class="b" id="wx-close">Done</button></div>
+    <p class="hint" style="margin:0">The scenery shows the real weather outside: rain, snow, clouds or sun.</p>
+    <button type="button" class="b p" id="wx-geo">Use my location</button>
+    <div class="bud-row"><input type="text" id="wx-city" placeholder="Or type a city, like Chicago" style="flex:1;min-width:0"><button type="button" class="b" id="wx-find">Find</button></div>
+    <div class="bud-msg" id="wx-msg"></div>
+    <button type="button" class="b" id="wx-off">Turn off</button>
+  </div>
+</dialog>
+<dialog id="mail-dlg" class="mail-dlg" aria-label="Mail">
+  <div class="env"><div class="flap"></div><div class="letter" id="mail-letter"></div></div>
+  <div class="obact"><button type="button" class="b" id="mail-later">Later</button><button type="button" class="b p" id="mail-start">Start reading</button></div>
 </dialog>
 <dialog id="cv">
   <div style="padding:18px 18px 14px">
@@ -1303,8 +1370,20 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     if (deleted && deleted.length) { const g = goneGet(), t = new Date().toISOString(); deleted.forEach(id => { g[id] = t; }); goneSet(g); }
     persist(changed, deleted); render();
     try { buddyPush(changed); } catch (e) {}
+    try { touchBooks(changed); } catch (e) {}
   };
 
+  // ---- dust and sparkle ----
+  let dust = {}; try { dust = JSON.parse(localStorage.getItem(KEY + '.dust')) || {}; } catch (e) {}
+  const saveDust = () => { try { localStorage.setItem(KEY + '.dust', JSON.stringify(dust)); } catch (e) {} };
+  const idTime = id => { const t = parseInt(String(id || '').slice(0, 8), 36); return t > 1.4e12 && t < Date.now() + 864e5 ? t : 0; };
+  function bookAge(b) {
+    const born = idTime(b.id), d = b.finishedOn ? Date.parse(b.finishedOn + 'T12:00:00') || 0 : 0;
+    const last = Math.max(born, d, dust[b.id] || 0, b.status === 'reading' ? Date.now() : 0);
+    return {fresh: born && Date.now() - born < 7 * 864e5, dusty: last > 0 && Date.now() - last > 90 * 864e5};
+  }
+  function touchBooks(list) { let n = 0; (list || []).forEach(b => { if (b && b.id) { dust[b.id] = Date.now(); n++; } }); if (n) saveDust(); }
+  function dustOff(el, id) { touchBooks([{id}]); el.classList.remove('dusty'); el.classList.remove('puff'); void el.offsetWidth; el.classList.add('puff'); setTimeout(() => el.classList.remove('puff'), 800); }
   function spine(b, opt) {
     opt = opt || {};
     const h = hash(b.id + b.title);
@@ -1332,7 +1411,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const label = esc(b.title) + (b.author ? ' by ' + esc(b.author) : '') + (b.rating ? ', ' + b.rating + ' stars' : '') + (+b.spice > 0 ? ', spice ' + b.spice + ' of 5' : '');
     if (b.rating && !opt.num) inner += '<span class="bn" style="background:#1d1a17;color:#ffd27a">' + (+b.rating) + '★</span>';
     if (+b.spice > 0) inner += '<span class="bn" style="background:#b3261e;color:#fff;top:' + (b.rating || opt.num ? 15 : 0) + 'px">' + (+b.spice) + '🌶️</span>';
-    return '<button class="sp' + (shelfFilter && !matchFilter(b) ? ' dim' : '') + '" data-id="' + esc(b.id) + '" title="' + label + '" aria-label="' + label + '"><span class="bk' + (src && !sSrc ? ' ph' : '') + '" style="--w:' + w + 'px;--h:' + ht + '%;--c:' + pal[0] + ';--t:' + pal[1] + '">' + inner + '</span></button>';
+    const age = bookAge(b);
+    return '<button class="sp' + (shelfFilter && !matchFilter(b) ? ' dim' : '') + (age.dusty ? ' dusty' : '') + (age.fresh ? ' newbk' : '') + '" data-id="' + esc(b.id) + '" title="' + label + '" aria-label="' + label + '"><span class="bk' + (src && !sSrc ? ' ph' : '') + '" style="--w:' + w + 'px;--h:' + ht + '%;--c:' + pal[0] + ';--t:' + pal[1] + '">' + inner + '</span></button>';
   }
   const PLANT = '<svg width="30" height="44" viewBox="0 0 34 46" aria-hidden="true"><path d="M17 26 C8 20 4 10 9 4 C14 10 16 18 17 26 Z" fill="#5f8a55"/><path d="M17 26 C24 18 30 12 28 4 C22 8 18 16 17 26 Z" fill="#7aa86b"/><path d="M8 26 H26 L23 46 H11 Z" fill="#c9773e"/></svg>';
   let cubLists = [];
@@ -1738,6 +1818,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     $('wish-share').hidden = !books.some(b => b.wish);
     renderUpNext();
     renderBoard();
+    paintMail();
   }
 
   function dialogCoverHTML(b, c) {
@@ -2268,6 +2349,74 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     if (bk) { const b = find(bk.getAttribute('data-id')); if (b) pullOut(bk, b); }
   });
 
+  // ---- mail slot ----
+  const mailBooks = () => books.filter(b => b.release && !b.mailOpened && b.status !== 'read' && b.status !== 'dnf' && daysUntil(b.release) <= 0 && daysUntil(b.release) > -30);
+  function paintMail() { const m = $('mail'); if (!m) return; const l = mailBooks(); m.hidden = !l.length || !document.getElementById('v-case'); m.innerHTML = '✉️' + (l.length > 1 ? '<b>' + l.length + '</b>' : ''); }
+  let mailBook = null;
+  $('mail').addEventListener('click', () => {
+    const b = mailBooks()[0]; if (!b) return; mailBook = b;
+    const d = daysUntil(b.release);
+    $('mail-letter').innerHTML = '📬<b>' + esc(b.title) + '</b>' + (d === 0 ? 'is out today!' : 'came out ' + esc(fmtDay(b.release)) + '!') + (b.author ? '<div style="font-size:12px;color:#8a7864;margin-top:6px">' + esc(b.author) + '</div>' : '');
+    const env = $('mail-dlg').querySelector('.env'); env.replaceWith(env.cloneNode(true));
+    $('mail-dlg').showModal();
+  });
+  function mailDone(start) { const b = mailBook; $('mail-dlg').close(); if (!b) return; b.mailOpened = true; b.unreleased = false; if (start) b.status = 'reading'; save([b]); if (start) toast('Enjoy ' + b.title + ' 📖'); }
+  $('mail-later').addEventListener('click', () => mailDone(false));
+  $('mail-start').addEventListener('click', () => mailDone(true));
+
+  // ---- weather by the window ----
+  let wx = {}; try { wx = JSON.parse(localStorage.getItem(KEY + '.wx')) || {}; } catch (e) {}
+  const saveWx = () => { try { localStorage.setItem(KEY + '.wx', JSON.stringify(wx)); } catch (e) {} };
+  const wxKind = c => c == null ? '' : c === 0 ? 'clear' : c <= 2 ? 'partly' : c === 3 ? 'cloudy' : c === 45 || c === 48 ? 'fog' : (c >= 51 && c <= 67) || (c >= 80 && c <= 82) ? 'rain' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'snow' : c >= 95 ? 'storm' : 'cloudy';
+  const WXI = {clear: ['☀️', 'Clear'], partly: ['⛅', 'Partly cloudy'], cloudy: ['☁️', 'Cloudy'], fog: ['🌫️', 'Foggy'], rain: ['🌧️', 'Rain'], snow: ['❄️', 'Snow'], storm: ['⛈️', 'Storm']};
+  function paintWx() {
+    const k = wx.on && wx.now ? wxKind(wx.now.code) : '', el = $('wx');
+    document.documentElement.classList.toggle('wx-on', !!k && sceneOn !== false);
+    let h = '';
+    const R = rnd(7), n = (a, f) => Array.from({length: a}, (_, i) => f(i)).join('');
+    if (k === 'rain' || k === 'storm') h += n(70, () => '<i class="rd" style="left:' + (R() * 105).toFixed(1) + '%;animation-delay:-' + (R() * 1).toFixed(2) + 's;animation-duration:' + (0.55 + R() * 0.35).toFixed(2) + 's"></i>');
+    if (k === 'storm') h += '<i class="fl"></i>';
+    if (k === 'snow') h += n(45, () => '<i class="sf" style="left:' + (R() * 100).toFixed(1) + '%;font-size:' + (8 + R() * 12).toFixed(0) + 'px;animation-duration:' + (7 + R() * 8).toFixed(1) + 's;animation-delay:-' + (R() * 12).toFixed(1) + 's">❄</i>');
+    if (k === 'partly' || k === 'cloudy' || k === 'rain' || k === 'storm') h += n(k === 'partly' ? 3 : 6, i => '<i class="cl" style="top:' + (2 + R() * 22).toFixed(1) + '%;animation-delay:-' + (R() * 70).toFixed(0) + 's;opacity:' + (k === 'partly' ? .6 : .9) + '"></i>');
+    if (k === 'clear' || k === 'partly') h += '<i class="sun"></i>';
+    if (k === 'fog') h += '<i class="fog"></i>';
+    el.innerHTML = h;
+    const w = WXI[k];
+    $('wx-chip').textContent = w ? '· ' + w[0] + (wx.now.t != null ? ' ' + Math.round(wx.now.t) + '°' : '') : '';
+    $('wx-chip').title = w ? w[1] + (wx.city ? ' in ' + wx.city : '') : '';
+    const v = $('set-wx-v'); if (v) v.textContent = wx.on ? (w ? w[1] + (wx.city ? ' in ' + wx.city : '') : 'On') : 'Off';
+  }
+  async function wxFetch(force) {
+    if (!wx.on || wx.lat == null) return paintWx();
+    if (!force && wx.now && Date.now() - wx.now.at < 30 * 60000) return paintWx();
+    try {
+      const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + (+wx.lat).toFixed(2) + '&longitude=' + (+wx.lon).toFixed(2) + '&current=weather_code,temperature_2m&temperature_unit=' + (wx.unit || 'fahrenheit') + '&timezone=auto');
+      const j = await r.json(); if (!j.current) throw new Error('no data');
+      wx.now = {code: j.current.weather_code, t: j.current.temperature_2m, at: Date.now()}; saveWx();
+    } catch (e) {}
+    paintWx();
+  }
+  function wxMsg(t) { $('wx-msg').textContent = t; }
+  $('wx-close').addEventListener('click', () => $('wx-dlg').close());
+  $('wx-off').addEventListener('click', () => { wx.on = false; saveWx(); paintWx(); wxMsg('Weather is off. The scenery follows the season again.'); });
+  $('wx-geo').addEventListener('click', () => {
+    if (!navigator.geolocation) { wxMsg('This browser can\'t share a location. Type a city instead.'); return; }
+    wxMsg('Asking for your location…');
+    navigator.geolocation.getCurrentPosition(async p => { wx = {on: true, lat: +p.coords.latitude.toFixed(2), lon: +p.coords.longitude.toFixed(2), city: 'your area', unit: wx.unit}; saveWx(); await wxFetch(true); wxMsg(wx.now ? 'Done. The window now shows the weather near you.' : 'Couldn\'t get the weather just now.'); }, () => wxMsg('No problem. Type a city instead, or leave it off.'), {timeout: 15000, maximumAge: 36e5});
+  });
+  $('wx-find').addEventListener('click', async () => {
+    const q = ($('wx-city').value || '').trim(); if (!q) return;
+    wxMsg('Looking…');
+    try {
+      const r = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name=' + encodeURIComponent(q.split(',')[0]));
+      const j = await r.json(), c = j.results && j.results[0];
+      if (!c) { wxMsg('Couldn\'t find that city. Try another spelling.'); return; }
+      wx = {on: true, lat: c.latitude, lon: c.longitude, city: c.name, unit: c.country_code === 'US' ? 'fahrenheit' : 'celsius'}; saveWx();
+      await wxFetch(true); wxMsg(wx.now ? 'Done. Showing the weather in ' + c.name + (c.admin1 ? ', ' + c.admin1 : '') + '.' : 'Couldn\'t get the weather just now.');
+    } catch (e) { wxMsg('Couldn\'t look that up just now.'); }
+  });
+  setTimeout(() => wxFetch(), 1500); setInterval(() => { if (!document.hidden) wxFetch(); }, 10 * 60000);
+
   // ---- pull a book off the shelf ----
   let obBook = null;
   function pullOut(el, b) {
@@ -2290,9 +2439,11 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       + (b.status === 'reading' && pct ? '<div class="oa">Page ' + (+b.page) + ' of ' + (+b.pages) + '</div><div class="gbar"><i style="width:' + pct + '%"></i></div>' : '')
       + (q ? '<blockquote>“' + esc(q.t) + '”' + (q.p ? '<small>page ' + (+q.p) + '</small>' : '') + '</blockquote>' : '<div class="oq">No saved quotes yet</div>');
     $('ob-buddy').textContent = buddyFor(b.id) ? '👯 Buddy read' : '👯 Start a buddy read';
+    $('ob-dust').hidden = !bookAge(b).dusty;
     $('ob').showModal();
   }
   $('ob-close').addEventListener('click', () => $('ob').close());
+  $('ob-dust').addEventListener('click', () => { const b = obBook; if (!b) return; touchBooks([b]); $('ob-dust').hidden = true; render(); const el = document.querySelector('#grid .sp[data-id="' + CSS.escape(b.id) + '"]'); if (el) { el.classList.add('puff'); setTimeout(() => el.classList.remove('puff'), 800); } toast('All clean ✨'); });
   $('ob-edit').addEventListener('click', () => { const b = obBook; $('ob').close(); if (b) openForm(b); });
   $('ob-buddy').addEventListener('click', () => { const b = obBook; $('ob').close(); if (b) buddyStart(b); });
   $('ob').addEventListener('click', e => { if (e.target === $('ob')) $('ob').close(); });
@@ -2422,6 +2573,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const sp = el && el.closest && el.closest('.sp[data-id]');
     if (!sp || sp === brushing.last) return;
     brushing.last = sp;
+    if (sp.classList.contains('dusty')) dustOff(sp, sp.getAttribute('data-id'));
     sp.classList.remove('brush'); void sp.offsetWidth; sp.classList.add('brush');
     if (brushing.touch && navigator.vibrate) { try { navigator.vibrate(4); } catch (err) {} }
   });
@@ -2985,12 +3137,12 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('wipe').addEventListener('click', () => {
     if (!confirm('Erase every book, your reading goal and your decorations on this phone? This can\'t be undone. Download a backup first if you want to keep anything.')) return;
     if (!confirm('Are you sure? Your shelf will be empty.')) return;
-    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo', KEY + '.lore', KEY + '.season', KEY + '.sound', KEY + '.pet', KEY + '.badges', KEY + '.room', KEY + '.time', KEY + '.scene', KEY + '.gone', KEY + '.palette', KEY + '.maps', KEY + '.lib', KEY + '.series', KEY + '.release', KEY + '.chal', KEY + '.buddy', KEY + '.sync'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo', KEY + '.lore', KEY + '.season', KEY + '.sound', KEY + '.pet', KEY + '.badges', KEY + '.room', KEY + '.time', KEY + '.scene', KEY + '.gone', KEY + '.palette', KEY + '.maps', KEY + '.lib', KEY + '.series', KEY + '.release', KEY + '.chal', KEY + '.buddy', KEY + '.dust', KEY + '.wx', KEY + '.sync'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
     location.reload();
   });
   $('export').addEventListener('click', () => {
     const extras = {};
-    ['.gone', '.palette', '.maps', '.lib', '.series', '.release', '.chal', '.buddy', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'].forEach(k => { const v = localStorage.getItem(KEY + k); if (v != null) extras[k] = v; });
+    ['.gone', '.palette', '.maps', '.lib', '.series', '.release', '.chal', '.buddy', '.dust', '.wx', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'].forEach(k => { const v = localStorage.getItem(KEY + k); if (v != null) extras[k] = v; });
     const text = JSON.stringify({app: 'reading-shelf', v: 2, saved: new Date().toISOString(), books, extras}, null, 2), name = 'reading-shelf-backup-' + today() + '.json';
     const url = URL.createObjectURL(new Blob([text], {type: 'application/json'}));
     const a = document.createElement('a'); a.href = url; a.download = name;
@@ -3823,7 +3975,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   });
   // ---- cloud sync (Supabase) ----
   const SB_URL = 'https://ollrtczogeroxbfcowua.supabase.co', SB_KEY = 'sb_publishable_psyq9w6tbFwKetVOZYQzcA_DQGR0n3K';
-  const SYNC_KEYS = ['', '.gone', '.palette', '.maps', '.lib', '.series', '.release', '.chal', '.buddy', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'];
+  const SYNC_KEYS = ['', '.gone', '.palette', '.maps', '.lib', '.series', '.release', '.chal', '.buddy', '.dust', '.wx', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'];
   let sync = {};
   try { sync = JSON.parse(localStorage.getItem(KEY + '.sync')) || {}; } catch (e) {}
   const protoSet = Storage.prototype.setItem, rawSet = (k, v) => protoSet.call(localStorage, k, v);
@@ -3866,7 +4018,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 8:45 AM';
+  const APP_BUILD = 'Dec 17, 9:00 AM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
@@ -3976,10 +4128,11 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('set-close').addEventListener('click', () => $('set-dlg').close());
   $('set-dlg').addEventListener('click', e => {
     const t = e.target.closest('button'); if (!t || !t.id) return;
-    if (['deco-btn', 'set-tabs', 'set-name', 'set-goal', 'fill-covers', 'sync-btn', 'wipe'].indexOf(t.id) >= 0) $('set-dlg').close();
+    if (['deco-btn', 'set-tabs', 'set-name', 'set-goal', 'set-wx', 'fill-covers', 'sync-btn', 'wipe'].indexOf(t.id) >= 0) $('set-dlg').close();
     if (t.id === 'set-tabs') { const h = document.createElement('button'); h.id = 'tabkey-open'; h.hidden = true; $('v-journal').appendChild(h); h.click(); h.remove(); }
     else if (t.id === 'set-name') $('shelf-name').click();
     else if (t.id === 'set-goal') goalBtn();
+    else if (t.id === 'set-wx') { $('wx-msg').textContent = ''; $('wx-city').value = wx.city && wx.city !== 'your area' ? wx.city : ''; $('wx-dlg').showModal(); }
     else if (t.id === 'set-sound') { $('jar-sound').click(); paintSettings(); }
   }, true);
   // ---- book world map ----
