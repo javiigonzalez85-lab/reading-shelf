@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-16 series size hides add slot -->
+<!-- build 2026-12-16 standalone/series choice, two jars -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -796,7 +796,14 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     <button type="button" class="scanbtn" id="scan-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>Scan the barcode to fill this in</button>
     <label class="f">Title<input type="text" name="title" required autocomplete="off"></label>
     <label class="f">Author<input type="text" name="author" autocomplete="off"></label>
-    <div class="row21" style="grid-template-columns:2fr 1fr 1fr">
+    <div>
+      <div style="font-size:13px;color:var(--cardmuted)">This book is</div>
+      <div class="checks" id="kind-row">
+        <label><input type="radio" name="kind" value="standalone"> Standalone</label>
+        <label><input type="radio" name="kind" value="series"> Part of a series</label>
+      </div>
+    </div>
+    <div class="row21" id="ser-row" style="grid-template-columns:2fr 1fr 1fr">
       <label class="f">Collection or series<input type="text" name="collection" list="coll-names" placeholder="e.g. ACOTAR" autocomplete="off"></label>
       <label class="f">Book #<input type="number" name="seriesNo" min="0" step="0.5" inputmode="decimal"></label>
       <label class="f">Books in series<input type="number" name="seriesTotal" min="1" step="1" inputmode="numeric" placeholder="e.g. 2"></label>
@@ -1291,7 +1298,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const count = (key) => { const m = new Map(); books.forEach(b => (b[key] || []).forEach(t => { const k = tagKey(t); if (!k) return; const o = m.get(k) || {name: t, n: 0}; o.n++; m.set(k, o); })); return [...m.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)); };
     const moods = count('moods'), tropes = count('tropes');
     const isOn = (t, v) => shelfFilter && shelfFilter.t === t && (v == null || tagKey(shelfFilter.v) === tagKey(v));
-    let h = '<button type="button" class="jarbtn" id="jar-open">🫙 TBR jar</button>';
+    let h = '<button type="button" class="jarbtn" data-jar="solo">🫙 Standalone jar</button><button type="button" class="jarbtn" data-jar="series">🫙 Series jar</button>';
     h += '<button type="button" data-ff=""' + (!shelfFilter ? ' class="on"' : '') + '>All books</button>';
     if (books.some(b => +b.spice > 0)) h += '<button type="button" data-ff="spice"' + (isOn('spice') ? ' class="on"' : '') + '>🌶️ Spicy</button>';
     if (books.some(b => b.audio)) h += '<button type="button" data-ff="audio"' + (isOn('audio') ? ' class="on"' : '') + '>🎧 Audio</button>';
@@ -1385,6 +1392,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       const tot = seriesTotal(c.name), cfull = tot > 0 && list.length >= tot;
       put(list, cubby(c.name, done + ' of ' + (tot > list.length ? tot : list.length) + ' read' + (cfull ? ' · complete' : ''), list, {add: cfull ? '' : 'coll', coll: c.name, spine: b => ({num: b.seriesNo ? String(b.seriesNo) : '', readDot: true})}));
     });
+    const solo = books.filter(b => b.standalone && !b.collection).sort((a, b) => a.title.localeCompare(b.title));
+    put(solo, cubby('Standalones', solo.length ? solo.filter(b => b.status === 'read').length + ' of ' + solo.length + ' read' : '', solo, {add: 'standalone', empty: 'Books that aren\'t part of a series', spine: () => ({readDot: true})}));
     let html = full.join('') + empty.join('');
     html += '<section class="cub"><div class="cl"><b class="sign"><i>New collection</i><span class="cdl" aria-hidden="true"></span></b><small></small></div><div class="rows"><button class="sp addsp" data-add="coll" aria-label="Start a new collection"><span class="bk">+</span></button><div class="decor"><span>Start a cubby for a series, like ACOTAR</span></div></div></section>';
     $('grid').innerHTML = html;
@@ -1440,6 +1449,11 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     $('quick').innerHTML = q.map(x => '<button type="button" class="b" data-q="' + x[0] + '"' + (x[2] ? ' disabled' : '') + '>' + x[1] + '</button>').join('');
     $('quick').hidden = !q.length;
   }
+  function setKind(k) {
+    $('bookform').querySelectorAll('[name="kind"]').forEach(r => { r.checked = r.value === k; });
+    $('ser-row').style.display = k === 'standalone' ? 'none' : '';
+  }
+  $('bookform').querySelectorAll('[name="kind"]').forEach(r => r.addEventListener('change', () => { if (r.checked) setKind(r.value); }));
   function openForm(b, preset, coll) {
     editing = b ? b.id : null;
     delArmed = false;
@@ -1453,7 +1467,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     f.seriesTotal.value = seriesTotal(f.collection.value) || '';
     f.page.value = b && b.page ? b.page : '';
     f.pages.value = b && b.pages ? b.pages : '';
-    f.status.value = b ? b.status : (preset === 'coll' ? 'none' : (preset || 'tbr'));
+    f.status.value = b ? b.status : (preset === 'coll' || preset === 'standalone' ? 'none' : (preset || 'tbr'));
+    setKind(b ? (b.collection ? 'series' : (b.standalone ? 'standalone' : '')) : (preset === 'coll' ? 'series' : preset === 'standalone' ? 'standalone' : ''));
     f.physical.checked = b ? !!b.physical : false;
     f.digital.checked = b ? !!b.digital : false;
     f.audio.checked = b ? !!b.audio : false;
@@ -1573,24 +1588,30 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('trope-add').addEventListener('click', addTrope);
   $('trope-new').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addTrope(); } });
   $('ffbar').addEventListener('click', e => {
-    if (e.target.closest('#jar-open')) { openJar(); return; }
+    { const jb = e.target.closest('[data-jar]'); if (jb) { openJar(jb.getAttribute('data-jar')); return; } }
     const x = e.target.closest('[data-ff]'); if (!x) return;
     const t = x.getAttribute('data-ff');
     shelfFilter = t ? {t, v: x.getAttribute('data-fv') || ''} : null;
     render();
   });
-  let jarFrom = 'tbr', jarPick = null;
+  let jarFrom = 'solo', jarPick = null;
   function jarPool() {
-    const pool = books.filter(b => jarFrom === 'both' ? (b.status === 'tbr' || b.status === 'want') : b.status === jarFrom);
+    let pool;
+    if (jarFrom === 'series') {
+      pool = collections().filter(c => !c.books.some(b => b.status === 'read' || b.status === 'reading' || b.status === 'dnf'))
+        .map(c => c.books.slice().sort((a, b) => (+a.seriesNo || 999) - (+b.seriesNo || 999) || a.title.localeCompare(b.title))[0]).filter(Boolean);
+    } else pool = books.filter(b => b.status === 'tbr' && !b.collection);
     return shelfFilter ? pool.filter(matchFilter) : pool;
   }
   function paintJar() {
     $('jar-from').querySelectorAll('[data-jf]').forEach(x => x.classList.toggle('p', x.getAttribute('data-jf') === jarFrom));
-    const n = jarPool().length;
-    $('jar-msg').textContent = n ? n + ' book' + (n === 1 ? '' : 's') + ' in the jar' + (shelfFilter ? ' that match your filter' : '') + '. Can\'t decide? Shake it.' : 'The jar is empty. Add books to this list first' + (shelfFilter ? ', or clear the filter.' : '.');
+    const n = jarPool().length, ser = jarFrom === 'series';
+    $('jar').querySelector('h2').textContent = ser ? 'Series jar' : 'Standalone jar';
+    if (!n) { $('jar-msg').textContent = ser ? 'No series to start yet. Add book 1 of a series you haven\'t begun' + (shelfFilter ? ', or clear the filter.' : '.') : 'No standalones on your TBR yet' + (shelfFilter ? ' that match your filter. Try clearing it.' : '. Add one and mark it Standalone.'); }
+    else $('jar-msg').textContent = ser ? n + ' series to start in the jar' + (shelfFilter ? ' that match your filter' : '') + '. Can\'t decide? Shake it.' : n + ' book' + (n === 1 ? '' : 's') + ' in the jar' + (shelfFilter ? ' that match your filter' : '') + '. Can\'t decide? Shake it.';
     if (!jarPick) { $('jar-pick').innerHTML = ''; return; }
     const b = jarPick, src = coverSrc(coverOf(b));
-    $('jar-pick').innerHTML = '<div class="pick"><div class="pc">' + (src ? '<img src="' + esc(src) + '" alt="">' : esc(b.title)) + '</div><div style="flex:1"><div style="font-size:12px;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:.06em">Your next read</div><div style="font:700 18px/1.2 Fraunces,Georgia,serif">' + esc(b.title) + '</div><div style="font-size:13px;color:var(--cardmuted)">' + esc(b.author || '') + '</div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="b p" id="jar-start">Start reading</button><button type="button" class="b" id="jar-see">See the book</button></div></div></div>';
+    $('jar-pick').innerHTML = '<div class="pick"><div class="pc">' + (src ? '<img src="' + esc(src) + '" alt="">' : esc(b.title)) + '</div><div style="flex:1"><div style="font-size:12px;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:.06em">' + (jarFrom === 'series' ? 'Start this series' + (b.collection ? ': ' + esc(b.collection) : '') : 'Your next read') + '</div><div style="font:700 18px/1.2 Fraunces,Georgia,serif">' + esc(b.title) + '</div><div style="font-size:13px;color:var(--cardmuted)">' + esc(b.author || '') + '</div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="b p" id="jar-start">Start reading</button><button type="button" class="b" id="jar-see">See the book</button></div></div></div>';
   }
   let jarSound = localStorage.getItem(KEY + '.sound') !== 'off', actx = null;
   function ac() { if (!actx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; actx = new C(); } if (actx.state === 'suspended') actx.resume(); return actx; }
@@ -1629,7 +1650,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       });
     });
   }
-  function openJar() { paintSound(); jarPick = null; paintJar(); $('jar').showModal(); }
+  function openJar(kind) { if (kind) jarFrom = kind; paintSound(); jarPick = null; $('jar-shake').textContent = 'Shake the jar'; paintJar(); $('jar').showModal(); }
   $('jar-from').addEventListener('click', e => { const x = e.target.closest('[data-jf]'); if (!x) return; jarFrom = x.getAttribute('data-jf'); jarPick = null; paintJar(); });
   $('jar-shake').addEventListener('click', () => {
     const pool = jarPool(); if (!pool.length) { paintJar(); return; }
@@ -1828,11 +1849,13 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const prev = b.status;
     b.title = title;
     b.author = f.author.value.trim();
-    let coll = f.collection.value.trim();
+    const kindEl = $('bookform').querySelector('[name="kind"]:checked'), kind = kindEl ? kindEl.value : '';
+    let coll = kind === 'standalone' ? '' : f.collection.value.trim();
+    if (kind === 'standalone') b.standalone = true; else delete b.standalone;
     const match = collections().find(c => collKey(c.name) === collKey(coll));
     if (match) coll = match.name;
     b.collection = coll;
-    b.seriesNo = f.seriesNo.value ? +f.seriesNo.value : 0;
+    b.seriesNo = coll && f.seriesNo.value ? +f.seriesNo.value : 0;
     if (coll) setSeriesTotal(coll, f.seriesTotal.value ? Math.max(0, Math.round(+f.seriesTotal.value)) : 0);
     const prevPage = +b.page || 0;
     b.page = f.page.value ? Math.max(0, Math.round(+f.page.value)) : 0;
@@ -3358,7 +3381,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 16, 11:20 PM';
+  const APP_BUILD = 'Dec 16, 11:45 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
