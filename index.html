@@ -1224,7 +1224,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     </details>
     <label class="f">Recommended by<input type="text" name="recBy" maxlength="60" autocomplete="off" placeholder="A friend, BookTok, a podcast..."></label>
     <label class="f">Kindle or Amazon link (optional)<input type="url" name="kindleUrl" maxlength="500" autocomplete="off" inputmode="url" placeholder="Paste the book’s link so Read opens it"></label>
-    <label class="f">Audible link (optional)<input type="url" name="audibleUrl" maxlength="500" autocomplete="off" inputmode="url" placeholder="Paste the book’s link so Listen opens it"></label>
+    <label class="f">Audible link (optional)<input type="url" name="audibleUrl" maxlength="500" autocomplete="off" inputmode="url" placeholder="Paste the book’s link so Listen opens it"><small style="color:var(--cardmuted);font-size:12px">In the Audible app, open the book, tap Share, then Copy link. Listen then opens that book in the app.</small></label>
     <label class="f">Notes<textarea name="notes" rows="2" placeholder="A favorite line, which edition..."></textarea></label>
     <div class="dacts">
       <button type="button" class="b" id="del" style="color:#c0392b">Delete</button>
@@ -5416,7 +5416,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 1:29 PM';
+  const APP_BUILD = 'Dec 17, 1:34 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
