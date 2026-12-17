@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- build 2026-12-17 monthly reading challenges -->
+<!-- build 2026-12-17 whiteboard on bookcase -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -73,6 +73,20 @@ body.offcase .refresh-btn.gear-btn{right:60px}
 .now .np .gbar{height:8px;margin:4px 0 0}
 .now .nmore{font-size:12px;color:var(--cardmuted);margin-top:6px}
 .upn{margin:0 0 12px}
+.wboard{position:relative;margin:0 0 14px;padding:14px 16px 16px;background:#fbfbf8;color:#2b2b2b;border:8px solid #b9bcc2;border-radius:10px;box-shadow:inset 0 0 0 1px #d9dbe0,0 6px 14px rgba(0,0,0,.18);font-family:'Marker Felt','Chalkboard SE','Comic Sans MS',cursive}
+.wboard:after{content:'';position:absolute;left:24px;right:24px;bottom:-14px;height:6px;background:#9da0a6;border-radius:0 0 4px 4px}
+.wboard h3{margin:0 0 6px;font:inherit;font-size:20px;color:#1f5fa8}
+.wboard .wcols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.wboard .wcols{grid-template-columns:1fr}}
+.wboard .wl{font-size:15px;line-height:1.35;color:#c0392b;margin-bottom:4px}
+.wboard ul{list-style:none;margin:0;padding:0}
+.wboard li button{all:unset;cursor:pointer;display:flex;gap:8px;align-items:flex-start;font-size:16px;line-height:1.3;padding:3px 0}
+.wboard li button i{font-style:normal;flex:none;width:20px;height:20px;border:2px solid #2b2b2b;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#2e8b57}
+.wboard li.ok button{color:#777;text-decoration:line-through}
+.wboard .wb{display:flex;flex-wrap:wrap;gap:6px;font-size:24px}
+.wboard .wb span{line-height:1}
+.wboard .wb span.lock{filter:grayscale(1);opacity:.25}
+.wboard .wn{font-size:14px;color:#555;margin-top:6px}
 .upn .ur{display:flex;gap:10px;align-items:center;color:var(--cardink);flex-wrap:wrap}
 .upn .ur + .ur{border-top:1px solid color-mix(in srgb,var(--cardink) 12%,transparent);padding-top:10px}
 .upn .ut{flex:1;min-width:160px;font-size:14px}
@@ -616,6 +630,7 @@ details.more[open] summary{margin-bottom:10px}
   <div class="view" id="v-case">
     <div class="ffbar" id="ffbar"></div>
     <div class="now upn" id="upnext" hidden></div>
+    <div class="wboard" id="wboard"></div>
     <div class="top" id="top"></div>
     <div class="garland" id="garland" aria-hidden="true"></div>
     <div class="case"><div class="grid" id="grid"></div><div id="pet" class="petw" role="button" tabindex="0" aria-label="Reading buddy. Tap to feed and play."><div class="bubble"></div><div class="pbody"></div></div><div id="pet2" class="petw hide" role="button" tabindex="0" aria-label="Second reading buddy"><div class="bubble"></div><div class="pbody"></div></div></div>
@@ -1389,6 +1404,18 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     if (n === 0) return t + ' comes out today!';
     return t + ' came out ' + fmtDay(r.date);
   }
+  function renderBoard() {
+    const el = $('wboard'); if (!el) return;
+    let L = []; try { L = badgeList(); } catch (e) {}
+    const got = L.filter(x => x[3]);
+    const nowD = new Date(), mk = nowD.getFullYear() + '-' + String(nowD.getMonth() + 1).padStart(2, '0'), ch = CHAL[nowD.getMonth()], cc = chal[mk] || {};
+    const doneN = [0, 1, 2].filter(i => cc[i] && find(cc[i])).length;
+    const next = L.find(x => !x[3]);
+    el.innerHTML = '<div class="wcols"><div><h3>' + MONTHS[nowD.getMonth()] + ' challenge ' + ch[0] + '</h3><div class="wl">' + (doneN === 3 ? 'All done, stamp earned! 🏅' : doneN + ' of 3 done') + '</div><ul>'
+      + ch[1].map((q, i) => { const b = cc[i] && find(cc[i]); return '<li class="' + (b ? 'ok' : '') + '"><button type="button" data-ch="' + i + '"><i>' + (b ? '✓' : '') + '</i><span>' + esc(q) + (b ? ' · ' + esc(b.title) : '') + '</span></button></li>'; }).join('')
+      + '</ul></div><div><h3>Badges · ' + got.length + ' of ' + L.length + '</h3><div class="wb">' + L.map(x => '<span class="' + (x[3] ? '' : 'lock') + '" title="' + esc(x[1] + ': ' + x[2]) + '">' + x[0] + '</span>').join('') + '</div>'
+      + (next ? '<div class="wn">Next up: ' + esc(next[1]) + ', ' + esc(next[2].charAt(0).toLowerCase() + next[2].slice(1)) + '</div>' : '<div class="wn">Every badge earned!</div>') + '</div></div>';
+  }
   function renderUpNext() {
     const box = $('upnext'); if (!box) return;
     const st = seriesState().filter(x => x.next || x.caught || (x.rel && x.rel.date));
@@ -1549,6 +1576,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       + cubby('Audiobooks', aud.length, aud, {empty: 'Tick Audiobook on a book', spine: () => ({readDot: true})});
     $('wish-share').hidden = !books.some(b => b.wish);
     renderUpNext();
+    renderBoard();
   }
 
   function dialogCoverHTML(b, c) {
@@ -2261,7 +2289,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     if (e.target.closest('#wrapped-open')) { openWrapped(); return; }
   });
   function setBingo(v) {
-    if (chalMonth) { const c = chal[chalMonth] = chal[chalMonth] || {}; if (v) c[bingoIdx] = v; else delete c[bingoIdx]; if (!Object.keys(c).length) delete chal[chalMonth]; try { localStorage.setItem(KEY + '.chal', JSON.stringify(chal)); } catch (e) {} $('bingo-dlg').close(); renderYear(); if (v && chalDone(chalMonth)) toast('Challenge done! You earned this month’s stamp 🏅'); setTimeout(badgeCheck, 0); return; }
+    if (chalMonth) { const c = chal[chalMonth] = chal[chalMonth] || {}; if (v) c[bingoIdx] = v; else delete c[bingoIdx]; if (!Object.keys(c).length) delete chal[chalMonth]; try { localStorage.setItem(KEY + '.chal', JSON.stringify(chal)); } catch (e) {} $('bingo-dlg').close(); render(); if (v && chalDone(chalMonth)) toast('Challenge done! You earned this month’s stamp 🏅'); setTimeout(badgeCheck, 0); return; }
     setBingo2(v);
   }
   function setBingo2(v) { const c = bingo[reviewYear] = bingo[reviewYear] || {}; if (v) c[bingoIdx] = v; else delete c[bingoIdx]; try { localStorage.setItem(KEY + '.bingo', JSON.stringify(bingo)); } catch (e) {} $('bingo-dlg').close(); renderYear(); }
@@ -3554,7 +3582,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 7:15 AM';
+  const APP_BUILD = 'Dec 17, 7:35 AM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
