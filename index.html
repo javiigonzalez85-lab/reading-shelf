@@ -1100,6 +1100,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       <div class="dcov" id="d-cover"></div>
       <div style="flex:1">
         <h2 id="dlg-title">Add a book</h2>
+        <div class="covbtns" id="d-apps" hidden><button type="button" class="b" id="d-read">📖 Read in Kindle</button><button type="button" class="b" id="d-listen">🎧 Listen on Audible</button></div>
         <div class="covbtns">
           <button type="button" class="b p" id="cov-find">Find cover online</button>
           <label class="b">Add cover photo<input type="file" id="cov-file" accept="image/*" hidden></label>
@@ -2790,6 +2791,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     $('del').textContent = 'Delete';
     const f = $('bookform');
     $('dlg-title').textContent = b ? b.title : (preset === 'coll' && !coll ? 'Start a collection' : 'Add a book');
+    $('d-apps').hidden = !b; if (b) try { amazonLookup(b); } catch (e) {}
     f.title.value = b ? b.title : '';
     f.author.value = b ? (b.author || '') : '';
     f.collection.value = b ? (b.collection || '') : (coll || '');
@@ -3483,6 +3485,12 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     openBookIn('kindle', find(b.id) || b);
   });
   $('ob-listen').addEventListener('click', () => openBookIn('audible', obBook));
+  $('d-read').addEventListener('click', async () => {
+    const b = editing && find(editing); if (!b) return;
+    if (amzLook.has(b.id)) { $('d-read').disabled = true; await Promise.race([amzLook.get(b.id), new Promise(r => setTimeout(r, 2500))]); $('d-read').disabled = false; }
+    openBookIn('kindle', find(b.id) || b);
+  });
+  $('d-listen').addEventListener('click', () => { const b = editing && find(editing); if (b) openBookIn('audible', b); });
   $('ob-dust').addEventListener('click', () => { const b = obBook; if (!b) return; touchBooks([b]); $('ob-dust').hidden = true; render(); const el = document.querySelector('#grid .sp[data-id="' + CSS.escape(b.id) + '"]'); if (el) { el.classList.add('puff'); setTimeout(() => el.classList.remove('puff'), 800); } toast('All clean ✨'); });
   $('ob-edit').addEventListener('click', () => { const b = obBook; $('ob').close(); if (b) openForm(b); });
   $('ob-buddy').addEventListener('click', () => { const b = obBook; $('ob').close(); if (b) buddyStart(b); });
@@ -5397,7 +5405,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 1:02 PM';
+  const APP_BUILD = 'Dec 17, 1:11 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
