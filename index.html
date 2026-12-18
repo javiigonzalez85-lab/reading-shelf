@@ -1028,6 +1028,9 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .obr2,.obb2{background:linear-gradient(90deg,#d9ccb2 0,#f7f0e1 7%,#fbf6ea 100%);padding:16px 14px 30px 18px;display:flex;flex-direction:column;gap:6px;font-size:13px;overflow:auto;color:#3a2e22}
 .obr2{border-radius:3px 12px 12px 3px}
 .obb2{border-radius:12px 3px 3px 12px;background:linear-gradient(270deg,#d9ccb2 0,#f7f0e1 7%,#fbf6ea 100%);padding:16px 18px 30px 14px}
+.snd-in{padding:14px;display:flex;flex-direction:column;gap:10px;width:min(92vw,520px)}.snd-head{display:flex;align-items:center;gap:8px}.snd-head b{flex:1;font:700 16px Fraunces,Georgia,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#snd-frame iframe{display:block;width:100%;border:0;border-radius:12px;background:#000}#snd-frame iframe.yt{aspect-ratio:16/9;height:auto}#snd-frame iframe.sp{height:352px;background:transparent}#snd-frame iframe.am{height:450px;background:transparent}
+#snd-pill{position:fixed;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;border:0;border-radius:999px;padding:9px 16px;background:#1d1a17;color:#fff;font:600 13px Inter,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3);max-width:80vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
 .obmh{display:flex;align-items:center;justify-content:space-between;gap:8px}.obme{font:600 11px Inter,system-ui,sans-serif;border:0;background:none;color:#8a6b3f;cursor:pointer;padding:2px 4px}
 .obmood{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.obmood .mp{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden;background:#e9dfcb;box-shadow:0 1px 3px rgba(0,0,0,.18)}.obmood .mp img{width:100%;height:100%;object-fit:cover;display:block}
 .obmood .mx,.obcols .mx{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:13px;line-height:20px;padding:0;cursor:pointer}
@@ -1387,6 +1390,13 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   <div class="obact obapps"><button type="button" class="b" id="ob-read">📖 Read in Kindle</button><button type="button" class="b" id="ob-listen">🎧 Listen on Audible</button><button type="button" class="b" id="ob-music" hidden>🎵 Soundtrack</button></div>
   <div class="obact"><button type="button" class="b" id="ob-close">Put it back</button><button type="button" class="b" id="ob-dust" hidden>🪶 Dust it off</button><button type="button" class="b" id="ob-buddy">👯 Buddy read</button><button type="button" class="b" id="ob-card" hidden>📸 Share card</button><button type="button" class="b" id="ob-reread" hidden>🔁 I reread it</button><button type="button" class="b p" id="ob-edit">Details</button></div>
 </dialog>
+<dialog id="snd-dlg" aria-label="Book soundtrack"><div class="snd-in">
+  <div class="snd-head"><b id="snd-title">Soundtrack</b><button type="button" class="b" id="snd-hide">Keep playing</button></div>
+  <div id="snd-frame"></div>
+  <p class="hint" id="snd-note" style="margin:0"></p>
+  <div class="dacts"><button type="button" class="b" id="snd-stop">Stop music</button><button type="button" class="b" id="snd-out" style="margin-left:auto">Open in the app</button></div>
+</div></dialog>
+<button type="button" id="snd-pill" hidden aria-label="Soundtrack playing. Tap to show the player">🎶 <span id="snd-pill-t"></span></button>
 <dialog id="rr-dlg" aria-label="Log a reread"><div class="lib-in">
   <h2 style="margin:0">Log a reread</h2>
   <p class="hint" id="rr-what" style="margin:0"></p>
@@ -5590,7 +5600,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 18, 7:55 AM';
+  const APP_BUILD = 'Dec 18, 8:06 AM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
@@ -5974,7 +5984,41 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   // ---- book soundtrack, rereads and mood board ----
   function cleanLink(v) { const m = String(v || '').match(/https:\/\/[^\s<>"']+/i); if (!m) return ''; try { const u = new URL(m[0]); return u.protocol === 'https:' ? u.href : ''; } catch (e) { return ''; } }
   const musicHost = u => { try { const h = new URL(u).hostname.replace(/^www\./, ''); return /spotify/.test(h) ? 'Spotify' : /youtu/.test(h) ? 'YouTube' : /music\.apple|itunes/.test(h) ? 'Apple Music' : /music\.amazon/.test(h) ? 'Amazon Music' : /deezer/.test(h) ? 'Deezer' : /tidal/.test(h) ? 'Tidal' : /soundcloud/.test(h) ? 'SoundCloud' : h; } catch (e) { return 'the web'; } };
-  function playSoundtrack(b) { const u = b && cleanLink(b.playlistUrl); if (!u) return; try { window.open(u, '_blank', 'noopener'); } catch (e) { location.href = u; } }
+  // play the soundtrack inside the app when the service allows embedding; anything else opens in its own app
+  function embedOf(u) {
+    let x; try { x = new URL(u); } catch (e) { return null; }
+    const h = x.hostname.replace(/^www\.|^m\./, ''), q = k => x.searchParams.get(k) || '';
+    const ytId = v => /^[\w-]{6,20}$/.test(v) ? v : '';
+    if (/(^|\.)youtube\.com$|^youtu\.be$|^youtube-nocookie\.com$/.test(h)) {
+      let id = h === 'youtu.be' ? ytId(x.pathname.slice(1)) : ytId(q('v')) || ytId((x.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]+)/) || [])[1] || '');
+      const list = /^[\w-]{10,64}$/.test(q('list')) ? q('list') : '';
+      if (!id && !list) return null;
+      return {kind: 'yt', src: 'https://www.youtube-nocookie.com/embed/' + (id || 'videoseries') + '?autoplay=1&playsinline=1&rel=0' + (list ? '&list=' + list : '')};
+    }
+    if (h === 'open.spotify.com') { const m = x.pathname.match(/^\/(?:intl-[a-z-]+\/)?(playlist|album|track|episode|show|artist)\/([A-Za-z0-9]{10,40})/); return m ? {kind: 'sp', src: 'https://open.spotify.com/embed/' + m[1] + '/' + m[2] + '?utm_source=generator'} : null; }
+    if (h === 'music.apple.com') return /^\/[a-z]{2}\/(album|playlist|song|station)\//.test(x.pathname) ? {kind: 'am', src: 'https://embed.music.apple.com' + x.pathname + x.search} : null;
+    return null;
+  }
+  let sndUrl = '';
+  function sndOut(u) { try { const w = window.open(u, '_blank', 'noopener'); if (w === undefined) location.href = u; } catch (e) { location.href = u; } }
+  function playSoundtrack(b) {
+    const u = b && cleanLink(b.playlistUrl); if (!u) return;
+    const em = embedOf(u);
+    if (!em) { sndOut(u); return; }
+    const svc = musicHost(u);
+    $('snd-title').textContent = '🎶 ' + b.title;
+    $('snd-pill-t').textContent = b.title;
+    $('snd-out').textContent = 'Open in ' + svc;
+    $('snd-note').textContent = em.kind === 'yt' ? 'Tap Keep playing to go back to your book while it plays. If it says the video is unavailable, its owner doesn’t allow playing it outside YouTube, so tap Open in YouTube.'
+      : 'Tap Keep playing to go back to your book while it plays. ' + svc + ' may only play short previews here unless you’re signed in to ' + svc + ' in this browser.';
+    if (sndUrl !== u) { sndUrl = u; $('snd-frame').innerHTML = '<iframe class="' + em.kind + '" src="' + esc(em.src) + '" title="' + esc(b.title) + ' soundtrack" allow="autoplay; encrypted-media; clipboard-write; picture-in-picture; fullscreen" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>'; }
+    $('snd-pill').hidden = false;
+    $('snd-dlg').showModal();
+  }
+  $('snd-hide').addEventListener('click', () => $('snd-dlg').close());
+  $('snd-stop').addEventListener('click', () => { $('snd-frame').innerHTML = ''; sndUrl = ''; $('snd-pill').hidden = true; $('snd-dlg').close(); });
+  $('snd-out').addEventListener('click', () => { const u = sndUrl; $('snd-frame').innerHTML = ''; sndUrl = ''; $('snd-pill').hidden = true; $('snd-dlg').close(); if (u) sndOut(u); });
+  $('snd-pill').addEventListener('click', () => { if (sndUrl) $('snd-dlg').showModal(); else $('snd-pill').hidden = true; });
   $('ob-music').addEventListener('click', () => playSoundtrack(obBook));
   $('room-music').addEventListener('click', () => playSoundtrack(roomBook()));
   document.addEventListener('click', e => { if (e.target.closest('[data-obmusic]')) playSoundtrack(obBook); });
