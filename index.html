@@ -1028,6 +1028,13 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .obr2,.obb2{background:linear-gradient(90deg,#d9ccb2 0,#f7f0e1 7%,#fbf6ea 100%);padding:16px 14px 30px 18px;display:flex;flex-direction:column;gap:6px;font-size:13px;overflow:auto;color:#3a2e22}
 .obr2{border-radius:3px 12px 12px 3px}
 .obb2{border-radius:12px 3px 3px 12px;background:linear-gradient(270deg,#d9ccb2 0,#f7f0e1 7%,#fbf6ea 100%);padding:16px 18px 30px 14px}
+.obmh{display:flex;align-items:center;justify-content:space-between;gap:8px}.obme{font:600 11px Inter,system-ui,sans-serif;border:0;background:none;color:#8a6b3f;cursor:pointer;padding:2px 4px}
+.obmood{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.obmood .mp{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden;background:#e9dfcb;box-shadow:0 1px 3px rgba(0,0,0,.18)}.obmood .mp img{width:100%;height:100%;object-fit:cover;display:block}
+.obmood .mx,.obcols .mx{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:13px;line-height:20px;padding:0;cursor:pointer}
+.obcols{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:2px}.obcols .mc{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2);position:relative;display:inline-block}.obcols .mx{top:-6px;right:-8px;width:18px;height:18px;line-height:18px;font-size:12px}
+.obmood-add,.obrr{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.obmood-add button,.obrr button{font:600 12px Inter,system-ui,sans-serif;border:1px solid #cdbf9f;background:#fffaf0;color:#3a2e22;border-radius:999px;padding:5px 10px;cursor:pointer}
+.obrr span{font-size:12px;background:#efe5d0;border-radius:999px;padding:3px 4px 3px 9px;display:inline-flex;align-items:center;gap:4px}.obrr span button{border:0;background:none;padding:0 4px;font-size:13px}
+.obsnd button{font:600 12px Inter,system-ui,sans-serif;border:1px solid #cdbf9f;background:#fffaf0;color:#3a2e22;border-radius:999px;padding:4px 10px;cursor:pointer;margin-right:6px}
 .obr2 h4,.obb2 h4{margin:0 0 2px;font:700 15px Fraunces,Georgia,serif;color:#2c2118}
 .obrow{display:flex;flex-direction:column;font-size:12.5px;line-height:1.3}.obrow small{font:600 10px Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#8a7864}
 .obql{margin:0;padding:6px 8px;border-left:3px solid #c9a46a;background:rgba(201,164,106,.12);font:italic 13px/1.35 Fraunces,Georgia,serif}.obql small{display:block;font:500 10.5px Inter,system-ui,sans-serif;font-style:normal;color:#8a7864;margin-top:2px}
@@ -1248,6 +1255,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     <label class="f">Recommended by<input type="text" name="recBy" maxlength="60" autocomplete="off" placeholder="A friend, BookTok, a podcast..."></label>
     <label class="f">Kindle or Amazon link (optional)<input type="url" name="kindleUrl" maxlength="500" autocomplete="off" inputmode="url" placeholder="Paste the book’s link so Read opens it"></label>
     <label class="f">Audible link (optional)<input type="url" name="audibleUrl" maxlength="500" autocomplete="off" inputmode="url" placeholder="Paste the book’s link so Listen opens it"><small style="color:var(--cardmuted);font-size:12px">In the Audible app, open the book, tap Share, then Copy link. Listen then opens that book in the app.</small></label>
+    <label class="f">Soundtrack or playlist link (optional)<input type="text" name="playlistUrl" maxlength="500" autocomplete="off" inputmode="url" placeholder="A Spotify, YouTube or Apple Music link"><small style="color:var(--cardmuted);font-size:12px">The music that fits this book. Play it from the book or the reading room.</small></label>
     <label class="f">Notes<textarea name="notes" rows="2" placeholder="A favorite line, which edition..."></textarea></label>
     <div class="dacts">
       <button type="button" class="b" id="del" style="color:#c0392b">Delete</button>
@@ -1347,6 +1355,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     <div id="room-scene"></div>
     <div class="room-side" role="group" aria-label="Room settings">
       <button type="button" id="rs-sound" aria-label="Sounds" title="Sounds">🎵</button>
+      <button type="button" id="room-music" aria-label="Play this book’s soundtrack" title="Book soundtrack" hidden>🎶</button>
       <button type="button" id="room-fire" aria-label="Fire" title="Fire">🔥</button>
       <button type="button" id="room-blinds" aria-label="Blinds" title="Blinds">🪟</button>
       <button type="button" id="rs-style" aria-label="Change the reader" title="Change the reader">👕</button>
@@ -1373,10 +1382,17 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   </form>
 </dialog>
 <dialog id="ob" class="obd" aria-label="Book">
+  <input type="file" id="mood-file" accept="image/*" multiple hidden><input type="color" id="mood-color" value="#c9a27e" tabindex="-1" aria-hidden="true" style="position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0">
   <div class="obk" id="ob-k"><div class="obp obl" id="ob-l"></div><div class="obp obr2" id="ob-r2"></div><div class="obleaf" id="ob-leaf"><div class="obp obr" id="ob-r"></div><div class="obp obb2" id="ob-b2"></div></div><button type="button" class="obcorner next" id="ob-next" aria-label="Turn the page">›</button><button type="button" class="obcorner prev" id="ob-prev" aria-label="Turn back">‹</button></div>
-  <div class="obact obapps"><button type="button" class="b" id="ob-read">📖 Read in Kindle</button><button type="button" class="b" id="ob-listen">🎧 Listen on Audible</button></div>
-  <div class="obact"><button type="button" class="b" id="ob-close">Put it back</button><button type="button" class="b" id="ob-dust" hidden>🪶 Dust it off</button><button type="button" class="b" id="ob-buddy">👯 Buddy read</button><button type="button" class="b" id="ob-card" hidden>📸 Share card</button><button type="button" class="b p" id="ob-edit">Details</button></div>
+  <div class="obact obapps"><button type="button" class="b" id="ob-read">📖 Read in Kindle</button><button type="button" class="b" id="ob-listen">🎧 Listen on Audible</button><button type="button" class="b" id="ob-music" hidden>🎵 Soundtrack</button></div>
+  <div class="obact"><button type="button" class="b" id="ob-close">Put it back</button><button type="button" class="b" id="ob-dust" hidden>🪶 Dust it off</button><button type="button" class="b" id="ob-buddy">👯 Buddy read</button><button type="button" class="b" id="ob-card" hidden>📸 Share card</button><button type="button" class="b" id="ob-reread" hidden>🔁 I reread it</button><button type="button" class="b p" id="ob-edit">Details</button></div>
 </dialog>
+<dialog id="rr-dlg" aria-label="Log a reread"><div class="lib-in">
+  <h2 style="margin:0">Log a reread</h2>
+  <p class="hint" id="rr-what" style="margin:0"></p>
+  <label class="f">Finished it again on<input type="date" id="rr-date"></label>
+  <div class="dacts"><button type="button" class="b" id="rr-cancel">Cancel</button><button type="button" class="b p" id="rr-save" style="margin-left:auto">Save reread</button></div>
+</div></dialog>
 <dialog id="bud" aria-label="Buddy read">
   <div style="padding:16px 16px 14px;display:flex;flex-direction:column;gap:12px">
     <div class="dacts"><h2 style="margin:0">👯 Buddy read</h2><button type="button" class="b" id="bud-close">Close</button></div>
@@ -1735,6 +1751,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const label = esc(b.title) + (b.author ? ' by ' + esc(b.author) : '') + (b.lentTo && b.physical ? ', lent to ' + esc(b.lentTo) : '') + (b.rating ? ', ' + b.rating + ' stars' : '') + (+b.spice > 0 ? ', spice ' + b.spice + ' of 5' : '');
     if (b.rating && !opt.num) inner += '<span class="bn" style="background:#1d1a17;color:#ffd27a">' + starShort(b.rating) + '</span>';
     if (+b.spice > 0) inner += '<span class="bn" style="background:#b3261e;color:#fff;top:' + (b.rating || opt.num ? 15 : 0) + 'px">' + (+b.spice) + '🌶️</span>';
+    if (Array.isArray(b.rereads) && b.rereads.length) inner += '<span class="bn" style="background:#3e5c76;color:#fff;top:' + (((b.rating || opt.num) ? 15 : 0) + (+b.spice > 0 ? 15 : 0)) + 'px" title="Read ' + (b.rereads.length + 1) + ' times">🔁' + (b.rereads.length + 1) + '</span>';
     if (b.lentTo && b.physical) inner += '<span class="lentt">LENT</span>';
     const age = bookAge(b);
     return '<button class="sp' + (b.lentTo && b.physical ? ' lent' : '') + (shelfFilter && !matchFilter(b) ? ' dim' : '') + (age.dusty ? ' dusty' : '') + (age.fresh ? ' newbk' : '') + '" data-id="' + esc(b.id) + '" title="' + label + '" aria-label="' + label + '"><span class="bk' + (src && !sSrc ? ' ph' : '') + '" style="--w:' + w + 'px;--h:' + ht + '%;--c:' + pal[0] + ';--t:' + pal[1] + '">' + inner + '</span></button>';
@@ -1811,6 +1828,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       ['✍️', 'Quote collector', 'Save 10 quotes', quotes >= 10],
       ['💘', 'Swooner', 'Add 5 book crushes', books.reduce((t, b) => t + (b.crushes || []).length, 0) >= 5],
       ['🎉', 'Bingo!', 'Get a bingo line', bingoLines],
+      ['🔁', 'Comfort read', 'Reread a book', books.some(b => Array.isArray(b.rereads) && b.rereads.length)],
       ['🃏', 'Blackout', 'Fill a whole bingo card', Object.keys(bingo).some(y => bingoStat(y).full)],
       ['🏅', 'Challenge accepted', 'Finish a monthly challenge', Object.keys(chal).some(chalDone)],
       ['🗓️', 'Challenge streak', 'Finish 3 monthly challenges', Object.keys(chal).filter(chalDone).length >= 3],
@@ -2943,7 +2961,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     f.finishedOn.value = b ? (b.finishedOn || '') : '';
     f.notes.value = b ? (b.notes || '') : '';
     fEl('recBy').value = b ? (b.recBy || '') : '';
-    fEl('kindleUrl').value = b ? (b.kindleUrl || '') : ''; fEl('audibleUrl').value = b ? (b.audibleUrl || '') : '';
+    fEl('kindleUrl').value = b ? (b.kindleUrl || '') : ''; fEl('audibleUrl').value = b ? (b.audibleUrl || '') : ''; fEl('playlistUrl').value = b ? (b.playlistUrl || '') : '';
     draftCover = b ? coverOf(b) : null;
     draftSpine = b ? spineOf(b) : null;
     $('cov-msg').textContent = 'Snap the cover or use a saved image.';
@@ -3359,6 +3377,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     { const ku = shopLink(fEl('kindleUrl').value, 'kindle'), au = shopLink(fEl('audibleUrl').value, 'audible');
       if (ku) { b.kindleUrl = ku; const a = asinIn(ku); if (a) b.asin = a; } else delete b.kindleUrl;
       if (au) b.audibleUrl = au; else delete b.audibleUrl; }
+    { const pl = cleanLink(fEl('playlistUrl').value); if (pl) b.playlistUrl = pl; else delete b.playlistUrl; }
     const autoUrl = b.coverAuto && b.coverUrl, hadCover = !!(b.coverData || b.coverUrl);
     delete b.coverId; delete b.coverData; delete b.coverUrl;
     if (draftCover && draftCover.data) b.coverData = draftCover.data;
@@ -3502,7 +3521,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     setTimeout(() => { el.classList.remove('pull'); openOb(b); }, quick ? 0 : 300);
   }
   function openOb(b) {
-    obBook = b;
+    obBook = b; moodEdit = false;
     const src = coverSrc(coverOf(b)), pal = SPINES[hash(b.id + b.title) % SPINES.length];
     const l = $('ob-l'); l.style.setProperty('--c', pal[0]);
     l.innerHTML = src ? '<img class="obbg" alt="" aria-hidden="true" src="' + esc(src) + '"><img class="obfit" alt="" src="' + esc(src) + '">' : esc(b.title);
@@ -3522,6 +3541,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     paintObBud(b);
     $('ob-dust').hidden = !bookAge(b).dusty;
     $('ob-card').hidden = b.status !== 'read';
+    $('ob-music').hidden = !b.playlistUrl; $('ob-reread').hidden = b.status !== 'read';
     amazonLookup(b);
     $('ob').showModal();
   }
@@ -3537,14 +3557,16 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       + row('Series', b.collection ? esc(b.collection) + (b.seriesNo ? ' #' + esc(String(b.seriesNo)) : '') : '')
       + row('Length', esc(pages))
       + row('Finished', b.finishedOn ? esc(fmtDay(b.finishedOn)) : '')
+      + rereadHtml(b)
+      + (b.playlistUrl ? '<div class="obrow obsnd"><small>Soundtrack</small><button type="button" data-obmusic="1">🎵 Play on ' + esc(musicHost(b.playlistUrl)) + '</button></div>' : '')
       + row('Time reading it', bookTime(b).s >= 60 ? esc(bookTimeLine(b)) : '')
       + row('Recommended by', b.recBy ? esc(b.recBy) : '')
       + row('Set in', b.place ? esc(b.place) : '')
       + (b.lentTo && b.physical ? '<div class="olent">🤝 ' + esc(lentLine(b)) + ' <button type="button" data-lentback="' + esc(b.id) + '">It’s back</button></div>' : '')
-      + (!fmts && !b.collection && !pages && !b.finishedOn && !b.recBy && !b.place && !(b.lentTo && b.physical) ? '<div class="oq">Add more in Details and it shows here.</div>' : '')
+      + (!fmts && !b.collection && !pages && !b.finishedOn && !b.playlistUrl && !b.recBy && !b.place && !(b.lentTo && b.physical) ? '<div class="oq">Add more in Details and it shows here.</div>' : '')
       ;
     const qs = (b.quotes || []).filter(q => q && q.t);
-    $('ob-r2').innerHTML = '<h4>Saved lines</h4>'
+    $('ob-r2').innerHTML = moodHtml(b) + '<h4 style="margin-top:8px">Saved lines</h4>'
       + (qs.length ? qs.map(q => '<blockquote class="obql">“' + esc(q.t) + '”' + (q.p ? '<small>page ' + (+q.p) + '</small>' : '') + '</blockquote>').join('') : '<div class="oq">No saved lines yet</div>')
       + (b.notes ? '<h4 style="margin-top:8px">My notes</h4><div class="obnote">' + esc(b.notes) + '</div>' : '')
       + (b.review ? '<h4 style="margin-top:8px">My review</h4><div class="obnote">' + esc(b.review) + '</div>' : '');
@@ -3946,7 +3968,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const bg = e.target.closest('[data-bg]'); if (bg) {
       chalMonth = '';
       bingoIdx = +bg.getAttribute('data-bg');
-      const read = books.filter(b => b.status === 'read' && (b.finishedOn || '').slice(0, 4) === reviewYear).sort((a, b) => a.title.localeCompare(b.title));
+      const read = books.filter(b => b.status === 'read' && ((b.finishedOn || '').slice(0, 4) === reviewYear || (Array.isArray(b.rereads) && b.rereads.some(d => String(d).slice(0, 4) === reviewYear)))).sort((a, b) => a.title.localeCompare(b.title));
       const cur = (bingo[reviewYear] || {})[bingoIdx] || '';
       $('bingo-q').textContent = BINGO[bingoIdx];
       $('bingo-book').innerHTML = '<option value="">' + (read.length ? 'Choose a book' : 'No books finished in ' + reviewYear + ' yet') + '</option>' + read.map(b => '<option value="' + esc(b.id) + '">' + esc(b.title) + '</option>').join('');
@@ -3962,15 +3984,18 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   }
   // how a year's card stands: finished lines, and whether every square is filled
   function bingoStat(y) { const card = bingo[y] || {}, done = i => i === 12 || !!(card[i] && find(card[i])); return {lines: LINES.filter(L => L.every(done)).length, full: BINGO.every((q, i) => done(i))}; }
-  function setBingo2(v) {
-    const was = bingoStat(reviewYear);
-    const c = bingo[reviewYear] = bingo[reviewYear] || {}; if (v) c[bingoIdx] = v; else delete c[bingoIdx]; try { localStorage.setItem(KEY + '.bingo', JSON.stringify(bingo)); } catch (e) {}
-    $('bingo-dlg').close(); renderYear();
-    const now = bingoStat(reviewYear);
-    if (now.full && !was.full) { try { fanfare(true); confetti(); setTimeout(() => { try { confetti(); } catch (e) {} }, 1400); } catch (e) {} toast('BLACKOUT! You filled your whole ' + reviewYear + ' bingo card. 🎉', 6000); }
-    else if (now.lines > was.lines) { try { fanfare(false); confetti(); } catch (e) {} toast('BINGO! 🎉 That\'s ' + now.lines + ' line' + (now.lines > 1 ? 's' : '') + ' on your ' + reviewYear + ' card.', 5000); }
+  function bingoApply(y, idx, v, note) {
+    y = String(y); const was = bingoStat(y);
+    const c = bingo[y] = bingo[y] || {}; if (v) c[idx] = v; else delete c[idx]; try { localStorage.setItem(KEY + '.bingo', JSON.stringify(bingo)); } catch (e) {}
+    try { renderYear(); } catch (e) {}
+    const now = bingoStat(y);
+    if (now.full && !was.full) { try { fanfare(true); confetti(); setTimeout(() => { try { confetti(); } catch (e) {} }, 1400); } catch (e) {} toast('BLACKOUT! You filled your whole ' + y + ' bingo card. 🎉', 6000); }
+    else if (now.lines > was.lines) { try { fanfare(false); confetti(); } catch (e) {} toast('BINGO! 🎉 That\'s ' + now.lines + ' line' + (now.lines > 1 ? 's' : '') + ' on your ' + y + ' card.', 5000); }
+    else if (note) toast(note, 5000);
     setTimeout(badgeCheck, 6500);
   }
+  function setBingo2(v) { $('bingo-dlg').close(); bingoApply(reviewYear, bingoIdx, v); }
+
   $('bingo-form').addEventListener('submit', e => { e.preventDefault(); setBingo($('bingo-book').value); });
   $('bingo-clear').addEventListener('click', () => setBingo(''));
   $('bingo-cancel').addEventListener('click', () => $('bingo-dlg').close());
@@ -5011,6 +5036,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const rb = $('rr-book');
     if (rb) { const lbl = r ? 'Reading ' + r.title + '. Tap to see or switch books' : 'Pick a book to read'; rb.setAttribute('aria-label', lbl); const t = rb.querySelector('title'); if (t) t.textContent = lbl; }
     if (!$('room-pop').hidden && !$('rp-books').hidden) paintRoomBooks();
+    const rm = $('room-music'); if (rm) { rm.hidden = !(r && r.playlistUrl); if (r) { rm.title = r.title + ' soundtrack'; rm.setAttribute('aria-label', 'Play the soundtrack for ' + r.title); } }
   }
   // ---- small panel under the scene: books, sounds or the reader's look ----
   let roomPopMode = '';
@@ -5564,7 +5590,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 18, 7:39 AM';
+  const APP_BUILD = 'Dec 18, 7:55 AM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
@@ -5944,6 +5970,81 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('kh-add').addEventListener('click', () => { if (!khFound) return; const ch = []; khFound.forEach((a, id) => { const b = find(id); if (!b) return; b.quotes = (b.quotes || []).concat(a.map(x => ({t: x.t, p: x.p || 0, src: 'kindle'}))); ch.push(b); }); const n = [...khFound.values()].reduce((t, a) => t + a.length, 0); khFound = null; save(ch); $('kh-dlg').close(); if (typeof renderJournal === 'function') renderJournal(); toast(n + ' Kindle highlight' + (n === 1 ? '' : 's') + ' added ✍️'); });
   $('kh-close').addEventListener('click', () => $('kh-dlg').close());
   document.addEventListener('click', e => { if (e.target.closest('#kh-open')) $('kh-file').click(); });
+
+  // ---- book soundtrack, rereads and mood board ----
+  function cleanLink(v) { const m = String(v || '').match(/https:\/\/[^\s<>"']+/i); if (!m) return ''; try { const u = new URL(m[0]); return u.protocol === 'https:' ? u.href : ''; } catch (e) { return ''; } }
+  const musicHost = u => { try { const h = new URL(u).hostname.replace(/^www\./, ''); return /spotify/.test(h) ? 'Spotify' : /youtu/.test(h) ? 'YouTube' : /music\.apple|itunes/.test(h) ? 'Apple Music' : /music\.amazon/.test(h) ? 'Amazon Music' : /deezer/.test(h) ? 'Deezer' : /tidal/.test(h) ? 'Tidal' : /soundcloud/.test(h) ? 'SoundCloud' : h; } catch (e) { return 'the web'; } };
+  function playSoundtrack(b) { const u = b && cleanLink(b.playlistUrl); if (!u) return; try { window.open(u, '_blank', 'noopener'); } catch (e) { location.href = u; } }
+  $('ob-music').addEventListener('click', () => playSoundtrack(obBook));
+  $('room-music').addEventListener('click', () => playSoundtrack(roomBook()));
+  document.addEventListener('click', e => { if (e.target.closest('[data-obmusic]')) playSoundtrack(obBook); });
+  function rereadHtml(b) {
+    const r = Array.isArray(b.rereads) ? b.rereads : []; if (!r.length) return '';
+    return '<div class="obrow"><small>Times read</small>' + (r.length + 1) + ' times</div><div class="obrr">' + r.map((d, i) => '<span>🔁 ' + esc(fmtDay(d)) + '<button type="button" data-rrdel="' + i + '" aria-label="Remove the reread on ' + esc(fmtDay(d)) + '">×</button></span>').join('') + '</div>';
+  }
+  let rrBook = null;
+  function openReread(b) { if (!b) return; rrBook = b.id; $('rr-what').textContent = 'Read ' + b.title + ' again? Pick the day you finished it.'; $('rr-date').value = today(); $('rr-date').max = today(); $('rr-dlg').showModal(); }
+  $('ob-reread').addEventListener('click', () => openReread(obBook));
+  $('rr-cancel').addEventListener('click', () => $('rr-dlg').close());
+  $('rr-save').addEventListener('click', () => {
+    const b = find(rrBook); if (!b) { $('rr-dlg').close(); return; }
+    const d = /^\d{4}-\d{2}-\d{2}$/.test($('rr-date').value) ? $('rr-date').value : today(), y = +d.slice(0, 4);
+    b.rereads = (Array.isArray(b.rereads) ? b.rereads : []).concat(d).sort();
+    if (y >= 2027 && +b.pages > 0) { b.yp = b.yp || {}; b.yp[y] = (+b.yp[y] || 0) + (+b.pages); }
+    $('rr-dlg').close(); logDay(d); save([b]);
+    if ($('ob').open && obBook && obBook.id === b.id) { obBook = b; paintOb2(b); }
+    const msg = 'Reread logged. You’ve read ' + b.title + ' ' + (b.rereads.length + 1) + ' times. 🔁';
+    const idx = BINGO.indexOf('Reread a favorite'), Y = d.slice(0, 4), card = bingo[Y] || {};
+    if (idx >= 0 && !(card[idx] && find(card[idx]))) bingoApply(Y, idx, b.id, msg + ' It also filled your “Reread a favorite” bingo square.');
+    else toast(msg, 4000);
+  });
+  document.addEventListener('click', e => {
+    const x = e.target.closest('[data-rrdel]'); if (!x || !obBook) return;
+    const b = find(obBook.id); if (!b || !Array.isArray(b.rereads)) return;
+    const d = b.rereads.splice(+x.getAttribute('data-rrdel'), 1)[0]; if (!d) return;
+    const y = +String(d).slice(0, 4); if (y >= 2027 && +b.pages > 0 && b.yp && b.yp[y]) b.yp[y] = Math.max(0, b.yp[y] - (+b.pages));
+    if (!b.rereads.length) delete b.rereads;
+    save([b]); obBook = b; paintOb2(b); toast('Reread removed.');
+  });
+  // mood board: up to 6 small pictures and 6 colors per book
+  let moodEdit = false;
+  const moodOf = b => ({pics: Array.isArray(b.mood && b.mood.pics) ? b.mood.pics.filter(p => /^data:image\//.test(p)) : [], cols: Array.isArray(b.mood && b.mood.cols) ? b.mood.cols.filter(c => /^#[0-9a-f]{6}$/i.test(c)) : []});
+  function moodHtml(b) {
+    const m = moodOf(b), any = m.pics.length || m.cols.length;
+    return '<div class="obmh"><h4>Mood board</h4>' + (any ? '<button type="button" class="obme" data-mood="edit">' + (moodEdit ? 'Done' : 'Edit') + '</button>' : '') + '</div>'
+      + (m.pics.length ? '<div class="obmood">' + m.pics.map((p, i) => '<div class="mp"><img alt="" src="' + esc(p) + '">' + (moodEdit ? '<button type="button" class="mx" data-mood="delpic" data-i="' + i + '" aria-label="Remove picture">×</button>' : '') + '</div>').join('') + '</div>' : '')
+      + (m.cols.length ? '<div class="obcols">' + m.cols.map((c, i) => '<span class="mc" style="background:' + c + '">' + (moodEdit ? '<button type="button" class="mx" data-mood="delcol" data-i="' + i + '" aria-label="Remove color">×</button>' : '') + '</span>').join('') + '</div>' : '')
+      + (any ? '' : '<div class="oq">Pictures and colors that feel like this book.</div>')
+      + '<div class="obmood-add">' + (m.pics.length < 6 ? '<button type="button" data-mood="pic">＋ Pictures</button>' : '') + (m.cols.length < 6 ? '<button type="button" data-mood="col">＋ Color</button>' : '') + (coverOf(b) && m.cols.length < 3 ? '<button type="button" data-mood="cover">🎨 Colors from cover</button>' : '') + '</div>';
+  }
+  function moodSave(b, m) { if (m.pics.length || m.cols.length) b.mood = {pics: m.pics.slice(0, 6), cols: m.cols.slice(0, 6)}; else delete b.mood; save([b]); obBook = b; paintOb2(b); }
+  function moodPic(canvas) { const s = Math.min(canvas.width, canvas.height), n = Math.min(220, s), c = document.createElement('canvas'); c.width = c.height = n; c.getContext('2d').drawImage(canvas, (canvas.width - s) / 2, (canvas.height - s) / 2, s, s, 0, 0, n, n); return c.toDataURL('image/jpeg', 0.7); }
+  function coverColors(src) {
+    return new Promise(ok => { const img = new Image(); img.crossOrigin = 'anonymous';
+      img.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 24; const g = c.getContext('2d'); g.drawImage(img, 0, 0, 24, 24); const d = g.getImageData(0, 0, 24, 24).data, bins = {};
+        for (let i = 0; i < d.length; i += 4) { const k = (d[i] >> 5) + ',' + (d[i + 1] >> 5) + ',' + (d[i + 2] >> 5); const t = bins[k] = bins[k] || [0, 0, 0, 0]; t[0] += d[i]; t[1] += d[i + 1]; t[2] += d[i + 2]; t[3]++; }
+        const hex = v => ('0' + Math.round(v).toString(16)).slice(-2);
+        ok(Object.values(bins).sort((a, b) => b[3] - a[3]).slice(0, 4).map(t => '#' + hex(t[0] / t[3]) + hex(t[1] / t[3]) + hex(t[2] / t[3]))); } catch (e) { ok([]); } };
+      img.onerror = () => ok([]); img.src = src; });
+  }
+  $('ob').addEventListener('click', async e => {
+    const x = e.target.closest('[data-mood]'); if (!x || !obBook) return;
+    const b = find(obBook.id); if (!b) return; const m = moodOf(b), k = x.getAttribute('data-mood'), i = +x.getAttribute('data-i');
+    if (k === 'edit') { moodEdit = !moodEdit; paintOb2(b); }
+    else if (k === 'pic') $('mood-file').click();
+    else if (k === 'col') { const ci = $('mood-color'); try { if (ci.showPicker) ci.showPicker(); else ci.click(); } catch (er) { ci.click(); } }
+    else if (k === 'delpic') { m.pics.splice(i, 1); moodSave(b, m); }
+    else if (k === 'delcol') { m.cols.splice(i, 1); moodSave(b, m); }
+    else if (k === 'cover') { const cv = coverOf(b), cols = cv ? await coverColors(coverSrc(cv)) : []; if (!cols.length) { toast('I couldn’t read the colors from this cover. Tap ＋ Color to pick your own.'); return; } cols.forEach(c => { if (m.cols.indexOf(c) < 0) m.cols.push(c); }); moodSave(b, m); }
+  });
+  $('mood-color').addEventListener('change', () => { const b = obBook && find(obBook.id), c = $('mood-color').value; if (!b || !/^#[0-9a-f]{6}$/i.test(c)) return; const m = moodOf(b); if (m.cols.length >= 6 || m.cols.indexOf(c) >= 0) return; m.cols.push(c); moodSave(b, m); });
+  $('mood-file').addEventListener('change', async e => {
+    const files = [...e.target.files]; e.target.value = ''; const b = obBook && find(obBook.id); if (!b || !files.length) return;
+    const m = moodOf(b); let added = 0;
+    for (const f of files.slice(0, 6 - m.pics.length)) { try { const r = await shrink(f); m.pics.push(moodPic(r.canvas)); added++; } catch (er) {} }
+    if (added) moodSave(b, m); else toast('That picture couldn’t be added. Try another one.');
+    if (files.length > added && added) toast('A book’s mood board holds up to 6 pictures.');
+  });
 
   // ---- holidays: a Christmas pop-up on December 25, a New Year pop-up on January 1, fireworks December 27 to January 2 ----
   function holToday() { const d = new Date(), m = d.getMonth(), n = d.getDate(); return m === 11 && n === 25 ? 'xmas' : m === 0 && n === 1 ? 'ny' : ''; }
