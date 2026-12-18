@@ -3104,6 +3104,21 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       });
     });
   }
+  // bingo sounds: a quick bright "ta-da" for a line, a longer fanfare for a full card. Follows the app's sound setting.
+  function fanfare(big) {
+    const a = jarSound && ac(); if (!a) return;
+    const t0 = a.currentTime + 0.03, out = a.createGain(); out.gain.value = 0.28; out.connect(a.destination);
+    const note = (fr, t, len, type, vol) => { [1, 2].forEach((m, h) => { const o = a.createOscillator(), g = a.createGain();
+      o.type = h ? 'sine' : (type || 'triangle'); o.frequency.value = fr * m;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime((vol || 0.8) * (h ? 0.25 : 1), t + 0.02); g.gain.setValueAtTime((vol || 0.8) * (h ? 0.25 : 1), t + len * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + len + 0.05); }); };
+    if (!big) { [[784, 0, .12], [988, .12, .12], [1175, .24, .14]].forEach(n => note(n[0], t0 + n[1], n[2]));
+      [1568, 1975.5, 2349].forEach(fr => note(fr, t0 + .4, .7, 'triangle', .45)); return; }
+    [[523.3, 0, .16], [523.3, .18, .1], [523.3, .3, .1], [659.3, .42, .18], [784, .62, .18], [659.3, .82, .12], [784, .96, .22]].forEach(n => note(n[0], t0 + n[1], n[2], 'sawtooth', .35));
+    [523.3, 659.3, 784, 1046.5].forEach(fr => note(fr, t0 + 1.22, 1.3, 'sawtooth', .3));
+    [2093, 2637, 3136, 4186].forEach((fr, i) => note(fr, t0 + 1.3 + i * .09, .5, 'sine', .25));
+  }
+
   function openJar(kind) { if (kind) jarFrom = kind; paintSound(); jarPick = null; $('jar-shake').textContent = 'Shake the jar'; paintJar(); $('jar').showModal(); }
   $('jar-from').addEventListener('click', e => { const x = e.target.closest('[data-jf]'); if (!x) return; jarFrom = x.getAttribute('data-jf'); jarPick = null; paintJar(); });
   $('jar-shake').addEventListener('click', () => {
@@ -3952,8 +3967,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const c = bingo[reviewYear] = bingo[reviewYear] || {}; if (v) c[bingoIdx] = v; else delete c[bingoIdx]; try { localStorage.setItem(KEY + '.bingo', JSON.stringify(bingo)); } catch (e) {}
     $('bingo-dlg').close(); renderYear();
     const now = bingoStat(reviewYear);
-    if (now.full && !was.full) { try { confetti(); } catch (e) {} toast('BLACKOUT! You filled your whole ' + reviewYear + ' bingo card. 🎉', 6000); }
-    else if (now.lines > was.lines) { try { confetti(); } catch (e) {} toast('BINGO! 🎉 That\'s ' + now.lines + ' line' + (now.lines > 1 ? 's' : '') + ' on your ' + reviewYear + ' card.', 5000); }
+    if (now.full && !was.full) { try { fanfare(true); confetti(); setTimeout(() => { try { confetti(); } catch (e) {} }, 1400); } catch (e) {} toast('BLACKOUT! You filled your whole ' + reviewYear + ' bingo card. 🎉', 6000); }
+    else if (now.lines > was.lines) { try { fanfare(false); confetti(); } catch (e) {} toast('BINGO! 🎉 That\'s ' + now.lines + ' line' + (now.lines > 1 ? 's' : '') + ' on your ' + reviewYear + ' card.', 5000); }
     setTimeout(badgeCheck, 6500);
   }
   $('bingo-form').addEventListener('submit', e => { e.preventDefault(); setBingo($('bingo-book').value); });
@@ -5549,7 +5564,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 18, 7:36 AM';
+  const APP_BUILD = 'Dec 18, 7:39 AM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
