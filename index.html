@@ -1616,18 +1616,20 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       b.yp = b.yp || {}; b.yp[y] = Math.max(0, (+b.yp[y] || 0) + d); });
   }
   const yearPages = y => books.reduce((t, b) => t + (b && b.yp && +b.yp[y] || 0), 0);
-  const shelfPages = k => { const Y = SHELVES[k][6]; return Y === 2026 ? readCount() : Y ? yearPages(Y) : 0; };
+  // the 2026 set counts every page read during 2026; from 2027 every set, and any 2026 style not yet earned, counts only this year's pages
+  const shelfPages = k => { const Y = SHELVES[k][6], y = new Date().getFullYear(); if (!Y || Y > y) return 0; return y === 2026 ? readCount() : yearPages(y); };
+  const shelfYear = k => { const Y = SHELVES[k][6], y = new Date().getFullYear(); return Y > y ? Y : y >= 2027 ? y : 0; };
   let shelfWon = null;
   function wonStored() { try { return localStorage.getItem(KEY + '.shelfwon') !== null; } catch (e) { return true; } }
   function wonList() { if (shelfWon === null) { try { shelfWon = JSON.parse(localStorage.getItem(KEY + '.shelfwon')); } catch (e) {} } return Array.isArray(shelfWon) ? shelfWon : []; }
-  const shelfOpen = k => { const S = SHELVES[k]; if (!S) return false; if (!S[1]) return true; if (wonList().indexOf(k) >= 0) return true; return S[6] === new Date().getFullYear() && shelfPages(k) >= S[1]; };
+  const shelfOpen = k => { const S = SHELVES[k]; if (!S) return false; if (!S[1]) return true; if (wonList().indexOf(k) >= 0) return true; return S[6] <= new Date().getFullYear() && shelfPages(k) >= S[1]; };
   // styles shown: the free ones, ones earned, this year's set, and next year's set during December as a preview
-  const shelfShown = k => { const S = SHELVES[k], d = new Date(), y = d.getFullYear(); return !S[1] || shelfOpen(k) || S[6] === y || (S[6] === y + 1 && d.getMonth() === 11); };
+  const shelfShown = k => { const S = SHELVES[k], d = new Date(), y = d.getFullYear(); return !S[1] || shelfOpen(k) || S[6] <= y || (S[6] === y + 1 && d.getMonth() === 11); };
   function applyShelf() { const k = deco.shelf; if (k && k !== 'theme' && shelfOpen(k)) document.documentElement.setAttribute('data-shelf', k); else document.documentElement.removeAttribute('data-shelf'); }
   function shelfCheck() {
     shelfWon = null; ypInit();
     const y = new Date().getFullYear(), first = !wonStored();
-    const now = Object.keys(SHELVES).filter(k => SHELVES[k][1] && SHELVES[k][6] === y && shelfPages(k) >= SHELVES[k][1]);
+    const now = Object.keys(SHELVES).filter(k => SHELVES[k][1] && SHELVES[k][6] <= y && shelfPages(k) >= SHELVES[k][1]);
     const had = wonList(), fresh = now.filter(k => had.indexOf(k) < 0);
     if (first || fresh.length) { shelfWon = had.concat(fresh); try { localStorage.setItem(KEY + '.shelfwon', JSON.stringify(shelfWon)); } catch (e) {} }
     applyShelf();
@@ -1637,14 +1639,16 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   }
   function paintShelfPick(msg) {
     const cur = deco.shelf && SHELVES[deco.shelf] ? deco.shelf : 'theme', y = new Date().getFullYear();
-    let lastY = -1, h = '';
-    Object.keys(SHELVES).filter(shelfShown).forEach(k => { const S = SHELVES[k], open = shelfOpen(k), Y = S[6] || 0, n = shelfPages(k);
-      if (Y !== lastY && Y) h += '<div class="shhead">' + (Y > y ? Y + ' styles: start January 1. Only pages you read from then on count.' : Y === y ? (Y === 2026 ? Y + ' styles: unlock with all the pages you\'ve read, until December 31' : Y + ' styles: unlock with pages read in ' + Y) : 'Earned in ' + Y) + '</div>';
-      lastY = Y;
-      const soon = Y > y;
-      h += '<button type="button" data-sh="' + k + '" class="' + (k === cur ? 'on' : '') + (open ? '' : ' lock') + '" aria-label="' + esc(S[0]) + (open ? '' : ', unlocks after ' + pgs(S[1]) + ' pages read' + (Y >= 2027 ? ' in ' + Y : '')) + '">'
+    const grp = k => { const S = SHELVES[k], Y = S[6] || 0; if (!S[1]) return 0; if (Y > y) return 4; if (Y === y) return 2; return shelfOpen(k) ? 1 : 3; };
+    const head = {1: 'Earned in earlier years', 2: y === 2026 ? '2026 styles: unlock with all the pages you\'ve read' : y + ' styles: unlock with pages read in ' + y,
+      3: 'Still to unlock from earlier years: pages read in ' + y + ' count', 4: (y + 1) + ' styles: start January 1. Only pages you read from then on count.'};
+    const keys = Object.keys(SHELVES).filter(shelfShown), order = [0, 1, 2, 3, 4];
+    let h = '';
+    order.forEach(g => { const ks = keys.filter(k => grp(k) === g); if (!ks.length) return; if (head[g]) h += '<div class="shhead">' + head[g] + '</div>';
+      ks.forEach(k => { const S = SHELVES[k], open = shelfOpen(k), n = shelfPages(k), soon = g === 4, Yc = shelfYear(k);
+      h += '<button type="button" data-sh="' + k + '" class="' + (k === cur ? 'on' : '') + (open ? '' : ' lock') + '" aria-label="' + esc(S[0]) + (open ? '' : ', unlocks after ' + pgs(S[1]) + ' pages read' + (Yc ? ' in ' + Yc : '')) + '">'
         + (k === 'theme' ? '<span class="shsw"><i></i></span>' : '<span class="shsw" data-s="' + k + '"><i></i></span>')
-        + '<span>' + (open ? '' : '🔒 ') + esc(S[0]) + '</span>' + (open ? '' : '<small>' + (soon ? pgs(S[1]) + ' pages' : pgs(Math.min(n, S[1])) + ' of ' + pgs(S[1]) + ' pages') + '</small>') + '</button>'; });
+        + '<span>' + (open ? '' : '🔒 ') + esc(S[0]) + '</span>' + (open ? '' : '<small>' + (soon ? pgs(S[1]) + ' pages' : pgs(Math.min(n, S[1])) + ' of ' + pgs(S[1]) + ' pages') + '</small>') + '</button>'; }); });
     $('deco-shelf').innerHTML = h;
     $('shelf-msg').textContent = msg || '';
   }
@@ -4374,7 +4378,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('deco-shelf').addEventListener('click', e => {
     const b = e.target.closest('button[data-sh]'); if (!b) return;
     const k = b.getAttribute('data-sh'), S = SHELVES[k];
-    if (!shelfOpen(k)) { const y = new Date().getFullYear(); if (S[6] > y) { paintShelfPick(S[0] + ' is part of the ' + S[6] + ' styles. Starting January 1, it unlocks after ' + pgs(S[1]) + ' pages read in ' + S[6] + '.'); return; } const left = S[1] - shelfPages(k); paintShelfPick(S[0] + ' unlocks after ' + pgs(S[1]) + ' pages read' + (S[6] >= 2027 ? ' in ' + S[6] : '') + '. ' + pgs(left) + ' more pages to go!'); return; }
+    if (!shelfOpen(k)) { const y = new Date().getFullYear(); if (S[6] > y) { paintShelfPick(S[0] + ' is part of the ' + S[6] + ' styles. Starting January 1, it unlocks after ' + pgs(S[1]) + ' pages read in ' + S[6] + '.'); return; } const left = S[1] - shelfPages(k); paintShelfPick(S[0] + ' unlocks after ' + pgs(S[1]) + ' pages read' + (shelfYear(k) ? ' in ' + shelfYear(k) : '') + '. ' + pgs(left) + ' more pages to go!'); return; }
     if (k === 'theme') delete deco.shelf; else deco.shelf = k;
     applyShelf(); paintShelfPick();
   });
@@ -5534,7 +5538,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 17, 2:19 PM';
+  const APP_BUILD = 'Dec 18, 7:34 AM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
