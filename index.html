@@ -1811,6 +1811,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       ['✍️', 'Quote collector', 'Save 10 quotes', quotes >= 10],
       ['💘', 'Swooner', 'Add 5 book crushes', books.reduce((t, b) => t + (b.crushes || []).length, 0) >= 5],
       ['🎉', 'Bingo!', 'Get a bingo line', bingoLines],
+      ['🃏', 'Blackout', 'Fill a whole bingo card', Object.keys(bingo).some(y => bingoStat(y).full)],
       ['🏅', 'Challenge accepted', 'Finish a monthly challenge', Object.keys(chal).some(chalDone)],
       ['🗓️', 'Challenge streak', 'Finish 3 monthly challenges', Object.keys(chal).filter(chalDone).length >= 3],
       ['🌟', 'Challenge year', 'Finish all 12 monthly challenges in one year', (() => { const y = {}; Object.keys(chal).filter(chalDone).forEach(k => { y[k.slice(0, 4)] = (y[k.slice(0, 4)] || 0) + 1; }); return Object.values(y).some(n => n >= 12); })()],
@@ -3944,7 +3945,17 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     if (chalMonth) { const c = chal[chalMonth] = chal[chalMonth] || {}; if (v) c[bingoIdx] = v; else delete c[bingoIdx]; if (!Object.keys(c).length) delete chal[chalMonth]; try { localStorage.setItem(KEY + '.chal', JSON.stringify(chal)); } catch (e) {} $('bingo-dlg').close(); render(); renderYear(); if (v && chalDone(chalMonth)) toast('Challenge done! You earned this month’s stamp 🏅'); setTimeout(badgeCheck, 0); return; }
     setBingo2(v);
   }
-  function setBingo2(v) { const c = bingo[reviewYear] = bingo[reviewYear] || {}; if (v) c[bingoIdx] = v; else delete c[bingoIdx]; try { localStorage.setItem(KEY + '.bingo', JSON.stringify(bingo)); } catch (e) {} $('bingo-dlg').close(); renderYear(); }
+  // how a year's card stands: finished lines, and whether every square is filled
+  function bingoStat(y) { const card = bingo[y] || {}, done = i => i === 12 || !!(card[i] && find(card[i])); return {lines: LINES.filter(L => L.every(done)).length, full: BINGO.every((q, i) => done(i))}; }
+  function setBingo2(v) {
+    const was = bingoStat(reviewYear);
+    const c = bingo[reviewYear] = bingo[reviewYear] || {}; if (v) c[bingoIdx] = v; else delete c[bingoIdx]; try { localStorage.setItem(KEY + '.bingo', JSON.stringify(bingo)); } catch (e) {}
+    $('bingo-dlg').close(); renderYear();
+    const now = bingoStat(reviewYear);
+    if (now.full && !was.full) { try { confetti(); } catch (e) {} toast('BLACKOUT! You filled your whole ' + reviewYear + ' bingo card. 🎉', 6000); }
+    else if (now.lines > was.lines) { try { confetti(); } catch (e) {} toast('BINGO! 🎉 That\'s ' + now.lines + ' line' + (now.lines > 1 ? 's' : '') + ' on your ' + reviewYear + ' card.', 5000); }
+    setTimeout(badgeCheck, 6500);
+  }
   $('bingo-form').addEventListener('submit', e => { e.preventDefault(); setBingo($('bingo-book').value); });
   $('bingo-clear').addEventListener('click', () => setBingo(''));
   $('bingo-cancel').addEventListener('click', () => $('bingo-dlg').close());
@@ -5538,7 +5549,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 18, 7:34 AM';
+  const APP_BUILD = 'Dec 18, 7:36 AM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
