@@ -2012,6 +2012,13 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   const grNorm = t => String(t || '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
   const grDate = v => { const m = String(v || '').trim().match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/); return m ? m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0') : ''; };
   const grIsbn = v => String(v || '').replace(/^=/, '').replace(/"/g, '').replace(/[^0-9Xx]/g, '').toUpperCase();
+  // a Goodreads review comes as HTML: keep line breaks, drop the tags and turn every entity (&amp;, &#8217;, &nbsp;...) back into its character
+  function grText(v) {
+    let t = String(v || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|li|blockquote|h\d)>/gi, '\n').replace(/<li[^>]*>/gi, '• ').replace(/<[^>]+>/g, '');
+    try { const ta = document.createElement('textarea'); ta.innerHTML = t; t = ta.value; } catch (e) { t = t.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>'); }
+    return t.replace(/\u00a0/g, ' ').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 4000);
+  }
+  let grFill = [];
   function grBooks(text) {
     const rows = parseCSV(text); if (rows.length < 2) return null;
     const H = rows[0].map(h => String(h).trim().toLowerCase());
@@ -2030,7 +2037,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       const owned = +get(r, 'owned copies') > 0 || shelves.some(s => /^(owned|own|owned-books|my-books|my-library|i-own-it|bookshelf)$/.test(s));
       const fmt = /kindle|ebook|e-book|nook|digital|kobo/.test(binding) ? 'digital' : /audio|audible|mp3|\bcd\b/.test(binding) ? 'audio' : 'physical';
       const rating = Math.max(0, Math.min(5, +get(r, 'my rating') || 0));
-      const review = get(r, 'my review').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim().slice(0, 4000);
+      const review = grText(get(r, 'my review'));
       return {title: title.slice(0, 200), author: get(r, 'author').slice(0, 120), collection: collection.slice(0, 80), seriesNo, status, owned, fmt, rating, review,
         finishedOn: status === 'read' ? grDate(get(r, 'date read')) : '', pages: Math.max(0, Math.round(+get(r, 'number of pages') || 0)), isbn: grIsbn(get(r, 'isbn13')) || grIsbn(get(r, 'isbn'))};
     }).filter(Boolean);
@@ -2045,17 +2052,19 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const key = b => grNorm(b.title) + '|' + grNorm(b.author);
     const have = new Set(), haveT = new Set();
     books.forEach(b => { have.add(key(b)); if (!b.author) haveT.add(grNorm(b.title)); });
-    let dup = 0;
-    list.forEach(g => { const k = key(g); if (have.has(k) || haveT.has(grNorm(g.title))) { dup++; return; } have.add(k); grNew.push(g); });
+    let dup = 0; grFill = [];
+    const twin = g => books.find(b => key(b) === key(g)) || books.find(b => !b.author && grNorm(b.title) === grNorm(g.title));
+    list.forEach(g => { const k = key(g); if (have.has(k) || haveT.has(grNorm(g.title))) { dup++; const b = twin(g); if (b && ((g.rating && !(+b.rating > 0)) || (g.review && !String(b.review || '').trim()))) grFill.push([b.id, g]); return; } have.add(k); grNew.push(g); });
     const cnt = s => grNew.filter(g => g.status === s).length;
     const parts = [[cnt('read'), 'read'], [cnt('reading'), 'reading now'], [cnt('tbr'), 'to read'], [cnt('dnf'), 'did not finish'], [cnt('none'), 'on other shelves']].filter(x => x[0]).map(x => x[0] + ' ' + x[1]);
     const ST = {read: 'Read', reading: 'Reading', tbr: 'TBR', dnf: 'DNF', none: 'Shelf'};
-    $('gr-body').innerHTML = '<p style="margin:0"><b>' + list.length + ' book' + (list.length === 1 ? '' : 's') + '</b> in the file. <b>' + grNew.length + '</b> ' + (grNew.length === 1 ? 'is' : 'are') + ' new' + (dup ? ', and ' + dup + ' already on this shelf will be skipped' : '') + '.</p>'
+    $('gr-body').innerHTML = '<p style="margin:0"><b>' + list.length + ' book' + (list.length === 1 ? '' : 's') + '</b> in the file. <b>' + grNew.length + '</b> ' + (grNew.length === 1 ? 'is' : 'are') + ' new' + (dup ? ', and ' + dup + ' already on this shelf won’t be added twice' : '') + '.</p>'
+      + (grFill.length ? '<p class="hint" style="margin:0">' + grFill.length + ' of the books already here will get their Goodreads rating or review, only where yours is empty.</p>' : '')
       + (parts.length ? '<p class="hint" style="margin:0">New books: ' + parts.join(', ') + '.</p>' : '')
       + (grNew.length ? '<div class="gr-list">' + grNew.slice(0, 60).map(g => '<div><b>' + esc(g.title) + '</b>' + (g.collection ? ' <small>' + esc(g.collection) + (g.seriesNo ? ' #' + g.seriesNo : '') + '</small>' : '') + '<small>' + esc(g.author || '') + ' · ' + ST[g.status] + (g.rating ? ' · ' + g.rating + '★' : '') + (g.owned ? ' · owned' : '') + '</small></div>').join('') + (grNew.length > 60 ? '<div><small>and ' + (grNew.length - 60) + ' more</small></div>' : '') + '</div>' : '<p class="hint" style="margin:0">Nothing new to add.</p>')
       + '<p class="hint" style="margin:0">Ratings, read dates, page counts, series and reviews come along. Covers are looked up by themselves right after you add the books.</p>';
-    $('gr-add').textContent = 'Add ' + grNew.length + ' book' + (grNew.length === 1 ? '' : 's');
-    $('gr-add').hidden = !grNew.length;
+    $('gr-add').textContent = grNew.length ? 'Add ' + grNew.length + ' book' + (grNew.length === 1 ? '' : 's') : 'Add ratings and reviews';
+    $('gr-add').hidden = !grNew.length && !grFill.length;
     $('gr-dlg').showModal();
   }
   $('gr-file').addEventListener('change', e => {
@@ -2065,7 +2074,14 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   });
   $('gr-close').addEventListener('click', () => $('gr-dlg').close());
   $('gr-add').addEventListener('click', () => {
-    if (!grNew.length) return;
+    if (!grNew.length && !grFill.length) return;
+    const filled = [];
+    grFill.forEach(([id, g]) => { const b = find(id); if (!b) return; let ch = false;
+      if (g.rating && !(+b.rating > 0)) { b.rating = g.rating; ch = true; }
+      if (g.review && !String(b.review || '').trim()) { b.review = g.review; ch = true; }
+      if (g.isbn && !b.isbn) b.isbn = g.isbn;
+      if (ch) filled.push(b); });
+    grFill = [];
     let tOrd = books.reduce((m, b) => Math.max(m, +b.tbrOrder || 0), 0);
     const add = grNew.map(g => {
       const nb = {id: uid(), title: g.title, author: g.author, collection: g.collection, seriesNo: g.collection ? g.seriesNo : 0, status: g.status,
@@ -2077,8 +2093,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       return nb;
     });
     add.forEach(b => books.push(b)); grNew = [];
-    noCount = true; try { save(add); } finally { noCount = false; } $('gr-dlg').close();
-    toast(add.length + ' book' + (add.length === 1 ? '' : 's') + ' added from Goodreads 📗');
+    noCount = true; try { save(add.concat(filled)); } finally { noCount = false; } $('gr-dlg').close();
+    toast((add.length ? add.length + ' book' + (add.length === 1 ? '' : 's') + ' added from Goodreads 📗' : 'Goodreads ratings and reviews added 📗') + (add.length && filled.length ? ' Ratings or reviews added to ' + filled.length + ' you already had.' : ''), 6000);
     importCovers('goodreads', 'Goodreads', false);
   });
   // ---- Kindle import: library lists (CSV, table) and Amazon data files (zip, CSV, JSON) ----
@@ -5600,7 +5616,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 18, 8:06 AM';
+  const APP_BUILD = 'Dec 19, 9:07 AM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
