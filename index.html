@@ -439,7 +439,7 @@ nav .new svg{width:30px;height:30px;padding:12px;box-sizing:content-box;backgrou
 @keyframes breathe{50%{transform:scaleY(.94)}}
 .petw .eyeo{display:block}.petw .eyec{display:none}
 .petw.sleep .eyeo{display:none}.petw.sleep .eyec{display:block}
-.pxpet .pxm{width:72px!important;height:72px!important;filter:none!important;animation:none!important;transform:none!important;display:none}
+.pxpet .pxm{overflow:hidden!important;width:72px!important;height:72px!important;filter:none!important;animation:none!important;transform:none!important;display:none}
 .pxpet .pxm-idle{display:inline}
 .petw:is(.walk,.run,.play,.sleep) .pxpet .pxm-idle{display:none}
 .petw.walk:not(.run):not(.play):not(.sleep) .pxpet .pxm-walk,.petw.run:not(.play):not(.sleep) .pxpet .pxm-run,.petw.play:not(.sleep) .pxpet .pxm-play,.petw.sleep .pxpet .pxm-sleep{display:inline}
@@ -5637,7 +5637,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 21, 5:35 PM';
+  const APP_BUILD = 'Dec 21, 5:39 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
