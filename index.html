@@ -439,6 +439,11 @@ nav .new svg{width:30px;height:30px;padding:12px;box-sizing:content-box;backgrou
 @keyframes breathe{50%{transform:scaleY(.94)}}
 .petw .eyeo{display:block}.petw .eyec{display:none}
 .petw.sleep .eyeo{display:none}.petw.sleep .eyec{display:block}
+.pxpet .pxm{width:72px!important;height:72px!important;filter:none!important;animation:none!important;transform:none!important;display:none}
+.pxpet .pxm-idle{display:inline}
+.petw:is(.walk,.run,.play,.sleep) .pxpet .pxm-idle{display:none}
+.petw.walk:not(.run):not(.play):not(.sleep) .pxpet .pxm-walk,.petw.run:not(.play):not(.sleep) .pxpet .pxm-run,.petw.play:not(.sleep) .pxpet .pxm-play,.petw.sleep .pxpet .pxm-sleep{display:inline}
+.petw.walk .pxpet,.petw.sleep .pxpet{animation:none}
 .petw .bubble{position:absolute;bottom:100%;left:50%;transform:translate(-50%,-2px);background:#fff;color:#222;border-radius:12px;padding:2px 7px;font:600 13px Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25);pointer-events:none;opacity:0;transition:opacity .3s}
 .petw .bubble.on{opacity:1}
 .petw .heart{position:absolute;left:50%;bottom:80%;pointer-events:none;animation:heartup 1.2s ease-out forwards;font-size:16px}
@@ -864,7 +869,7 @@ details.more[open] summary{margin-bottom:10px}
     <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap" id="pet-which"></div>
     <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="b p" id="pet-feed">Feed a treat 🍪</button><button type="button" class="b" id="pet-pat">Give pets 💕</button><button type="button" class="b" id="pet-room">Reading room 🛋️</button></div>
     <div style="font-size:12px;color:var(--cardmuted);text-align:center">You earn treats by reading: 1 for each day you read, 1 when you update your page, 3 when you finish a book, 1 for 5+ minutes in the reading room, and 5 bonus treats for every 7-day streak.</div>
-    <details class="more" open><summary>Outfit shop</summary><div class="shop" id="pet-shop"></div></details>
+    <details class="more" open><summary>Outfit shop</summary><p class="hint" id="pet-pxnote" hidden style="margin:0 0 8px">The cat is now pixel art, so its outfits don’t show on it yet. Pixel outfits can come next.</p><div class="shop" id="pet-shop"></div></details>
     <details class="more"><summary>Change buddy</summary>
       <div style="display:flex;flex-direction:column;gap:10px">
         <label class="f">Name<input type="text" id="pet-name" maxlength="20" autocomplete="off"></label>
@@ -4606,7 +4611,14 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     bandana: ['Bandana', 'neck', 3, '<path d="M35 26 Q43 30 51 26 L44 35 Z" fill="#f4a261"/><circle cx="41" cy="28.5" r=".8" fill="#fff"/><circle cx="45" cy="29.5" r=".8" fill="#fff"/><circle cx="43.5" cy="32" r=".8" fill="#fff"/>'],
     bell: ['Bell collar', 'neck', 4, '<path d="M35 26 Q43 31 51 26" stroke="#e63946" stroke-width="2.4" fill="none"/><circle cx="43" cy="31" r="2.6" fill="#f5c542" stroke="#c9971c" stroke-width=".6"/>']
   };
+  // pixel art pets: each move is an 8-frame strip, played inside a small SVG so it also works inside the reading room picture
+  const PX_PETS = {cat: {base: 'art/pets/cat/cat-', moves: {idle: 1.1, sleep: 2.4, play: 0.8, walk: 0.75, run: 0.48}}};
+  function pxPetSvg(t) {
+    const P = PX_PETS[t], vals = Array.from({length: 8}, (_, i) => (-72 * i) + ' 0').join(';');
+    return '<svg class="pxpet" viewBox="-6 0 84 72" aria-hidden="true">' + Object.keys(P.moves).map(m => '<svg class="pxm pxm-' + m + '" x="0" y="0" width="72" height="72" viewBox="0 0 72 72" overflow="hidden"><image href="' + P.base + m + '.png" x="0" y="0" width="576" height="72" preserveAspectRatio="none" style="image-rendering:pixelated;image-rendering:crisp-edges"><animateTransform attributeName="transform" type="translate" calcMode="discrete" values="' + vals + '" dur="' + P.moves[m] + 's" repeatCount="indefinite"/></image></svg>').join('') + '</svg>';
+  }
   function petSvg(t, wear) {
+    if (PX_PETS[t]) return pxPetSvg(t);
     const P = PETS[t] || PETS.cat, c = P.c, d = P.d, b = P.b;
     let ears = '', tail = '', back = '', face = '';
     if (t === 'cat') { ears = '<path d="M34 12 L35 1 L42 9 Z M43 9 L50 2 L51 14 Z" fill="' + c + '"/><path d="M36.2 9.5 L36.6 4.5 L40 8.5 Z" fill="#ffb3c1"/>'; tail = '<path class="tail" d="M13 26 C3 22 3 9 9 5" stroke="' + c + '" stroke-width="5" fill="none" stroke-linecap="round"/>'; back = '<path d="M19 21 q3 -3.5 6 0 M25 21 q3 -3.5 6 0" stroke="' + d + '" stroke-width="2" fill="none"/>'; face = '<path d="M50.5 22.5 l1.2 1 1.2 -1" stroke="#c45" stroke-width="1.2" fill="none"/><path d="M53 23 l4 -1 M53 24.5 l4 1" stroke="#555" stroke-width=".7"/>'; }
@@ -4639,7 +4651,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   function makeWalker(el, get) {
     const W = {el, timer: null, row: null, bt: null};
     W.say = (t, ms) => { const bb = el.querySelector('.bubble'); bb.textContent = t; bb.classList.add('on'); clearTimeout(W.bt); W.bt = setTimeout(() => bb.classList.remove('on'), ms || 2600); };
-    W.hearts = n => { for (let i = 0; i < (n || 3); i++) { const h = document.createElement('span'); h.className = 'heart'; h.textContent = ['💕', '💖', '✨'][i % 3]; h.style.setProperty('--hx', (Math.random() * 40 - 20).toFixed(0) + 'px'); h.style.animationDelay = (i * 0.15) + 's'; el.appendChild(h); setTimeout(() => h.remove(), 1600); } };
+    W.play = ms => { el.classList.add('play'); clearTimeout(W.pt); W.pt = setTimeout(() => el.classList.remove('play'), ms || 1600); };
+    W.hearts = n => { W.play(); for (let i = 0; i < (n || 3); i++) { const h = document.createElement('span'); h.className = 'heart'; h.textContent = ['💕', '💖', '✨'][i % 3]; h.style.setProperty('--hx', (Math.random() * 40 - 20).toFixed(0) + 'px'); h.style.animationDelay = (i * 0.15) + 's'; el.appendChild(h); setTimeout(() => h.remove(), 1600); } };
     W.emote = (t, n) => { const h = document.createElement('span'); h.className = 'heart'; h.textContent = t; el.appendChild(h); setTimeout(() => h.remove(), 1600); };
     W.place = (sp, x) => { el.style.transition = 'none'; el.style.left = x + 'px'; el.style.top = sp.y + 'px'; void el.offsetWidth; el.style.transition = ''; W.row = sp; };
     W.step = () => {
@@ -4648,11 +4661,11 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       if (!p || !pet.on || $('v-case').style.display === 'none') { W.timer = setTimeout(W.step, 4000); return; }
       const spots = petSpots(); if (!spots.length) { W.timer = setTimeout(W.step, 4000); return; }
       if (!W.row || !spots.some(s => s.row === W.row.row && Math.abs(s.y - W.row.y) < 2)) { const sp = spots[Math.floor(Math.random() * spots.length)]; W.place(sp, sp.x0 + Math.random() * Math.max(0, sp.x1 - sp.x0)); }
-      if (petAsleep()) { el.classList.remove('walk'); el.classList.add('sleep'); W.say('Zzz…', 3000); W.timer = setTimeout(W.step, 9000); return; }
+      if (petAsleep()) { el.classList.remove('walk', 'run'); el.classList.add('sleep'); W.say('Zzz…', 3000); W.timer = setTimeout(W.step, 9000); return; }
       el.classList.remove('sleep');
       const full = petFull(), x = parseFloat(el.style.left) || 0;
       if (Math.random() < 0.3) {
-        el.classList.remove('walk');
+        el.classList.remove('walk', 'run');
         if (full < 30) W.say(['I’m hungry… 🍪', 'Snack time? 🍪', 'Read a page for a treat? 📖'][Math.floor(Math.random() * 3)]);
         else if (Math.random() < 0.5) W.say(chatter());
         W.timer = setTimeout(W.step, 2500 + Math.random() * 3000); return;
@@ -4660,16 +4673,16 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       const sameRow = spots.filter(s => s.row === W.row.row), other = spots.filter(s => s.row !== W.row.row);
       if (other.length && Math.random() < 0.25) {
         const sp = other[Math.floor(Math.random() * other.length)];
-        el.classList.remove('walk'); el.style.opacity = '0';
+        el.classList.remove('walk', 'run'); el.style.opacity = '0';
         setTimeout(() => { W.place(sp, sp.x0 + Math.random() * Math.max(0, sp.x1 - sp.x0)); el.style.opacity = '1'; el.classList.add('hop'); setTimeout(() => el.classList.remove('hop'), 520); }, 380);
         W.timer = setTimeout(W.step, 1800); return;
       }
       const lo = Math.min(...sameRow.map(s => s.x0)), hi = Math.max(...sameRow.map(s => s.x1));
-      const tx = lo + Math.random() * Math.max(0, hi - lo), dist = Math.abs(tx - x), speed = full < 30 ? 22 : 45;
+      const tx = lo + Math.random() * Math.max(0, hi - lo), dist = Math.abs(tx - x), run = full >= 30 && dist > 150 && Math.random() < 0.5, speed = full < 30 ? 22 : run ? 120 : 45;
       const dur = Math.max(0.6, dist / speed);
-      el.classList.toggle('left', tx < x); el.classList.add('walk');
+      el.classList.toggle('left', tx < x); el.classList.add('walk'); el.classList.toggle('run', run);
       el.style.transition = 'left ' + dur.toFixed(2) + 's linear, opacity .35s'; el.style.left = tx + 'px';
-      W.timer = setTimeout(() => { el.classList.remove('walk'); W.step(); }, dur * 1000 + 600 + Math.random() * 1500);
+      W.timer = setTimeout(() => { el.classList.remove('walk', 'run'); W.step(); }, dur * 1000 + 600 + Math.random() * 1500);
     };
     return W;
   }
@@ -4712,6 +4725,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     if (typeof paintPlay === 'function') paintPlay();
   }
   function paintPetDlg(msg) {
+    try { $('pet-pxnote').hidden = !PX_PETS[(pet.sel === 2 && pet.pet2 ? pet.pet2 : pet).type]; } catch (e) {}
     const c = cur();
     $('pet-title').textContent = pet.pet2 ? pet.name + ' & ' + pet.pet2.name : pet.name;
     $('pet-which').innerHTML = pet.pet2 ? [1, 2].map(i => '<button type="button" class="b' + (pet.sel === i ? ' p' : '') + '" data-pw="' + i + '">' + esc(i === 1 ? pet.name : pet.pet2.name) + '</button>').join('') : '';
@@ -5251,10 +5265,10 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   const play = {pets: [{el: $('pp1'), t: null, mode: ''}, {el: $('pp2'), t: null, mode: ''}], ballX: 46};
   const playOn = () => $('v-pets').style.display !== 'none';
   function pSay(P, t, ms) { const bb = P.el.querySelector('.bubble'); bb.textContent = t; bb.classList.add('on'); clearTimeout(P.bt); P.bt = setTimeout(() => bb.classList.remove('on'), ms || 2400); }
-  function pEmote(P, t, n) { for (let i = 0; i < (n || 1); i++) { const h = document.createElement('span'); h.className = 'heart'; h.textContent = t; h.style.setProperty('--hx', (Math.random() * 30 - 15).toFixed(0) + 'px'); h.style.animationDelay = (i * 0.15) + 's'; P.el.appendChild(h); setTimeout(() => h.remove(), 1700); } }
+  function pEmote(P, t, n) { P.el.classList.add('play'); clearTimeout(P.plt); P.plt = setTimeout(() => P.el.classList.remove('play'), 1600); for (let i = 0; i < (n || 1); i++) { const h = document.createElement('span'); h.className = 'heart'; h.textContent = t; h.style.setProperty('--hx', (Math.random() * 30 - 15).toFixed(0) + 'px'); h.style.animationDelay = (i * 0.15) + 's'; P.el.appendChild(h); setTimeout(() => h.remove(), 1700); } }
   function pMove(P, x, y, speed) {
     const cx = parseFloat(P.el.style.left) || 30, dist = Math.abs(x - cx), dur = Math.max(0.4, dist / (speed || 9));
-    P.el.classList.remove('sleep'); P.el.classList.toggle('left', x < cx); P.el.classList.add('walk');
+    P.el.classList.remove('sleep'); P.el.classList.toggle('left', x < cx); P.el.classList.add('walk'); P.el.classList.toggle('run', (speed || 9) >= 18);
     P.el.style.transition = 'left ' + dur.toFixed(2) + 's linear, top .5s, opacity .35s';
     P.el.style.left = x + '%'; if (y != null) P.el.style.top = y + '%';
     return dur * 1000;
@@ -5266,18 +5280,18 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     $('play').classList.toggle('night', (h => h >= 19 || h < 7)(new Date().getHours()));
     if (petAsleep() || P.mode === 'nap') {
       const ms = pMove(P, 6 + i * 13, 61, 10);
-      P.t = setTimeout(() => { P.el.classList.remove('walk', 'left'); P.el.classList.add('sleep'); pSay(P, 'Zzz…', 3000); P.t = setTimeout(() => { if (P.mode === 'nap' && Date.now() > P.napEnd) P.mode = ''; pStep(i); }, 7000); }, ms);
+      P.t = setTimeout(() => { P.el.classList.remove('walk', 'run', 'left'); P.el.classList.add('sleep'); pSay(P, 'Zzz…', 3000); P.t = setTimeout(() => { if (P.mode === 'nap' && Date.now() > P.napEnd) P.mode = ''; pStep(i); }, 7000); }, ms);
       return;
     }
     P.el.classList.remove('sleep');
     if (Math.random() < 0.35) {
-      P.el.classList.remove('walk');
+      P.el.classList.remove('walk', 'run');
       if (petFull() < 30) pSay(P, ['Hungry… 🍪', 'Tap my bowl? 🍪'][Math.floor(Math.random() * 2)]);
       else if (Math.random() < 0.4) pSay(P, ['♪', '✨', 'Throw the ball!', '💕', chatter()][Math.floor(Math.random() * 5)]);
       P.t = setTimeout(() => pStep(i), 2200 + Math.random() * 2600); return;
     }
     const ms = pMove(P, 22 + Math.random() * 46, 71, petFull() < 30 ? 6 : 10);
-    P.t = setTimeout(() => { P.el.classList.remove('walk'); pStep(i); }, ms + 500 + Math.random() * 1400);
+    P.t = setTimeout(() => { P.el.classList.remove('walk', 'run'); pStep(i); }, ms + 500 + Math.random() * 1400);
   }
   function playKick() { play.pets.forEach((P, i) => { P.mode = petAsleep() ? '' : P.mode; pStep(i); }); }
   function paintPlay() {
@@ -5296,7 +5310,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       if (i === 1 && !pet.pet2) return;
       clearTimeout(P.t); P.mode = '';
       const ms = pMove(P, Math.max(2, Math.min(80, nx - 9 + i * 6)), 71, 22 + i * 4);
-      P.t = setTimeout(() => { P.el.classList.remove('walk'); P.el.classList.add('hop'); setTimeout(() => P.el.classList.remove('hop'), 520); pEmote(P, i ? '✨' : '💕', 2); pSay(P, ['Got it!', 'Again! Again!', 'Wheee!', 'Mine! 🎾'][Math.floor(Math.random() * 4)]); bumpHap(4); savePet(); paintPetDlg(); P.t = setTimeout(() => pStep(i), 2200); }, ms + 200);
+      P.t = setTimeout(() => { P.el.classList.remove('walk', 'run'); P.el.classList.add('hop'); setTimeout(() => P.el.classList.remove('hop'), 520); pEmote(P, i ? '✨' : '💕', 2); pSay(P, ['Got it!', 'Again! Again!', 'Wheee!', 'Mine! 🎾'][Math.floor(Math.random() * 4)]); bumpHap(4); savePet(); paintPetDlg(); P.t = setTimeout(() => pStep(i), 2200); }, ms + 200);
     });
   });
   $('pl-bowl').addEventListener('click', () => {
@@ -5304,7 +5318,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     if (!(pet.treats > 0)) { pSay(P, 'No treats yet. Read a little? 📖', 2800); return; }
     clearTimeout(P.t); P.mode = '';
     const ms = pMove(P, 60, 71, 16);
-    P.t = setTimeout(() => { P.el.classList.remove('walk', 'left'); $('pet-feed').click(); pEmote(P, '🍪', 2); paintPlay(); P.t = setTimeout(() => pStep(who), 2600); }, ms + 150);
+    P.t = setTimeout(() => { P.el.classList.remove('walk', 'run', 'left'); $('pet-feed').click(); pEmote(P, '🍪', 2); paintPlay(); P.t = setTimeout(() => pStep(who), 2600); }, ms + 150);
   });
   $('pl-bed').addEventListener('click', () => { play.pets.forEach((P, i) => { if (i === 1 && !pet.pet2) return; P.mode = 'nap'; P.napEnd = Date.now() + 15000; pStep(i); }); bumpHap(3); savePet(); paintPetDlg('Nap time. 💤'); });
   play.pets.forEach((P, i) => P.el.addEventListener('click', () => { pet.sel = i + 1; pEmote(P, '💖', 3); pSay(P, '💕'); bumpHap(8); savePet(); paintPetDlg('Wiggles happily.'); }));
@@ -5623,7 +5637,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 20, 10:09 PM';
+  const APP_BUILD = 'Dec 21, 5:35 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
