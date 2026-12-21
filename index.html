@@ -1031,6 +1031,10 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .snd-in{padding:14px;display:flex;flex-direction:column;gap:10px;width:min(92vw,520px)}.snd-head{display:flex;align-items:center;gap:8px}.snd-head b{flex:1;font:700 16px Fraunces,Georgia,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #snd-frame iframe{display:block;width:100%;border:0;border-radius:12px;background:#000}#snd-frame iframe.yt{aspect-ratio:16/9;height:auto}#snd-frame iframe.sp{height:352px;background:transparent}#snd-frame iframe.am{height:450px;background:transparent}
 #snd-pill{position:fixed;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;border:0;border-radius:999px;padding:9px 16px;background:#1d1a17;color:#fff;font:600 13px Inter,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3);max-width:80vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.obprog{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:10px;background:#efe5d0;margin-bottom:8px}.obprog .gbar{margin:0}
+.obprog .pgm{display:inline-flex;border:1px solid #cdbf9f;border-radius:999px;overflow:hidden;align-self:flex-start}.obprog .pgm button{border:0;background:#fffaf0;color:#3a2e22;font:600 12px Inter,system-ui,sans-serif;padding:5px 12px;cursor:pointer}.obprog .pgm button.on{background:#3a2e22;color:#fff}
+.obprog .pgr{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.obprog input{width:78px;font:600 16px Inter,system-ui,sans-serif;padding:7px 8px;border:1px solid #cdbf9f;border-radius:8px;background:#fffaf0;color:#2c2118}.obprog .pgr small{color:#6b5a45}
+.obprog .pgok{font:700 13px Inter,system-ui,sans-serif;border:0;border-radius:999px;padding:8px 14px;background:#b8475d;color:#fff;cursor:pointer;margin-left:auto}
 .obmh{display:flex;align-items:center;justify-content:space-between;gap:8px}.obme{font:600 11px Inter,system-ui,sans-serif;border:0;background:none;color:#8a6b3f;cursor:pointer;padding:2px 4px}
 .obmood{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.obmood .mp{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden;background:#e9dfcb;box-shadow:0 1px 3px rgba(0,0,0,.18)}.obmood .mp img{width:100%;height:100%;object-fit:cover;display:block}
 .obmood .mx,.obcols .mx{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:13px;line-height:20px;padding:0;cursor:pointer}
@@ -3551,16 +3555,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const src = coverSrc(coverOf(b)), pal = SPINES[hash(b.id + b.title) % SPINES.length];
     const l = $('ob-l'); l.style.setProperty('--c', pal[0]);
     l.innerHTML = src ? '<img class="obbg" alt="" aria-hidden="true" src="' + esc(src) + '"><img class="obfit" alt="" src="' + esc(src) + '">' : esc(b.title);
-    const qs = (b.quotes || []).filter(q => q && q.t), q = qs.length ? qs[Math.floor(Math.random() * qs.length)] : null;
-    const st = {read: 'Read', reading: 'Reading now', tbr: 'On my TBR', dnf: 'Did not finish'}[b.status] || (b.status || '');
-    const pct = b.pages > 0 && b.page > 0 ? Math.min(100, Math.round(b.page / b.pages * 100)) : 0;
-    $('ob-r').innerHTML = (st ? '<span class="ost">' + esc(st) + (b.seriesNo && b.collection ? ' · ' + esc(b.collection) + ' #' + esc(String(b.seriesNo)) : '') + '</span>' : '')
-      + '<h3>' + esc(b.title) + '</h3>' + (b.author ? '<div class="oa">' + esc(b.author) + '</div>' : '')
-      + (+b.rating > 0 ? '<div class="os" aria-label="' + (+b.rating) + ' stars">' + starRow(b.rating) + '</div>' : '')
-      + (+b.spice > 0 ? '<div class="os" aria-label="Spice ' + (+b.spice) + '">' + '🌶️'.repeat(+b.spice) + '</div>' : '')
-      + (b.status === 'reading' && pct ? '<div class="oa">Page ' + (+b.page) + ' of ' + (+b.pages) + '</div><div class="gbar"><i style="width:' + pct + '%"></i></div>' : '')
-      + (q ? '<blockquote>“' + esc(q.t) + '”' + (q.p ? '<small>page ' + (+q.p) + '</small>' : '') + '</blockquote>' : '<div class="oq">No saved quotes yet</div>')
-      + '<div class="obb" id="ob-bud"></div>';
+    paintOb1(b);
     paintOb2(b);
     $('ob-k').classList.remove('turned', 'turning');
     $('ob-buddy').hidden = true;
@@ -3571,6 +3566,18 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     amazonLookup(b);
     $('ob').showModal();
   }
+  function paintOb1(b) {
+    const qs = (b.quotes || []).filter(q => q && q.t), q = qs.length ? qs[Math.floor(Math.random() * qs.length)] : null;
+    const st = {read: 'Read', reading: 'Reading now', tbr: 'On my TBR', dnf: 'Did not finish'}[b.status] || (b.status || '');
+    const pct = b.pages > 0 && b.page > 0 ? Math.min(100, Math.round(b.page / b.pages * 100)) : 0;
+    $('ob-r').innerHTML = (st ? '<span class="ost">' + esc(st) + (b.seriesNo && b.collection ? ' · ' + esc(b.collection) + ' #' + esc(String(b.seriesNo)) : '') + '</span>' : '')
+      + '<h3>' + esc(b.title) + '</h3>' + (b.author ? '<div class="oa">' + esc(b.author) + '</div>' : '')
+      + (+b.rating > 0 ? '<div class="os" aria-label="' + (+b.rating) + ' stars">' + starRow(b.rating) + '</div>' : '')
+      + (+b.spice > 0 ? '<div class="os" aria-label="Spice ' + (+b.spice) + '">' + '🌶️'.repeat(+b.spice) + '</div>' : '')
+      + (b.status === 'reading' && pct ? '<div class="oa">Page ' + (+b.page) + ' of ' + (+b.pages) + '</div><div class="gbar"><i style="width:' + pct + '%"></i></div>' : '')
+      + (q ? '<blockquote>“' + esc(q.t) + '”' + (q.p ? '<small>page ' + (+q.p) + '</small>' : '') + '</blockquote>' : '<div class="oq">No saved quotes yet</div>')
+      + '<div class="obb" id="ob-bud"></div>';
+  }
   $('ob-close').addEventListener('click', () => $('ob').close());
   // the open book's second spread: about this copy on the left, saved lines and notes on the right
   function paintOb2(b) {
@@ -3578,7 +3585,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const fmts = [b.physical && 'Physical copy', b.digital && 'Ebook', b.audio && 'Audiobook'].filter(Boolean).join(', ');
     const on = Array.isArray(b.readOn) && b.readOn.length ? ' (on ' + b.readOn.map(esc).join(', ') + ')' : '';
     const pages = +b.pages > 0 ? (+b.pages) + ' pages' + (b.status === 'reading' && +b.page > 0 ? ', on page ' + (+b.page) : '') : '';
-    $('ob-b2').innerHTML = '<h4>About this copy</h4>'
+    $('ob-b2').innerHTML = progHtml(b) + '<h4>About this copy</h4>'
       + row('Format', fmts ? esc(fmts) + on : '')
       + row('Series', b.collection ? esc(b.collection) + (b.seriesNo ? ' #' + esc(String(b.seriesNo)) : '') : '')
       + row('Length', esc(pages))
@@ -5616,7 +5623,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 19, 9:07 AM';
+  const APP_BUILD = 'Dec 20, 10:09 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
@@ -5996,6 +6003,46 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('kh-add').addEventListener('click', () => { if (!khFound) return; const ch = []; khFound.forEach((a, id) => { const b = find(id); if (!b) return; b.quotes = (b.quotes || []).concat(a.map(x => ({t: x.t, p: x.p || 0, src: 'kindle'}))); ch.push(b); }); const n = [...khFound.values()].reduce((t, a) => t + a.length, 0); khFound = null; save(ch); $('kh-dlg').close(); if (typeof renderJournal === 'function') renderJournal(); toast(n + ' Kindle highlight' + (n === 1 ? '' : 's') + ' added ✍️'); });
   $('kh-close').addEventListener('click', () => $('kh-dlg').close());
   document.addEventListener('click', e => { if (e.target.closest('#kh-open')) $('kh-file').click(); });
+
+  // ---- update progress from the open book: a page number for print, a percentage for ebooks ----
+  const progMode = b => b.progMode === 'pct' || b.progMode === 'page' ? b.progMode : (b.digital && !b.physical ? 'pct' : 'page');
+  function progHtml(b) {
+    if (b.status !== 'reading' && b.status !== 'tbr') return '';
+    const m = progMode(b), P = +b.pages || 0, pg = +b.page || 0, pct = P > 0 ? Math.min(100, Math.round(pg / P * 100)) : 0;
+    const now = b.status === 'tbr' ? 'Started it? Log where you are.' : P > 0 && pg > 0 ? 'Page ' + pg + ' of ' + P + ' · ' + pct + '%' : pg > 0 ? 'Page ' + pg : 'No progress saved yet';
+    return '<div class="obprog"><h4>My progress</h4><small>' + esc(now) + '</small>' + (b.status === 'reading' && P > 0 && pg > 0 ? '<div class="gbar"><i style="width:' + pct + '%"></i></div>' : '')
+      + '<div class="pgm" role="group" aria-label="Track by"><button type="button" data-pgm="page" class="' + (m === 'page' ? 'on' : '') + '">Page</button><button type="button" data-pgm="pct" class="' + (m === 'pct' ? 'on' : '') + '">%</button></div>'
+      + '<div class="pgr">' + (m === 'page'
+        ? '<input type="number" id="pg-in" min="0" inputmode="numeric" placeholder="Page" value="' + (pg || '') + '" aria-label="Page I’m on"><small>' + (P > 0 ? 'of ' + P : 'page') + '</small>'
+        : '<input type="number" id="pg-in" min="0" max="100" inputmode="decimal" placeholder="%" value="' + (pct || '') + '" aria-label="Percent read"><small>%</small>')
+      + (P > 0 ? '' : (m === 'pct' ? '<input type="number" id="pg-total" min="1" inputmode="numeric" placeholder="Pages" aria-label="Total pages in the book"><small>pages in book</small>' : ''))
+      + '<button type="button" class="pgok" id="pg-save">Update</button></div></div>';
+  }
+  function progSave() {
+    const b = obBook && find(obBook.id); if (!b) return;
+    const m = progMode(b), v = parseFloat(($('pg-in') || {}).value), tot = Math.round(parseFloat(($('pg-total') || {}).value) || 0);
+    if (isNaN(v) || v < 0) { toast(m === 'pct' ? 'Type the percent you’re at.' : 'Type the page you’re on.'); return; }
+    if (tot > 0 && !(+b.pages > 0)) b.pages = tot;
+    const P = +b.pages || 0;
+    if (m === 'pct' && !P) { toast('Add how many pages the book has, so the percent can count toward your pages.'); return; }
+    const page = m === 'pct' ? Math.round(Math.min(100, v) / 100 * P) : Math.round(P ? Math.min(v, P) : v);
+    const prev = +b.page || 0;
+    b.page = page;
+    if (b.status === 'tbr' && page > 0) { b.status = 'reading'; delete b.tbrOrder; }
+    if (P > 0 && page >= P) {
+      logDay(); if (typeof petTreat === 'function') { petTreat(3, 'finishing a book'); petReact(b, 'finish'); }
+      b.status = 'read'; b.finishedOn = today(); b.page = P; save([b]); obBook = b; paintOb1(b); paintObBud(b); paintOb2(b);
+      $('ob-card').hidden = false; $('ob-reread').hidden = false; try { celebrate(b); } catch (er) {} return;
+    }
+    if (page > prev) { logDay(); if (typeof petTreat === 'function') { petTreat(1, 'reading'); petReact(b, 'page'); } }
+    save([b]); obBook = b; paintOb1(b); paintObBud(b); paintOb2(b);
+    if (page <= prev || typeof petTreat !== 'function') toast(P ? 'Saved: page ' + page + ' of ' + P + ' (' + Math.round(page / P * 100) + '%)' : 'Saved: page ' + page);
+  }
+  $('ob').addEventListener('click', e => {
+    const mb = e.target.closest('[data-pgm]'); if (mb && obBook) { const b = find(obBook.id); if (!b) return; b.progMode = mb.getAttribute('data-pgm'); persist([b]); obBook = b; paintOb2(b); return; }
+    if (e.target.closest('#pg-save')) progSave();
+  });
+  $('ob').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && (e.target.id === 'pg-in' || e.target.id === 'pg-total')) { e.preventDefault(); progSave(); } });
 
   // ---- book soundtrack, rereads and mood board ----
   function cleanLink(v) { const m = String(v || '').match(/https:\/\/[^\s<>"']+/i); if (!m) return ''; try { const u = new URL(m[0]); return u.protocol === 'https:' ? u.href : ''; } catch (e) { return ''; } }
