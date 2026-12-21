@@ -441,6 +441,8 @@ nav .new svg{width:30px;height:30px;padding:12px;box-sizing:content-box;backgrou
 .petw.sleep .eyeo{display:none}.petw.sleep .eyec{display:block}
 .pxpet .pxm{overflow:hidden!important;width:72px!important;height:72px!important;filter:none!important;animation:none!important;transform:none!important;display:none}
 .pxpet .pxm-idle{display:inline}
+.pxpet .pxs{image-rendering:pixelated;image-rendering:crisp-edges;animation:pxstrip 1s steps(8) infinite;transform:translateX(0)}
+@keyframes pxstrip{from{transform:translateX(0)}to{transform:translateX(-576px)}}
 .petw:is(.walk,.run,.play,.sleep) .pxpet .pxm-idle{display:none}
 .petw.walk:not(.run):not(.play):not(.sleep) .pxpet .pxm-walk,.petw.run:not(.play):not(.sleep) .pxpet .pxm-run,.petw.play:not(.sleep) .pxpet .pxm-play,.petw.sleep .pxpet .pxm-sleep{display:inline}
 .petw.walk .pxpet,.petw.sleep .pxpet{animation:none}
@@ -4612,11 +4614,11 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     bandana: ['Bandana', 'neck', 3, '<path d="M35 26 Q43 30 51 26 L44 35 Z" fill="#f4a261"/><circle cx="41" cy="28.5" r=".8" fill="#fff"/><circle cx="45" cy="29.5" r=".8" fill="#fff"/><circle cx="43.5" cy="32" r=".8" fill="#fff"/>'],
     bell: ['Bell collar', 'neck', 4, '<path d="M35 26 Q43 31 51 26" stroke="#e63946" stroke-width="2.4" fill="none"/><circle cx="43" cy="31" r="2.6" fill="#f5c542" stroke="#c9971c" stroke-width=".6"/>']
   };
-  // pixel art pets: each move is an 8-frame strip, played inside a small SVG so it also works inside the reading room picture
+  // pixel art pets: each move is an 8-frame strip slid one frame at a time by a CSS animation (it restarts whenever a move is shown), inside a small SVG so it also works inside the reading room picture
   const PX_PETS = {cat: {base: 'art/pets/cat/cat-', moves: {idle: 1.1, sleep: 2.4, play: 0.8, walk: 0.75, run: 0.48}}};
   function pxPetSvg(t) {
-    const P = PX_PETS[t], vals = Array.from({length: 8}, (_, i) => (-72 * i) + ' 0').join(';');
-    return '<svg class="pxpet" viewBox="-6 0 84 72" aria-hidden="true">' + Object.keys(P.moves).map(m => '<svg class="pxm pxm-' + m + '" x="0" y="0" width="72" height="72" viewBox="0 0 72 72" overflow="hidden"><image href="' + P.base + m + '.png" x="0" y="0" width="576" height="72" preserveAspectRatio="none" style="image-rendering:pixelated;image-rendering:crisp-edges"><animateTransform attributeName="transform" type="translate" calcMode="discrete" values="' + vals + '" dur="' + P.moves[m] + 's" repeatCount="indefinite"/></image></svg>').join('') + '</svg>';
+    const P = PX_PETS[t];
+    return '<svg class="pxpet" viewBox="-6 0 84 72" aria-hidden="true">' + Object.keys(P.moves).map(m => '<svg class="pxm pxm-' + m + '" x="0" y="0" width="72" height="72" viewBox="0 0 72 72" overflow="hidden"><image class="pxs" href="' + P.base + m + '.png" x="0" y="0" width="576" height="72" preserveAspectRatio="none" style="animation-duration:' + P.moves[m] + 's"/></svg>').join('') + '</svg>';
   }
   function petSvg(t, wear) {
     if (PX_PETS[t]) return pxPetSvg(t);
@@ -5638,7 +5640,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 21, 5:42 PM';
+  const APP_BUILD = 'Dec 21, 5:45 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
