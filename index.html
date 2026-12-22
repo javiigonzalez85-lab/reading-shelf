@@ -932,6 +932,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 /* weather by the window */
 #wx{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;opacity:0;transition:opacity 1.5s}
 :root.wx-on #wx{opacity:1}
+:root.nofall #season-fx,:root.nofall #wx i{display:none!important}
 :root.wx-on:is([data-wx="rain"],[data-wx="snow"],[data-wx="storm"],[data-wx="fog"]) #season-fx{display:none}
 /* every scenery theme follows the real weather */
 .wveil,.wsnow,.bsun{opacity:0;transition:opacity 2s}
@@ -1524,6 +1525,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     <div style="font-size:13px;color:var(--cardmuted);margin-top:6px">Season theme: colors, a garland and a little falling weather.</div>
     <div class="season-row" id="season-row"></div>
     <label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--cardink)"><input type="checkbox" id="scene-on"> Show scenery in the background, like trees and hills</label>
+    <label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--cardink)"><input type="checkbox" id="fall-on"> Show falling snow, leaves, petals and bats</label>
     <span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="b" id="deco-clear">Clear everything</button><button type="button" class="b" id="deco-reset">Back to the original look</button></span>
   </div>
 </dialog>
@@ -4293,6 +4295,10 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   const FX = {winter: ['❄', '#fff', 26, 9], spring: ['🌸', '', 14, 11], autumn: ['🍂', '', 14, 10], spooky: ['🦇', '', 7, 14], summer: null, classic: null};
   // ---- background scenery per theme ----
   let sceneOn = localStorage.getItem(KEY + '.scene') !== 'off';
+  // falling things (season snow, leaves, petals, bats and weather drops) can be switched off on their own; the rest of the decor stays
+  let fallOn = localStorage.getItem(KEY + '.fall') !== 'off';
+  const applyFall = () => document.documentElement.classList.toggle('nofall', !fallOn);
+  applyFall();
   const rnd = s => () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
   const SC = {
     pine: (x, y, s, c, snow) => { let g = '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><rect x="-5" y="-14" width="10" height="16" fill="#5b3a26"/>'; [[0, 46], [-30, 38], [-58, 30]].forEach(([yy, w], i) => { g += '<path d="M0 ' + (yy - 52) + ' L' + w + ' ' + (yy - 6) + ' L-' + w + ' ' + (yy - 6) + 'Z" fill="' + c + '"/>'; if (snow) g += '<path d="M0 ' + (yy - 52) + ' L' + (w * .45) + ' ' + (yy - 30) + ' Q0 ' + (yy - 24) + ' -' + (w * .45) + ' ' + (yy - 30) + 'Z" fill="#fff"/>'; }); return g + '</g>'; },
@@ -4374,6 +4380,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   }
   function paintSeason() { $('season-row').innerHTML = Object.keys(SEASONS).map(k => '<button type="button" data-season="' + k + '"' + (k === season ? ' class="on"' : '') + '>' + SEASONS[k] + '</button>').join(''); }
   $('scene-on').addEventListener('change', e => { sceneOn = e.target.checked; applySeason(season); });
+  $('fall-on').addEventListener('change', e => { fallOn = e.target.checked; try { localStorage.setItem(KEY + '.fall', fallOn ? 'on' : 'off'); } catch (er) {} applyFall(); });
   $('season-row').addEventListener('click', e => { const b = e.target.closest('[data-season]'); if (!b) return; season = b.getAttribute('data-season'); paintSeason(); applySeason(season); });
   applySeason(season);
 
@@ -4403,7 +4410,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   let gTimer = null; window.addEventListener('resize', () => { clearTimeout(gTimer); gTimer = setTimeout(() => applySeason(season), 200); });
   let decoSaved = null;
   let sceneSaved = null;
-  function openDeco() { sceneSaved = sceneOn; $('scene-on').checked = sceneOn; decoSaved = JSON.stringify(deco); seasonSaved = season; paintSeason(); paintDeco(); $('deco').showModal(); }
+  function openDeco() { sceneSaved = sceneOn; $('scene-on').checked = sceneOn; $('fall-on').checked = fallOn; decoSaved = JSON.stringify(deco); seasonSaved = season; paintSeason(); paintDeco(); $('deco').showModal(); }
   function cancelDeco() { if (decoSaved) { deco = JSON.parse(decoSaved); decoSaved = null; } if (sceneSaved !== null) { sceneOn = sceneSaved; sceneSaved = null; } if (seasonSaved !== null) { season = seasonSaved; seasonSaved = null; } applySeason(season); applyShelf(); $('deco').close(); }
   $('deco-btn').addEventListener('click', openDeco);
   $('deco-quick').addEventListener('click', openDeco);
@@ -4507,7 +4514,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('wipe').addEventListener('click', () => {
     if (!confirm('Erase every book, your reading goal and your decorations on this phone? This can\'t be undone. Download a backup first if you want to keep anything.')) return;
     if (!confirm('Are you sure? Your shelf will be empty.')) return;
-    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo', KEY + '.lore', KEY + '.season', KEY + '.sound', KEY + '.pet', KEY + '.badges', KEY + '.room', KEY + '.time', KEY + '.scene', KEY + '.gone', KEY + '.palette', KEY + '.maps', KEY + '.lib', KEY + '.series', KEY + '.release', KEY + '.chal', KEY + '.buddy', KEY + '.dust', KEY + '.wx', KEY + '.sync', KEY + '.owner', KEY + '.setup'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo', KEY + '.lore', KEY + '.season', KEY + '.sound', KEY + '.pet', KEY + '.badges', KEY + '.room', KEY + '.time', KEY + '.scene', KEY + '.fall', KEY + '.gone', KEY + '.palette', KEY + '.maps', KEY + '.lib', KEY + '.series', KEY + '.release', KEY + '.chal', KEY + '.buddy', KEY + '.dust', KEY + '.wx', KEY + '.sync', KEY + '.owner', KEY + '.setup'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
     location.reload();
   });
   $('export').addEventListener('click', () => {
@@ -5580,7 +5587,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('fill-covers').addEventListener('click', () => { $('set-dlg') && $('set-dlg').open && $('set-dlg').close(); repairCovers(true); });
   // ---- cloud sync (Supabase) ----
   const SB_URL = 'https://ollrtczogeroxbfcowua.supabase.co', SB_KEY = 'sb_publishable_psyq9w6tbFwKetVOZYQzcA_DQGR0n3K';
-  const SYNC_KEYS = ['', '.gone', '.palette', '.maps', '.lib', '.series', '.release', '.chal', '.buddy', '.dust', '.wx', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene', '.shelfwon'];
+  const SYNC_KEYS = ['', '.gone', '.palette', '.maps', '.lib', '.series', '.release', '.chal', '.buddy', '.dust', '.wx', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene', '.fall', '.shelfwon'];
   let sync = {};
   try { sync = JSON.parse(localStorage.getItem(KEY + '.sync')) || {}; } catch (e) {}
   const protoSet = Storage.prototype.setItem, rawSet = (k, v) => protoSet.call(localStorage, k, v);
@@ -5641,7 +5648,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 21, 6:01 PM';
+  const APP_BUILD = 'Dec 21, 7:23 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
