@@ -218,7 +218,15 @@ body.offcase .refresh-btn.deco-qbtn{right:108px}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--wall) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid rgba(127,127,127,.22);padding-bottom:env(safe-area-inset-bottom)}
 @supports not (background:color-mix(in srgb,red,blue)){nav{background:var(--wall)}}
 body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-nav .in{max-width:680px;margin:0 auto;padding:6px 4px 4px;display:grid;grid-template-columns:repeat(3,4fr) 3.4fr repeat(4,3fr);align-items:end}
+nav .in{max-width:680px;margin:0 auto;padding:6px 4px 4px;display:grid;grid-template-columns:repeat(3,1fr) .95fr repeat(2,1fr);align-items:end}
+#more-sheet{position:absolute;right:8px;bottom:calc(100% + 8px);display:flex;flex-direction:column;gap:2px;padding:6px;min-width:170px;border-radius:16px;background:var(--card);box-shadow:0 10px 30px rgba(0,0,0,.35);border:1px solid rgba(127,127,127,.2)}
+#more-sheet[hidden]{display:none}
+#more-sheet button{flex-direction:row;justify-content:flex-start;gap:12px;min-height:46px;padding:8px 12px;border-radius:10px;font-size:15px;color:var(--cardink)}
+#more-sheet button.on{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+#more-sheet button svg{width:22px;height:22px}
+nav #tab-more.on{color:var(--accent)}
+#tip{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:25;max-width:520px;margin:0 auto;display:flex;gap:10px;align-items:center;padding:12px 12px 12px 16px;border-radius:16px;background:#1d1a17;color:#fff;box-shadow:0 10px 26px rgba(0,0,0,.35);font:500 14px/1.35 Inter,system-ui,sans-serif}
+#tip[hidden]{display:none}#tip p{margin:0;flex:1}#tip button{flex:none;border:0;border-radius:999px;padding:8px 14px;background:var(--accent);color:#fff;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}
 nav button>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 nav button.run{color:var(--accent)}
 @media (max-width:420px){nav button{font-size:10px;padding:6px 0}nav button svg{width:23px;height:23px}}
@@ -554,15 +562,19 @@ nav .new svg{width:30px;height:30px;padding:12px;box-sizing:content-box;backgrou
 @media (prefers-reduced-motion:reduce){.petw{transition:opacity .35s!important}.petw.walk .leg1,.petw.walk .leg2,.petw.walk svg,.petw .tail{animation:none}}
 </style>
 <div id="season-fx" aria-hidden="true"></div><canvas id="fw" aria-hidden="true"></canvas>
+<div id="tip" hidden role="status"><p></p><button type="button" id="tip-ok">Got it</button></div>
 <nav><div class="in" id="tabs">
   <button data-tab="case" class="on" aria-label="Bookcase"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M7 7v3M10 6v4M14 15v4M17 14v5M7 16v3"/></svg><span>Bookcase</span></button>
   <button data-tab="library" aria-label="Physical and digital"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6v15H4zM10 7l5-1.5 4 13-5 1.5z"/></svg><span>Collection</span></button>
   <button data-tab="year" aria-label="My year"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 15l2.5 2.5L16 13"/></svg><span>My year</span></button>
   <button class="new" data-add="tbr" aria-label="Add book"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>
   <button type="button" id="tab-room" aria-label="Reading room"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/><path d="M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v4H3z"/><path d="M5 17v2M19 17v2"/></svg><span id="tab-room-l">Room</span></button>
+  <button type="button" id="tab-more" aria-label="More: Journal, Map and Pets" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>More</span></button>
+  <div id="more-sheet" hidden role="menu">
   <button data-tab="journal" aria-label="Journal"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h11a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2V4a1 1 0 0 1 1-1z"/><path d="M5 18a2 2 0 0 1 2-2h12M10 7h5M10 10h5"/></svg><span>Journal</span></button>
   <button data-tab="map" aria-label="Book map"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><span>Map</span></button>
   <button data-tab="pets" aria-label="Pets"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="16" rx="4.5" ry="3.6"/><circle cx="5.5" cy="10.5" r="1.9"/><circle cx="9.5" cy="6.5" r="1.9"/><circle cx="14.5" cy="6.5" r="1.9"/><circle cx="18.5" cy="10.5" r="1.9"/></svg><span>Pets</span></button>
+  </div>
 </div></nav>
 
 <style>
@@ -1044,6 +1056,10 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .obprog .pgm{display:inline-flex;border:1px solid #cdbf9f;border-radius:999px;overflow:hidden;align-self:flex-start}.obprog .pgm button{border:0;background:#fffaf0;color:#3a2e22;font:600 12px Inter,system-ui,sans-serif;padding:5px 12px;cursor:pointer}.obprog .pgm button.on{background:#3a2e22;color:#fff}
 .obprog .pgr{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.obprog input{width:78px;font:600 16px Inter,system-ui,sans-serif;padding:7px 8px;border:1px solid #cdbf9f;border-radius:8px;background:#fffaf0;color:#2c2118}.obprog .pgr small{color:#6b5a45}
 .obprog .pgok{font:700 13px Inter,system-ui,sans-serif;border:0;border-radius:999px;padding:8px 14px;background:#b8475d;color:#fff;cursor:pointer;margin-left:auto}
+.qprow{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid rgba(127,127,127,.2)}.qprow:first-child{border-top:0}.qprow b{font-size:15px}.qprow small{color:var(--cardmuted)}
+.qprow .pgm{display:inline-flex;border:1px solid rgba(127,127,127,.35);border-radius:999px;overflow:hidden;align-self:flex-start}.qprow .pgm button{border:0;background:transparent;color:var(--cardink);font:600 12px Inter,system-ui,sans-serif;padding:5px 12px;cursor:pointer}.qprow .pgm button.on{background:var(--accent);color:#fff}
+.qprow .pgr{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.qprow input{width:84px;font:600 16px Inter,system-ui,sans-serif;padding:7px 8px;border:1px solid rgba(127,127,127,.35);border-radius:8px;background:var(--field,transparent);color:var(--cardink)}
+.qprow .pgok{font:700 13px Inter,system-ui,sans-serif;border:0;border-radius:999px;padding:8px 14px;background:var(--accent);color:#fff;cursor:pointer;margin-left:auto}
 .obmh{display:flex;align-items:center;justify-content:space-between;gap:8px}.obme{font:600 11px Inter,system-ui,sans-serif;border:0;background:none;color:#8a6b3f;cursor:pointer;padding:2px 4px}
 .obmood{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.obmood .mp{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden;background:#e9dfcb;box-shadow:0 1px 3px rgba(0,0,0,.18)}.obmood .mp img{width:100%;height:100%;object-fit:cover;display:block}
 .obmood .mx,.obcols .mx{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:13px;line-height:20px;padding:0;cursor:pointer}
@@ -1410,6 +1426,10 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   <div class="dacts"><button type="button" class="b" id="snd-stop">Stop music</button><button type="button" class="b" id="snd-out" style="margin-left:auto">Open in the app</button></div>
 </div></dialog>
 <button type="button" id="snd-pill" hidden aria-label="Soundtrack playing. Tap to show the player">🎶 <span id="snd-pill-t"></span></button>
+<dialog id="qp-dlg" aria-label="Update progress"><div class="lib-in">
+  <div class="dacts"><h2 style="margin:0">Update progress</h2><button type="button" class="b" id="qp-close" style="margin-left:auto">Done</button></div>
+  <div id="qp-list"></div>
+</div></dialog>
 <dialog id="rr-dlg" aria-label="Log a reread"><div class="lib-in">
   <h2 style="margin:0">Log a reread</h2>
   <p class="hint" id="rr-what" style="margin:0"></p>
@@ -2685,7 +2705,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       const src = coverSrc(coverOf(cur));
       const pct = cur.pages > 0 && cur.page > 0 ? Math.min(100, Math.round(cur.page / cur.pages * 100)) : -1;
       $('now-body').innerHTML = '<div class="nb"><button type="button" class="ncov" data-now="' + esc(cur.id) + '" aria-label="Open ' + esc(cur.title) + '">' + (src ? '<img src="' + esc(src) + '" alt="">' : '<span>' + esc(cur.title) + '</span>') + '</button><div style="flex:1"><div class="nlab">Currently reading</div><div class="nt">' + esc(cur.title) + '</div><div class="na">' + esc(cur.author || '') + '</div>'
-        + (pct >= 0 ? '<div class="np">Page ' + cur.page + ' of ' + cur.pages + ' · ' + pct + '%<div class="gbar"><i style="width:' + pct + '%"></i></div></div>' : '<button type="button" class="nlink" data-now="' + esc(cur.id) + '">Update my page</button>')
+        + (pct >= 0 ? '<div class="np">Page ' + cur.page + ' of ' + cur.pages + ' · ' + pct + '%<div class="gbar"><i style="width:' + pct + '%"></i></div></div>' : '') + '<button type="button" class="nlink" data-qp="1">📖 Update progress</button>'
         + (bookTime(cur).s >= 60 ? '<div class="nmore">⏱️ ' + fmtMin(bookTime(cur).s) + ' read so far</div>' : '')
         + (reading.length > 1 ? '<div class="nmore">Also reading: ' + reading.slice(1, 3).map(b => esc(b.title)).join(', ') + (reading.length > 3 ? ' and ' + (reading.length - 3) + ' more' : '') + '</div>' : '')
         + '</div></div>';
@@ -4490,11 +4510,37 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   const tabBtns = document.querySelectorAll('#tabs button[data-tab]');
   function showTab(name) {
     tabBtns.forEach(t => t.classList.toggle('on', t.getAttribute('data-tab') === name));
+    $('tab-more').classList.toggle('on', ['journal', 'map', 'pets'].indexOf(name) >= 0); moreOpen(false);
+    setTimeout(() => tipFor(name), 600);
     document.querySelectorAll('.view').forEach(v => { v.style.display = v.id === 'v-' + name ? '' : 'none'; });
     document.body.classList.toggle('offcase', name !== 'case');
     window.scrollTo(0, 0);
   }
   tabBtns.forEach(t => t.addEventListener('click', () => showTab(t.getAttribute('data-tab'))));
+  // ---- More: the tabs used less often live in a small menu above the bar ----
+  function moreOpen(on) { const m = $('more-sheet'); if (!m) return; m.hidden = !on; $('tab-more').setAttribute('aria-expanded', on ? 'true' : 'false'); }
+  $('tab-more').addEventListener('click', e => { e.stopPropagation(); moreOpen($('more-sheet').hidden); });
+  document.addEventListener('click', e => { if (!$('more-sheet').hidden && !e.target.closest('#more-sheet') && !e.target.closest('#tab-more')) moreOpen(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') moreOpen(false); });
+  // ---- a short tip the first time each tab opens ----
+  const TIPS = {
+    case: 'This is your bookcase. Tap any book to open it, and turn its page for progress, notes and a mood board. Tap 🎨 to decorate.',
+    library: 'Your collection: every physical, ebook and audiobook copy you own, with search and filters.',
+    year: 'Your year: goal, reading streak, bingo card, reading time and your Wrapped.',
+    journal: 'Your journal: favorite quotes, characters and plot notes, wishlist, pre-orders and badges.',
+    map: 'Your book map: see where the stories you read are set.',
+    pets: 'Your reading buddy lives here. Reading earns treats to feed it and buy outfits. Tap the ball to play.'
+  };
+  let tipsSeen = null;
+  function tipFor(name) {
+    if (!TIPS[name]) return;
+    if (tipsSeen === null) { try { tipsSeen = JSON.parse(localStorage.getItem(KEY + '.tips')) || []; } catch (e) { tipsSeen = []; } if (!Array.isArray(tipsSeen)) tipsSeen = []; }
+    if (tipsSeen.indexOf(name) >= 0) return;
+    if (document.querySelector('dialog[open]') || (typeof isNewHere === 'function' && isNewHere())) { setTimeout(() => { const on = document.querySelector('#tabs [data-tab].on'); if (on && on.getAttribute('data-tab') === name) tipFor(name); }, 4000); return; }
+    const t = $('tip'); t.querySelector('p').textContent = TIPS[name]; t.setAttribute('data-tip', name); t.hidden = false;
+  }
+  function tipDone() { const t = $('tip'), n = t.getAttribute('data-tip'); t.hidden = true; if (!n) return; if (tipsSeen && tipsSeen.indexOf(n) < 0) tipsSeen.push(n); try { localStorage.setItem(KEY + '.tips', JSON.stringify(tipsSeen || [n])); } catch (e) {} }
+  $('tip-ok').addEventListener('click', tipDone);
   window.uiReload = () => {
     try { const on = document.querySelector('[data-tab].on'); sessionStorage.setItem('readingShelf.ui', JSON.stringify({tab: on ? on.getAttribute('data-tab') : 'case', q: $('lib-search').value, y: scrollY})); } catch (e) {}
     location.reload();
@@ -5648,7 +5694,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 21, 7:23 PM';
+  const APP_BUILD = 'Dec 21, 7:30 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
@@ -6043,26 +6089,56 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       + (P > 0 ? '' : (m === 'pct' ? '<input type="number" id="pg-total" min="1" inputmode="numeric" placeholder="Pages" aria-label="Total pages in the book"><small>pages in book</small>' : ''))
       + '<button type="button" class="pgok" id="pg-save">Update</button></div></div>';
   }
-  function progSave() {
-    const b = obBook && find(obBook.id); if (!b) return;
-    const m = progMode(b), v = parseFloat(($('pg-in') || {}).value), tot = Math.round(parseFloat(($('pg-total') || {}).value) || 0);
-    if (isNaN(v) || v < 0) { toast(m === 'pct' ? 'Type the percent you’re at.' : 'Type the page you’re on.'); return; }
+  // set a book's progress from a page or a percent; returns '' when saved, or a short reason when it couldn't be
+  function applyProgress(b, m, v, tot) {
+    if (isNaN(v) || v < 0) return m === 'pct' ? 'Type the percent you’re at.' : 'Type the page you’re on.';
     if (tot > 0 && !(+b.pages > 0)) b.pages = tot;
     const P = +b.pages || 0;
-    if (m === 'pct' && !P) { toast('Add how many pages the book has, so the percent can count toward your pages.'); return; }
+    if (m === 'pct' && !P) return 'Add how many pages the book has, so the percent can count toward your pages.';
     const page = m === 'pct' ? Math.round(Math.min(100, v) / 100 * P) : Math.round(P ? Math.min(v, P) : v);
     const prev = +b.page || 0;
     b.page = page;
     if (b.status === 'tbr' && page > 0) { b.status = 'reading'; delete b.tbrOrder; }
     if (P > 0 && page >= P) {
       logDay(); if (typeof petTreat === 'function') { petTreat(3, 'finishing a book'); petReact(b, 'finish'); }
-      b.status = 'read'; b.finishedOn = today(); b.page = P; save([b]); obBook = b; paintOb1(b); paintObBud(b); paintOb2(b);
-      $('ob-card').hidden = false; $('ob-reread').hidden = false; try { celebrate(b); } catch (er) {} return;
+      b.status = 'read'; b.finishedOn = today(); b.page = P; save([b]); try { celebrate(b); } catch (er) {} return '';
     }
     if (page > prev) { logDay(); if (typeof petTreat === 'function') { petTreat(1, 'reading'); petReact(b, 'page'); } }
-    save([b]); obBook = b; paintOb1(b); paintObBud(b); paintOb2(b);
+    save([b]);
     if (page <= prev || typeof petTreat !== 'function') toast(P ? 'Saved: page ' + page + ' of ' + P + ' (' + Math.round(page / P * 100) + '%)' : 'Saved: page ' + page);
+    return '';
   }
+  function progSave() {
+    const b = obBook && find(obBook.id); if (!b) return;
+    const err = applyProgress(b, progMode(b), parseFloat(($('pg-in') || {}).value), Math.round(parseFloat(($('pg-total') || {}).value) || 0));
+    if (err) { toast(err); return; }
+    obBook = b; paintOb1(b); paintObBud(b); paintOb2(b);
+    if (b.status === 'read') { $('ob-card').hidden = false; $('ob-reread').hidden = false; }
+  }
+  // quick update for every book being read, from the Currently reading card
+  function qpRow(b) {
+    const m = progMode(b), P = +b.pages || 0, pg = +b.page || 0, pct = P > 0 ? Math.min(100, Math.round(pg / P * 100)) : 0;
+    return '<div class="qprow" data-qid="' + esc(b.id) + '"><b>' + esc(b.title) + '</b><small>' + (P > 0 && pg > 0 ? 'Page ' + pg + ' of ' + P + ' · ' + pct + '%' : pg > 0 ? 'Page ' + pg : 'No progress saved yet') + '</small>'
+      + '<div class="pgm" role="group" aria-label="Track by"><button type="button" data-qpm="page" class="' + (m === 'page' ? 'on' : '') + '">Page</button><button type="button" data-qpm="pct" class="' + (m === 'pct' ? 'on' : '') + '">%</button></div>'
+      + '<div class="pgr"><input type="number" class="qp-in" min="0" inputmode="' + (m === 'pct' ? 'decimal' : 'numeric') + '" placeholder="' + (m === 'pct' ? '%' : 'Page') + '" value="' + (m === 'pct' ? (pct || '') : (pg || '')) + '" aria-label="' + (m === 'pct' ? 'Percent read' : 'Page I’m on') + ' in ' + esc(b.title) + '"><small>' + (m === 'pct' ? '%' : P > 0 ? 'of ' + P : 'page') + '</small>'
+      + (m === 'pct' && !P ? '<input type="number" class="qp-tot" min="1" inputmode="numeric" placeholder="Pages" aria-label="Total pages in the book"><small>pages in book</small>' : '')
+      + '<button type="button" class="pgok" data-qps="1">Update</button></div></div>';
+  }
+  function paintQp() { const list = books.filter(b => b.status === 'reading'); $('qp-list').innerHTML = list.length ? list.map(qpRow).join('') : '<p class="hint">Nothing is marked as reading right now.</p>'; }
+  function openQp() { paintQp(); $('qp-dlg').showModal(); }
+  $('qp-close').addEventListener('click', () => $('qp-dlg').close());
+  document.addEventListener('click', e => { if (e.target.closest('[data-qp]')) openQp(); });
+  $('qp-dlg').addEventListener('click', e => {
+    const row = e.target.closest('[data-qid]'); if (!row) return; const b = find(row.getAttribute('data-qid')); if (!b) return;
+    const mb = e.target.closest('[data-qpm]'); if (mb) { b.progMode = mb.getAttribute('data-qpm'); persist([b]); row.outerHTML = qpRow(b); return; }
+    if (e.target.closest('[data-qps]')) {
+      const err = applyProgress(b, progMode(b), parseFloat(row.querySelector('.qp-in').value), Math.round(parseFloat((row.querySelector('.qp-tot') || {}).value) || 0));
+      if (err) { toast(err); return; }
+      if (b.status === 'read') { $('qp-dlg').close(); return; }
+      row.outerHTML = qpRow(b);
+    }
+  });
+  $('qp-dlg').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList && (e.target.classList.contains('qp-in') || e.target.classList.contains('qp-tot'))) { e.preventDefault(); const r = e.target.closest('[data-qid]'); const btn = r && r.querySelector('[data-qps]'); if (btn) btn.click(); } });
   $('ob').addEventListener('click', e => {
     const mb = e.target.closest('[data-pgm]'); if (mb && obBook) { const b = find(obBook.id); if (!b) return; b.progMode = mb.getAttribute('data-pgm'); persist([b]); obBook = b; paintOb2(b); return; }
     if (e.target.closest('#pg-save')) progSave();
