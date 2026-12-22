@@ -872,7 +872,7 @@ details.more[open] summary{margin-bottom:10px}
     <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap" id="pet-which"></div>
     <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="b p" id="pet-feed">Feed a treat 🍪</button><button type="button" class="b" id="pet-pat">Give pets 💕</button><button type="button" class="b" id="pet-room">Reading room 🛋️</button></div>
     <div style="font-size:12px;color:var(--cardmuted);text-align:center">You earn treats by reading: 1 for each day you read, 1 when you update your page, 3 when you finish a book, 1 for 5+ minutes in the reading room, and 5 bonus treats for every 7-day streak.</div>
-    <details class="more" open><summary>Outfit shop</summary><p class="hint" id="pet-pxnote" hidden style="margin:0 0 8px">The cat is now pixel art, so its outfits don’t show on it yet. Pixel outfits can come next.</p><div class="shop" id="pet-shop"></div></details>
+    <details class="more" open><summary>Outfit shop</summary><p class="hint" id="pet-pxnote" hidden style="margin:0 0 8px">This pet is now pixel art, so its outfits don’t show on it yet. Pixel outfits can come next.</p><div class="shop" id="pet-shop"></div></details>
     <details class="more"><summary>Change buddy</summary>
       <div style="display:flex;flex-direction:column;gap:10px">
         <label class="f">Name<input type="text" id="pet-name" maxlength="20" autocomplete="off"></label>
@@ -4615,7 +4615,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     bell: ['Bell collar', 'neck', 4, '<path d="M35 26 Q43 31 51 26" stroke="#e63946" stroke-width="2.4" fill="none"/><circle cx="43" cy="31" r="2.6" fill="#f5c542" stroke="#c9971c" stroke-width=".6"/>']
   };
   // pixel art pets: each move is an 8-frame strip slid one frame at a time by a CSS animation (it restarts whenever a move is shown), inside a small SVG so it also works inside the reading room picture
-  const PX_PETS = {cat: {base: 'art/pets/cat/cat-', moves: {idle: 1.1, sleep: 2.4, play: 0.8, walk: 0.75, run: 0.48}}};
+  const PX_PETS = {cat: {base: 'art/pets/cat/cat-', moves: {idle: 1.1, sleep: 2.4, play: 0.8, walk: 0.75, run: 0.48}},
+    dragon: {base: 'art/pets/dragon/dragon-', moves: {idle: 1.2, sleep: 2.6, play: 0.9, walk: 0.8, run: 0.5}}};
   function pxPetSvg(t) {
     const P = PX_PETS[t];
     return '<svg class="pxpet" viewBox="-6 0 84 72" aria-hidden="true">' + Object.keys(P.moves).map(m => '<svg class="pxm pxm-' + m + '" x="0" y="0" width="72" height="72" viewBox="0 0 72 72" overflow="hidden"><image class="pxs" href="' + P.base + m + '.png" x="0" y="0" width="576" height="72" preserveAspectRatio="none" style="animation-duration:' + P.moves[m] + 's"/></svg>').join('') + '</svg>';
@@ -5640,7 +5641,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 21, 5:45 PM';
+  const APP_BUILD = 'Dec 21, 6:01 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
