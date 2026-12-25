@@ -2511,6 +2511,15 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
 
   // ---- up next in a series + release dates ----
   let releases = {}; try { releases = JSON.parse(localStorage.getItem(KEY + '.release')) || {}; } catch (e) {}
+  // series taken off the Your series strip by hand (synced)
+  let serShowHidden = false;
+  const serHidden = () => { try { const v = JSON.parse(localStorage.getItem(KEY + '.serhide')); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+  const serHide = (k, on) => { const h = serHidden().filter(x => x !== k); if (on) h.push(k); try { localStorage.setItem(KEY + '.serhide', JSON.stringify(h)); } catch (e) {} if (typeof syncPushKey === 'function') try { syncPushKey('.serhide'); } catch (e) {} };
+  document.addEventListener('click', e => {
+    const h = e.target.closest('[data-ser-hide]'); if (h) { const k = h.getAttribute('data-ser-hide'); serHide(k, true); renderUpNext(); toast('Removed from Your series. Tap "show them" at the end of the strip to put it back.', 4500); return; }
+    const sh = e.target.closest('[data-ser-show]'); if (sh) { serHide(sh.getAttribute('data-ser-show'), false); renderUpNext(); return; }
+    if (e.target.closest('[data-ser-all]')) { serShowHidden = !serShowHidden; renderUpNext(); }
+  });
   const saveRel = () => { try { localStorage.setItem(KEY + '.release', JSON.stringify(releases)); } catch (e) {} };
   const relNorm = t => (t || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
   const fmtDay = d => { const x = new Date(d + 'T12:00:00'); return isNaN(x) ? d : x.toLocaleDateString(undefined, {month: 'short', day: 'numeric', year: x.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined}); };
@@ -2576,11 +2585,16 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   }, 350);
   function renderUpNext() {
     const box = $('upnext'); if (!box) return;
-    const st = seriesState().filter(x => x.next || x.caught || (x.rel && x.rel.date));
-    st.sort((a, b) => (b.next ? 1 : 0) - (a.next ? 1 : 0) || a.c.name.localeCompare(b.c.name));
-    if (!st.length) { box.hidden = true; box.innerHTML = ''; return; }
+    // only series that are still waiting on a book that isn't out yet: the next book on the shelf has a future date or is
+    // marked not out, or the series is caught up and a coming book has a future date. Series hidden by hand stay out.
+    const hid = serHidden();
+    const waiting = x => { if (x.next) return notOut(x.next); const r = x.rel && x.rel.date; return !!(x.caught && r && daysTo(r) > 0); };
+    const all = seriesState().filter(waiting), st = all.filter(x => hid.indexOf(collKey(x.c.name)) < 0 || serShowHidden), nHid = all.length - all.filter(x => hid.indexOf(collKey(x.c.name)) < 0).length;
+    st.sort((a, b) => { const d = x => (x.next && (x.next.release || (x.rel && x.rel.date))) || (x.rel && x.rel.date) || '9999'; return d(a).localeCompare(d(b)) || a.c.name.localeCompare(b.c.name); });
+    if (!st.length && !nHid) { box.hidden = true; box.innerHTML = ''; return; }
     box.hidden = false;
-    box.innerHTML = '<div class="nlab">Your series</div><div class="urow">' + st.map(x => {
+    const hideBtn = k => hid.indexOf(k) >= 0 ? '<button type="button" class="ub ux" data-ser-show="' + k + '">Put back</button>' : '<button type="button" class="ub ux" data-ser-hide="' + k + '">Remove</button>';
+    box.innerHTML = '<div class="nlab">Your series · waiting on a new book</div>' + (st.length ? '' : '<p class="hint" style="margin:4px 0">Nothing to wait for right now.</p>') + '<div class="urow">' + st.map(x => {
       const k = esc(collKey(x.c.name)), bk = x.next || x.list[x.list.length - 1], src = bk ? coverSrc(coverOf(bk)) : '';
       const cov = '<span class="uc" style="--c:' + esc(bk && bk.color || '#7d5a8c') + '">' + (src ? '<img src="' + esc(src) + '" alt="">' : '') + '</span>';
       const nm = '<b>' + esc(x.c.name) + '</b>';
@@ -2588,12 +2602,12 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       if (x.next && !notOut(x.next)) return '<div class="ucard">' + cov + nm + '<small>' + bl + ' next · out now ✓</small><button type="button" class="ub" data-start="' + esc(x.next.id) + '">Start</button><button type="button" class="ub ux" data-unrel="' + esc(x.next.id) + '">Not out yet?</button></div>';
       if (x.next) { const r = x.next.release || (x.rel && x.rel.date) || '', n = r ? daysTo(r) : null;
         return '<div class="ucard">' + cov + nm + '<small>' + bl + ' · not out yet' + (x.rel && x.rel.note ? ' · ' + esc(x.rel.note) : '') + '</small>' + (r && n > 0 ? cdHTML(r) : '')
-          + '<details class="ud"><summary>' + (r ? fmtDay(r) : 'Release date') + '</summary><button type="button" class="ub" data-rel-find="' + k + '">Look it up</button><input type="date" aria-label="Release date" data-brel-set="' + esc(x.next.id) + '" value="' + esc(r) + '"><button type="button" class="ub ux" data-unrel="' + esc(x.next.id) + '">It\'s out now</button></details></div>'; }
+          + '<details class="ud"><summary>' + (r ? fmtDay(r) : 'Release date') + '</summary><button type="button" class="ub" data-rel-find="' + k + '">Look it up</button><input type="date" aria-label="Release date" data-brel-set="' + esc(x.next.id) + '" value="' + esc(r) + '"><button type="button" class="ub ux" data-unrel="' + esc(x.next.id) + '">It\'s out now</button></details>' + hideBtn(k) + '</div>'; }
       const r = x.rel && x.rel.date, n = r ? daysTo(r) : null;
       const when = r ? (n > 0 ? 'Next book coming' : n === 0 ? 'Out today!' : 'Out now') : (x.caught ? 'Caught up' : 'Reading now');
       return '<div class="ucard">' + cov + nm + '<small>' + when + (x.rel && x.rel.note ? ' · ' + esc(x.rel.note) : '') + '</small>' + (r && n > 0 ? cdHTML(r) : '')
-        + '<details class="ud"><summary>' + (r ? fmtDay(r) : 'Next book date') + '</summary><button type="button" class="ub" data-rel-find="' + k + '">Look it up</button><input type="date" aria-label="Next book date" data-rel-set="' + k + '" value="' + esc(r || '') + '"></details></div>';
-    }).join('') + '</div>';
+        + '<details class="ud"><summary>' + (r ? fmtDay(r) : 'Next book date') + '</summary><button type="button" class="ub" data-rel-find="' + k + '">Look it up</button><input type="date" aria-label="Next book date" data-rel-set="' + k + '" value="' + esc(r || '') + '"></details>' + hideBtn(k) + '</div>';
+    }).join('') + '</div>' + (nHid ? '<button type="button" class="ub ux" data-ser-all="1">' + (serShowHidden ? 'Hide removed series' : nHid + ' removed · show them') + '</button>' : '');
     tickCd();
   }
   async function findRelease(key) {
@@ -4564,12 +4578,12 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('wipe').addEventListener('click', () => {
     if (!confirm('Erase every book, your reading goal and your decorations on this phone? This can\'t be undone. Download a backup first if you want to keep anything.')) return;
     if (!confirm('Are you sure? Your shelf will be empty.')) return;
-    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo', KEY + '.lore', KEY + '.season', KEY + '.sound', KEY + '.pet', KEY + '.badges', KEY + '.room', KEY + '.time', KEY + '.scene', KEY + '.fall', KEY + '.gone', KEY + '.palette', KEY + '.maps', KEY + '.lib', KEY + '.series', KEY + '.release', KEY + '.chal', KEY + '.buddy', KEY + '.dust', KEY + '.wx', KEY + '.sync', KEY + '.owner', KEY + '.setup'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo', KEY + '.lore', KEY + '.season', KEY + '.sound', KEY + '.pet', KEY + '.badges', KEY + '.room', KEY + '.time', KEY + '.scene', KEY + '.fall', KEY + '.gone', KEY + '.palette', KEY + '.maps', KEY + '.lib', KEY + '.series', KEY + '.release', KEY + '.serhide', KEY + '.chal', KEY + '.buddy', KEY + '.dust', KEY + '.wx', KEY + '.sync', KEY + '.owner', KEY + '.setup'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
     location.reload();
   });
   $('export').addEventListener('click', () => {
     const extras = {};
-    ['.gone', '.palette', '.maps', '.lib', '.series', '.release', '.chal', '.buddy', '.dust', '.wx', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'].forEach(k => { const v = localStorage.getItem(KEY + k); if (v != null) extras[k] = v; });
+    ['.gone', '.palette', '.maps', '.lib', '.series', '.release', '.serhide', '.chal', '.buddy', '.dust', '.wx', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'].forEach(k => { const v = localStorage.getItem(KEY + k); if (v != null) extras[k] = v; });
     const text = JSON.stringify({app: 'reading-shelf', v: 2, saved: new Date().toISOString(), books, extras}, null, 2), name = 'reading-shelf-backup-' + today() + '.json';
     const url = URL.createObjectURL(new Blob([text], {type: 'application/json'}));
     const a = document.createElement('a'); a.href = url; a.download = name;
@@ -5670,7 +5684,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('fill-covers').addEventListener('click', () => { $('set-dlg') && $('set-dlg').open && $('set-dlg').close(); repairCovers(true); });
   // ---- cloud sync (Supabase) ----
   const SB_URL = 'https://ollrtczogeroxbfcowua.supabase.co', SB_KEY = 'sb_publishable_psyq9w6tbFwKetVOZYQzcA_DQGR0n3K';
-  const SYNC_KEYS = ['', '.gone', '.palette', '.maps', '.lib', '.series', '.release', '.chal', '.buddy', '.dust', '.wx', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene', '.fall', '.shelfwon'];
+  const SYNC_KEYS = ['', '.gone', '.palette', '.maps', '.lib', '.series', '.release', '.serhide', '.chal', '.buddy', '.dust', '.wx', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene', '.fall', '.shelfwon'];
   let sync = {};
   try { sync = JSON.parse(localStorage.getItem(KEY + '.sync')) || {}; } catch (e) {}
   const protoSet = Storage.prototype.setItem, rawSet = (k, v) => protoSet.call(localStorage, k, v);
@@ -5731,7 +5745,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 25, 3:53 PM';
+  const APP_BUILD = 'Dec 25, 4:00 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
