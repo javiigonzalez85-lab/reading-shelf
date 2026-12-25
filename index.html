@@ -449,6 +449,10 @@ nav .new svg{width:30px;height:30px;padding:12px;box-sizing:content-box;backgrou
 .petw.sleep .eyeo{display:none}.petw.sleep .eyec{display:block}
 .pxpet .pxm{overflow:hidden!important;width:72px!important;height:72px!important;filter:none!important;animation:none!important;transform:none!important;display:none}
 .pxpet .pxm-idle{display:inline}
+.pxpet{overflow:visible}.pxpet .pxa{display:none}.pxpet .pxa-idle{display:inline}
+.petw:is(.walk,.run,.play,.sleep) .pxpet .pxa-idle{display:none}
+.petw.walk:not(.run):not(.play):not(.sleep) .pxpet .pxa-walk,.petw.run:not(.play):not(.sleep) .pxpet .pxa-run,.petw.play:not(.sleep) .pxpet .pxa-play,.petw.sleep .pxpet .pxa-sleep{display:inline}
+#room-scene .rpet .pxpet .pxa{display:none}#room-scene .rpet .pxpet .pxa-sleep{display:inline}
 .pxpet .pxs{image-rendering:pixelated;image-rendering:crisp-edges;animation:pxstrip 1s steps(8) infinite;transform:translateX(0)}
 @keyframes pxstrip{from{transform:translateX(0)}to{transform:translateX(-576px)}}
 .petw:is(.walk,.run,.play,.sleep) .pxpet .pxm-idle{display:none}
@@ -884,7 +888,7 @@ details.more[open] summary{margin-bottom:10px}
     <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap" id="pet-which"></div>
     <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="b p" id="pet-feed">Feed a treat 🍪</button><button type="button" class="b" id="pet-pat">Give pets 💕</button><button type="button" class="b" id="pet-room">Reading room 🛋️</button></div>
     <div style="font-size:12px;color:var(--cardmuted);text-align:center">You earn treats by reading: 1 for each day you read, 1 when you update your page, 3 when you finish a book, 1 for 5+ minutes in the reading room, and 5 bonus treats for every 7-day streak.</div>
-    <details class="more" open><summary>Outfit shop</summary><p class="hint" id="pet-pxnote" hidden style="margin:0 0 8px">This pet is now pixel art, so its outfits don’t show on it yet. Pixel outfits can come next.</p><div class="shop" id="pet-shop"></div></details>
+    <details class="more" open><summary>Outfit shop</summary><div class="shop" id="pet-shop"></div></details>
     <details class="more"><summary>Change buddy</summary>
       <div style="display:flex;flex-direction:column;gap:10px">
         <label class="f">Name<input type="text" id="pet-name" maxlength="20" autocomplete="off"></label>
@@ -4670,12 +4674,46 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   // pixel art pets: each move is an 8-frame strip slid one frame at a time by a CSS animation (it restarts whenever a move is shown), inside a small SVG so it also works inside the reading room picture
   const PX_PETS = {cat: {base: 'art/pets/cat/cat-', moves: {idle: 1.1, sleep: 2.4, play: 0.8, walk: 0.75, run: 0.48}},
     dragon: {base: 'art/pets/dragon/dragon-', moves: {idle: 1.2, sleep: 2.6, play: 0.9, walk: 0.8, run: 0.5}}};
-  function pxPetSvg(t) {
+  // outfits on pixel pets: where the head top, the eye and the neck sit in the first idle frame, how big the head is next to
+  // the drawn pets', and how far the head moves in each frame of each move (measured from the strips), so an outfit follows it
+  const PX_ANCH = {cat: {head: [54, 15], face: [61, 26], neck: [55, 37], s: 1.3, body: [13, 30, 53, 50], bodySleep: [9, 44, 47, 64], nose: [57, 31]},
+    dragon: {head: [50, 16], face: [51, 26], neck: [50, 40], s: 1.25, body: [26, 36, 56, 58], bodySleep: [8, 34, 50, 62]}};
+  const PX_BODY = {sweater: [13.5, 15.5, 43.5, 36]};
+  const PX_MOVE = {"cat":{"idle":[[0,0],[0,0],[0,1],[0,2],[0,2],[0,1],[0,0],[0,0]],"sleep":[[-2,26],[-2,26],[-2,25],[-2,25],[-2,26],[-2,27],[-2,27],[-2,26]],"play":[[0,0],[0,2],[0,2],[1,-1],[2,2],[2,3],[1,0],[0,0]],"walk":[[0,0],[0,-1],[0,-1],[0,0],[0,0],[0,-1],[0,-1],[0,0]],"run":[[0,0],[2,-1],[3,2],[3,8],[3,12],[0,10],[0,6],[1,2]]},"dragon":{"idle":[[0,0],[0,0],[-1,-2],[-1,-3],[-1,-3],[-1,-2],[0,0],[0,0]],"sleep":[[0,5],[0,3],[0,2],[-1,0],[-1,2],[0,4],[0,6],[0,5]],"play":[[0,0],[0,0],[0,-4],[-3,-3],[-1,-4],[0,-3],[0,0],[0,0]],"walk":[[0,0],[0,-3],[0,-5],[0,-2],[0,0],[0,-3],[0,-5],[0,-3]],"run":[[0,0],[0,-2],[0,-4],[0,-4],[0,-2],[0,0],[0,-4],[0,-6]]}};
+  const PX_V = {head: [45, 11], face: [46, 18.5], neck: [43, 28]};
+  (function () {
+    let css = '';
+    Object.keys(PX_MOVE).forEach(t => Object.keys(PX_MOVE[t]).forEach(m => {
+      const f = PX_MOVE[t][m];
+      css += '@keyframes pxa-' + t + '-' + m + '{' + f.map((d, i) => (i * 12.5) + '%{transform:translate(' + d[0] + 'px,' + d[1] + 'px)}').join('') + '100%{transform:translate(' + f[7][0] + 'px,' + f[7][1] + 'px)}}';
+    }));
+    const st = document.createElement('style'); st.id = 'pxacc-css'; st.textContent = css; document.head.appendChild(st);
+  })();
+  // the outfit layer for one move: items on the head, face and neck follow the head; a sweater sits on the body box
+  function pxWear(t, wear, m) {
+    const A = PX_ANCH[t], w = wear || {}; if (!A) return {follow: '', body: ''};
+    let follow = '', body = '';
+    ['head', 'face', 'neck'].forEach(slot => {
+      const k = w[slot]; if (!k || !OUTFITS[k] || OUTFITS[k][1] !== slot) return;
+      let art = OUTFITS[k][3];
+      const vb = PX_BODY[k];
+      if (vb) { const b = m === 'sleep' && A.bodySleep ? A.bodySleep : A.body, sx = (b[2] - b[0]) / (vb[2] - vb[0]), sy = (b[3] - b[1]) / (vb[3] - vb[1]); body += '<g transform="translate(' + b[0] + ' ' + b[1] + ') scale(' + sx.toFixed(3) + ' ' + sy.toFixed(3) + ') translate(' + (-vb[0]) + ' ' + (-vb[1]) + ')">' + art + '</g>'; return; }
+      const a = A[slot], v = PX_V[slot];
+      // a red nose (antlers) goes on this pet's own nose
+      if (A.nose && k === 'antlers') art = art.replace('cx="56.3" cy="21.6"', 'cx="' + (v[0] + (A.nose[0] - a[0]) / A.s).toFixed(1) + '" cy="' + (v[1] + (A.nose[1] - a[1]) / A.s).toFixed(1) + '"');
+      follow += '<g transform="translate(' + a[0] + ' ' + a[1] + ') scale(' + A.s + ') translate(' + (-v[0]) + ' ' + (-v[1]) + ')">' + art + '</g>';
+    });
+    return {follow, body};
+  }
+  function pxPetSvg(t, wear) {
     const P = PX_PETS[t];
-    return '<svg class="pxpet" viewBox="-6 0 84 72" aria-hidden="true">' + Object.keys(P.moves).map(m => '<svg class="pxm pxm-' + m + '" x="0" y="0" width="72" height="72" viewBox="0 0 72 72" overflow="hidden"><image class="pxs" href="' + P.base + m + '.png" x="0" y="0" width="576" height="72" preserveAspectRatio="none" style="animation-duration:' + P.moves[m] + 's"/></svg>').join('') + '</svg>';
+    return '<svg class="pxpet" viewBox="-6 0 84 72" aria-hidden="true">' + Object.keys(P.moves).map(m => { const on = pxWear(t, wear, m);
+      return '<svg class="pxm pxm-' + m + '" x="0" y="0" width="72" height="72" viewBox="0 0 72 72" overflow="hidden"><image class="pxs" href="' + P.base + m + '.png" x="0" y="0" width="576" height="72" preserveAspectRatio="none" style="animation-duration:' + P.moves[m] + 's"/></svg>'
+        + (on.body ? '<g class="pxa pxa-' + m + '">' + on.body + '</g>' : '')
+        + (on.follow && PX_MOVE[t] && PX_MOVE[t][m] ? '<g class="pxa pxa-' + m + '" style="animation:pxa-' + t + '-' + m + ' ' + P.moves[m] + 's step-end infinite">' + on.follow + '</g>' : ''); }).join('') + '</svg>';
   }
   function petSvg(t, wear) {
-    if (PX_PETS[t]) return pxPetSvg(t);
+    if (PX_PETS[t]) return pxPetSvg(t, wear);
     const P = PETS[t] || PETS.cat, c = P.c, d = P.d, b = P.b;
     let ears = '', tail = '', back = '', face = '';
     if (t === 'cat') { ears = '<path d="M34 12 L35 1 L42 9 Z M43 9 L50 2 L51 14 Z" fill="' + c + '"/><path d="M36.2 9.5 L36.6 4.5 L40 8.5 Z" fill="#ffb3c1"/>'; tail = '<path class="tail" d="M13 26 C3 22 3 9 9 5" stroke="' + c + '" stroke-width="5" fill="none" stroke-linecap="round"/>'; back = '<path d="M19 21 q3 -3.5 6 0 M25 21 q3 -3.5 6 0" stroke="' + d + '" stroke-width="2" fill="none"/>'; face = '<path d="M50.5 22.5 l1.2 1 1.2 -1" stroke="#c45" stroke-width="1.2" fill="none"/><path d="M53 23 l4 -1 M53 24.5 l4 1" stroke="#555" stroke-width=".7"/>'; }
@@ -4782,7 +4820,6 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     if (typeof paintPlay === 'function') paintPlay();
   }
   function paintPetDlg(msg) {
-    try { $('pet-pxnote').hidden = !PX_PETS[(pet.sel === 2 && pet.pet2 ? pet.pet2 : pet).type]; } catch (e) {}
     const c = cur();
     $('pet-title').textContent = pet.pet2 ? pet.name + ' & ' + pet.pet2.name : pet.name;
     $('pet-which').innerHTML = pet.pet2 ? [1, 2].map(i => '<button type="button" class="b' + (pet.sel === i ? ' p' : '') + '" data-pw="' + i + '">' + esc(i === 1 ? pet.name : pet.pet2.name) + '</button>').join('') : '';
@@ -5694,7 +5731,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 21, 7:33 PM';
+  const APP_BUILD = 'Dec 25, 3:53 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
