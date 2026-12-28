@@ -837,7 +837,7 @@ details.more[open] summary{margin-bottom:10px}
       <button data-f="audio">Audio</button>
       <button data-f="unread">Not read yet</button>
     </div>
-    <input type="search" id="lib-search" placeholder="Search title, author or collection">
+    <input type="search" id="lib-search" list="coll-names" placeholder="Search title, author or collection">
     <div class="case"><div class="grid" id="lib-grid"></div></div>
     <div class="wishbar"><button type="button" class="b p" id="wish-share">Share my wishlist</button><span id="wish-msg"></span></div>
   </div>
@@ -2772,8 +2772,9 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     renderFilterBar();
 
     const q = ($('lib-search').value || '').toLowerCase();
-    // All books and Read also take in books you don't own a copy of
-    const lib = (libFilter === 'allbooks' || libFilter === 'read' ? books : owned).filter(b => {
+    // All books and Read also take in books you don't own a copy of, and so does a search under All owned
+    const wide = libFilter === 'allbooks' || libFilter === 'read' || (q && libFilter === 'all');
+    const lib = (wide ? books : owned).filter(b => {
       if (libFilter === 'read' && b.status !== 'read') return false;
       if (libFilter === 'physical' && !b.physical) return false;
       if (libFilter === 'audio' && !b.audio) return false;
@@ -2782,10 +2783,15 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       return true;
     }).sort((a, b) => a.title.localeCompare(b.title));
     const phys = lib.filter(b => b.physical), aud = lib.filter(b => b.audio);
-    $('lib-grid').innerHTML = cubby('Physical copies', phys.length, phys, {empty: 'Tick Physical copy on a book', spine: () => ({readDot: true})})
+    const collCubs = cs => cs.map(c => { const ck = collKey(c.name), sl = lib.filter(b => collKey(b.collection) === ck).sort((a, b) => (+a.seriesNo || 999) - (+b.seriesNo || 999) || a.title.localeCompare(b.title)); const own = sl.filter(b => b.physical || b.audio).length; return sl.length ? cubby(c.name, own === sl.length ? sl.length + ' owned' : sl.length + ' books · ' + own + ' owned', sl, {spine: b => ({num: b.seriesNo ? String(b.seriesNo) : '', readDot: true})}) : ''; }).join('');
+    // a search that names a collection shows that collection first, with every book in it
+    const hitCols = q ? cols.filter(c => c.name.toLowerCase().indexOf(q) >= 0) : [];
+    const nown = wide ? lib.filter(b => !b.physical && !b.audio) : [];
+    $('lib-grid').innerHTML = collCubs(hitCols)
+      + cubby('Physical copies', phys.length, phys, {empty: 'Tick Physical copy on a book', spine: () => ({readDot: true})})
       + cubby('Audiobooks', aud.length, aud, {empty: 'Tick Audiobook on a book', spine: () => ({readDot: true})})
-      + ((libFilter === 'allbooks' || libFilter === 'read') ? (nown => nown.length ? cubby('No copy owned', nown.length, nown, {spine: () => ({readDot: true})}) : '')(lib.filter(b => !b.physical && !b.audio)) : '')
-      + cols.map(c => { const ck = collKey(c.name), sl = lib.filter(b => collKey(b.collection) === ck).sort((a, b) => (+a.seriesNo || 999) - (+b.seriesNo || 999) || a.title.localeCompare(b.title)); return sl.length ? cubby(c.name, sl.length + ' owned', sl, {spine: b => ({num: b.seriesNo ? String(b.seriesNo) : '', readDot: true})}) : ''; }).join('');
+      + (nown.length ? cubby('No copy owned', nown.length, nown, {spine: () => ({readDot: true})}) : '')
+      + collCubs(cols.filter(c => hitCols.indexOf(c) < 0));
     $('wish-share').hidden = !books.some(b => b.wish);
     renderUpNext();
     renderBoard();
@@ -5764,7 +5770,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 28, 5:39 PM';
+  const APP_BUILD = 'Dec 28, 5:46 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
