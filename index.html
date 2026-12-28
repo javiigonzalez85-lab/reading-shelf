@@ -829,6 +829,8 @@ details.more[open] summary{margin-bottom:10px}
     <div class="now upn" id="upnext" hidden></div>
     <div class="filters" id="lib-filters">
       <button data-f="all" class="on">All owned</button>
+      <button data-f="allbooks">All books</button>
+      <button data-f="read">Read</button>
       <button data-f="physical">Physical</button>
       <button data-f="digital">Digital</button>
       <button data-f="audio">Audio</button>
@@ -2768,7 +2770,9 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     renderFilterBar();
 
     const q = ($('lib-search').value || '').toLowerCase();
-    const lib = owned.filter(b => {
+    // All books and Read also take in books you don't own a copy of
+    const lib = (libFilter === 'allbooks' || libFilter === 'read' ? books : owned).filter(b => {
+      if (libFilter === 'read' && b.status !== 'read') return false;
       if (libFilter === 'physical' && !b.physical) return false;
       if (libFilter === 'digital' && !b.digital) return false;
       if (libFilter === 'both' && !(b.physical && b.digital)) return false;
@@ -2781,6 +2785,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     $('lib-grid').innerHTML = cubby('Physical copies', phys.length, phys, {empty: 'Tick Physical copy on a book', spine: () => ({readDot: true})})
       + cubby('Digital copies', digi.length, digi, {empty: 'Tick Digital copy on a book', spine: () => ({readDot: true})})
       + cubby('Audiobooks', aud.length, aud, {empty: 'Tick Audiobook on a book', spine: () => ({readDot: true})})
+      + ((libFilter === 'allbooks' || libFilter === 'read') ? (nown => nown.length ? cubby('No copy owned', nown.length, nown, {spine: () => ({readDot: true})}) : '')(lib.filter(b => !b.physical && !b.digital && !b.audio)) : '')
       + cols.map(c => { const ck = collKey(c.name), sl = lib.filter(b => collKey(b.collection) === ck).sort((a, b) => (+a.seriesNo || 999) - (+b.seriesNo || 999) || a.title.localeCompare(b.title)); return sl.length ? cubby(c.name, sl.length + ' owned', sl, {spine: b => ({num: b.seriesNo ? String(b.seriesNo) : '', readDot: true})}) : ''; }).join('');
     $('wish-share').hidden = !books.some(b => b.wish);
     renderUpNext();
@@ -5745,7 +5750,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 25, 4:00 PM';
+  const APP_BUILD = 'Dec 28, 5:08 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
