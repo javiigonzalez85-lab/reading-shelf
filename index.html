@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Reading Shelf">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="claude:search" content="A personal reading tracker drawn as a tall black bookcase with labeled cubbies. Books stand upright as spines, using their cover photos: reading now, TBR, read, and a cubby for each series or collection. A second view shows which books are owned as physical or digital copies. Like a home library, a bookcase or a reading journal.">
+<meta name="claude:search" content="A personal reading tracker drawn as a tall black bookcase with labeled cubbies. Books stand upright as spines, using their cover photos: reading now, TBR, read, and a cubby for each series or collection. A second view shows which books are owned as physical or audio copies. Like a home library, a bookcase or a reading journal.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--wall:#ece5da;--floor:#c9a57c;--ink:#2a2420;--muted:#776b60;--case:#1b1b1c;--case2:#262628;--inside:#121213;--board:#2c2c2e;--accent:#b8475d;--card:#ffffff;--cardink:#22201e;--cardmuted:#6f6760;--line:#e5ddd3;--field:#f7f4f0}
@@ -569,7 +569,7 @@ nav .new svg{width:30px;height:30px;padding:12px;box-sizing:content-box;backgrou
 <div id="tip" hidden role="status"><p></p><button type="button" id="tip-ok">Got it</button></div>
 <nav><div class="in" id="tabs">
   <button data-tab="case" class="on" aria-label="Bookcase"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M7 7v3M10 6v4M14 15v4M17 14v5M7 16v3"/></svg><span>Bookcase</span></button>
-  <button data-tab="library" aria-label="Physical and digital"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6v15H4zM10 7l5-1.5 4 13-5 1.5z"/></svg><span>Collection</span></button>
+  <button data-tab="library" aria-label="Collection"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6v15H4zM10 7l5-1.5 4 13-5 1.5z"/></svg><span>Collection</span></button>
   <button data-tab="year" aria-label="My year"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 15l2.5 2.5L16 13"/></svg><span>My year</span></button>
   <button class="new" data-add="tbr" aria-label="Add book"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>
   <button type="button" id="tab-room" aria-label="Reading room"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/><path d="M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v4H3z"/><path d="M5 17v2M19 17v2"/></svg><span id="tab-room-l">Room</span></button>
@@ -822,7 +822,7 @@ details.more[open] summary{margin-bottom:10px}
     <div class="garland" id="garland" aria-hidden="true"></div>
     <button type="button" id="mail" class="mail" hidden aria-label="You have mail">✉️</button>
     <div class="case main-case"><div class="lamp" aria-hidden="true"><i></i></div><div class="grid" id="grid"></div><div id="pet" class="petw" role="button" tabindex="0" aria-label="Reading buddy. Tap to feed and play."><div class="bubble"></div><div class="pbody"></div></div><div id="pet2" class="petw hide" role="button" tabindex="0" aria-label="Second reading buddy"><div class="bubble"></div><div class="pbody"></div></div></div>
-    <p class="hint">Tap a spine to see the cover, add a photo of the real spine, move it to another shelf or mark it read. A pink number is its place in the TBR, a green dot means read, and P, D or A means a physical, digital or audio copy.</p>
+    <p class="hint">Tap a spine to see the cover, add a photo of the real spine, move it to another shelf or mark it read. A pink number is its place in the TBR, a green dot means read, and P or A means a physical or audio copy.</p>
   </div>
 
   <div class="view" id="v-library">
@@ -832,9 +832,7 @@ details.more[open] summary{margin-bottom:10px}
       <button data-f="allbooks">All books</button>
       <button data-f="read">Read</button>
       <button data-f="physical">Physical</button>
-      <button data-f="digital">Digital</button>
       <button data-f="audio">Audio</button>
-      <button data-f="both">Both</button>
       <button data-f="unread">Not read yet</button>
     </div>
     <input type="search" id="lib-search" placeholder="Search title, author or collection">
@@ -1221,7 +1219,6 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       <div style="font-size:13px;color:var(--cardmuted)">I own it as</div>
       <div class="checks">
         <label><input type="checkbox" name="physical"> Physical copy</label>
-        <label><input type="checkbox" name="digital"> Digital copy</label>
         <label><input type="checkbox" name="audio"> Audiobook</label>
       </div>
       <div class="lentbox" id="lent-box" hidden>
@@ -1782,7 +1779,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const ht = 78 + (h >> 3) % 20;
     const sSrc = coverSrc(spineOf(b));
     const src = sSrc || coverSrc(coverOf(b));
-    const fmt = (b.physical ? 'P' : '') + (b.digital ? 'D' : '') + (b.audio ? 'A' : '');
+    const fmt = (b.physical ? 'P' : '') + (b.audio ? 'A' : '');
     let inner = '';
     if (sSrc) {
       const r = Math.max(0.06, Math.min(0.4, +b.spineR || 0.15));
@@ -2712,7 +2709,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const year = String(new Date().getFullYear());
     const reading = books.filter(b => b.status === 'reading');
     const read = books.filter(b => b.status === 'read').sort((a, b) => (b.finishedOn || '').localeCompare(a.finishedOn || ''));
-    const owned = books.filter(b => b.physical || b.digital || b.audio);
+    const owned = books.filter(b => b.physical || b.audio);
     const tbr = tbrList();
     const want = books.filter(b => b.status === 'want');
     const readYear = read.filter(b => (b.finishedOn || '').slice(0, 4) === year).length;
@@ -2737,7 +2734,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     $('st-year').textContent = readYear;
     { const und = read.filter(b => !/^\d{4}-\d{2}-\d{2}/.test(b.finishedOn || '')).length, sm = $('st-year').nextElementSibling; if (sm) sm.innerHTML = 'read this year' + (und ? '<br><a href="#" id="st-undated" style="color:var(--accent)">+' + und + ' need a date</a>' : ''); }
     $('st-owned').textContent = owned.length;
-    $('st-owned-l').textContent = 'owned'; $('st-owned-l').parentNode.title = 'owned · ' + owned.filter(b => b.physical).length + ' physical, ' + owned.filter(b => b.digital).length + ' digital' + (owned.some(b => b.audio) ? ', ' + owned.filter(b => b.audio).length + ' audio' : '');
+    $('st-owned-l').textContent = 'owned'; $('st-owned-l').parentNode.title = 'owned · ' + owned.filter(b => b.physical).length + ' physical' + (owned.some(b => b.audio) ? ', ' + owned.filter(b => b.audio).length + ' audio' : '');
     $('st-tbr').textContent = tbr.length;
     const g = goals[year];
     $('goalbox').innerHTML = g
@@ -2774,18 +2771,15 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const lib = (libFilter === 'allbooks' || libFilter === 'read' ? books : owned).filter(b => {
       if (libFilter === 'read' && b.status !== 'read') return false;
       if (libFilter === 'physical' && !b.physical) return false;
-      if (libFilter === 'digital' && !b.digital) return false;
-      if (libFilter === 'both' && !(b.physical && b.digital)) return false;
       if (libFilter === 'audio' && !b.audio) return false;
       if (libFilter === 'unread' && b.status === 'read') return false;
       if (q && (b.title + ' ' + (b.author || '') + ' ' + (b.collection || '')).toLowerCase().indexOf(q) < 0) return false;
       return true;
     }).sort((a, b) => a.title.localeCompare(b.title));
-    const phys = lib.filter(b => b.physical), digi = lib.filter(b => b.digital), aud = lib.filter(b => b.audio);
+    const phys = lib.filter(b => b.physical), aud = lib.filter(b => b.audio);
     $('lib-grid').innerHTML = cubby('Physical copies', phys.length, phys, {empty: 'Tick Physical copy on a book', spine: () => ({readDot: true})})
-      + cubby('Digital copies', digi.length, digi, {empty: 'Tick Digital copy on a book', spine: () => ({readDot: true})})
       + cubby('Audiobooks', aud.length, aud, {empty: 'Tick Audiobook on a book', spine: () => ({readDot: true})})
-      + ((libFilter === 'allbooks' || libFilter === 'read') ? (nown => nown.length ? cubby('No copy owned', nown.length, nown, {spine: () => ({readDot: true})}) : '')(lib.filter(b => !b.physical && !b.digital && !b.audio)) : '')
+      + ((libFilter === 'allbooks' || libFilter === 'read') ? (nown => nown.length ? cubby('No copy owned', nown.length, nown, {spine: () => ({readDot: true})}) : '')(lib.filter(b => !b.physical && !b.audio)) : '')
       + cols.map(c => { const ck = collKey(c.name), sl = lib.filter(b => collKey(b.collection) === ck).sort((a, b) => (+a.seriesNo || 999) - (+b.seriesNo || 999) || a.title.localeCompare(b.title)); return sl.length ? cubby(c.name, sl.length + ' owned', sl, {spine: b => ({num: b.seriesNo ? String(b.seriesNo) : '', readDot: true})}) : ''; }).join('');
     $('wish-share').hidden = !books.some(b => b.wish);
     renderUpNext();
@@ -3019,7 +3013,6 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     setKind(b ? (b.collection ? 'series' : (b.standalone ? 'standalone' : '')) : (preset === 'coll' ? 'series' : preset === 'standalone' ? 'standalone' : ''));
     f.physical.checked = b ? !!b.physical : false;
     f.lentTo.value = b && b.lentTo ? b.lentTo : ''; f.lentOn.value = b && b.lentOn ? b.lentOn : ''; paintLent();
-    f.digital.checked = b ? !!b.digital : false;
     f.audio.checked = b ? !!b.audio : false;
     { const ro = b && Array.isArray(b.readOn) ? b.readOn : []; f.onKindle.checked = ro.includes('Kindle'); f.onLibby.checked = ro.includes('Libby'); f.onAudible.checked = ro.includes('Audible'); }
     f.narrator.value = b ? (b.narrator || '') : '';
@@ -3261,8 +3254,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     sec('Read', books.filter(b => b.status === 'read').sort((a, b) => (+b.rating || 0) - (+a.rating || 0)));
     sec('DNF', books.filter(b => b.status === 'dnf'));
     collections().forEach(c => sec('Collection: ' + c.name, c.books.slice().sort((a, b) => (+a.seriesNo || 999) - (+b.seriesNo || 999))));
-    const owned = books.filter(b => b.physical || b.digital || b.audio);
-    if (owned.length) out.push('', 'I own ' + owned.length + ' books: ' + owned.filter(b => b.physical).length + ' physical, ' + owned.filter(b => b.digital).length + ' digital, ' + owned.filter(b => b.audio).length + ' audio.');
+    const owned = books.filter(b => b.physical || b.audio);
+    if (owned.length) out.push('', 'I own ' + owned.length + ' books: ' + owned.filter(b => b.physical).length + ' physical, ' + owned.filter(b => b.audio).length + ' audio.');
     return out.join('\n');
   }
   $('share-btn').addEventListener('click', () => { $('share-text').value = shareText(); $('share-msg').textContent = ''; $('share').showModal(); });
@@ -3436,7 +3429,6 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     b.status = f.status.value;
     b.physical = f.physical.checked;
     { const who = f.lentTo.value.trim().slice(0, 60); if (b.physical && who) { b.lentTo = who; b.lentOn = /^\d{4}-\d{2}-\d{2}$/.test(f.lentOn.value) ? f.lentOn.value : (b.lentOn || today()); } else { delete b.lentTo; delete b.lentOn; } }
-    b.digital = f.digital.checked;
     b.audio = f.audio.checked;
     { const ro = []; if (f.onKindle.checked) ro.push('Kindle'); if (f.onLibby.checked) ro.push('Libby'); if (f.onAudible.checked) ro.push('Audible'); if (ro.length) b.readOn = ro; else delete b.readOn; }
     b.narrator = f.narrator.value.trim();
@@ -3635,7 +3627,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   // the open book's second spread: about this copy on the left, saved lines and notes on the right
   function paintOb2(b) {
     const row = (k, v) => v ? '<div class="obrow"><small>' + k + '</small>' + v + '</div>' : '';
-    const fmts = [b.physical && 'Physical copy', b.digital && 'Ebook', b.audio && 'Audiobook'].filter(Boolean).join(', ');
+    const fmts = [b.physical && 'Physical copy', b.audio && 'Audiobook'].filter(Boolean).join(', ');
     const on = Array.isArray(b.readOn) && b.readOn.length ? ' (on ' + b.readOn.map(esc).join(', ') + ')' : '';
     const pages = +b.pages > 0 ? (+b.pages) + ' pages' + (b.status === 'reading' && +b.page > 0 ? ', on page ' + (+b.page) : '') : '';
     $('ob-b2').innerHTML = progHtml(b) + '<h4>About this copy</h4>'
@@ -4115,7 +4107,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const cr = [].concat(...read.map(b => (b.crushes || []).map(n => ({n, b}))));
     if (cr.length) S.push('<small>Book crush of the year 💘</small><h2>' + esc(cr[0].n) + '</h2><p>from ' + esc(cr[0].b.title) + (cr.length > 1 ? ', plus ' + (cr.length - 1) + ' more in the hall of fame.' : '') + '</p>');
     const aud = read.filter(b => b.audio).length, phys = read.filter(b => b.physical).length, dig = read.filter(b => b.digital).length;
-    S.push('<small>How you read</small><p style="font-size:22px;line-height:1.8">📖 ' + phys + ' physical<br>📱 ' + dig + ' digital' + (aud ? '<br>🎧 ' + aud + ' audiobook' + (aud === 1 ? '' : 's') : '') + '</p>');
+    S.push('<small>How you read</small><p style="font-size:22px;line-height:1.8">📖 ' + phys + ' physical' + (aud ? '<br>🎧 ' + aud + ' audiobook' + (aud === 1 ? '' : 's') : '') + '</p>');
     const rated = read.filter(b => b.rating > 0).sort((a, b) => b.rating - a.rating);
     const fives = rated.filter(b => b.rating === (rated[0] && rated[0].rating));
     if (fives.length) S.push('<small>Your favorite' + (fives.length > 1 ? 's' : '') + ' (' + fives[0].rating + '★)</small>' + (fives.length === 1 ? wrCov(fives[0]) + '<h2 style="font-size:28px;margin:4px 0">' + esc(fives[0].title) + '</h2>' : '<div class="wr-covs">' + fives.slice(0, 12).map(b => wrCov(b, '').replace('<div class="">', '<span>').replace(/<\/div>$/, '</span>')).join('') + '</div>'));
@@ -4276,7 +4268,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       + '<div><b>' + read.length + (g ? '<small style="font-size:15px;color:var(--muted)"> / ' + g + '</small>' : '') + '</b><span>books read</span></div>'
       + (pages ? '<div><b>' + pages.toLocaleString() + '</b><span>pages read</span></div>' : '')
       + (avg ? '<div><b>' + avg + '★</b><span>average rating</span></div>' : '')
-      + '<div><b>' + phys + ' · ' + dig + '</b><span>physical · digital</span></div>'
+      + '<div><b>' + phys + '</b><span>physical</span></div>'
       + (dnf.length ? '<div><b>' + dnf.length + '</b><span>did not finish</span></div>' : '')
       + '</div>';
     h += '<div class="yr-sec">Books each month</div><div class="months">' + months.map((n, i) => '<div><i style="height:' + (n / mx * 80) + '%" title="' + n + '"></i><small>' + ML[i] + '</small></div>').join('') + '</div>';
@@ -4548,7 +4540,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   // ---- a short tip the first time each tab opens ----
   const TIPS = {
     case: 'This is your bookcase. Tap any book to open it, and turn its page for progress, notes and a mood board. Tap 🎨 to decorate.',
-    library: 'Your collection: every physical, ebook and audiobook copy you own, with search and filters.',
+    library: 'Your collection: every physical and audiobook copy you own, with search and filters.',
     year: 'Your year: goal, reading streak, bingo card, reading time and your Wrapped.',
     journal: 'Your journal: favorite quotes, characters and plot notes, wishlist, pre-orders and badges.',
     map: 'Your book map: see where the stories you read are set.',
@@ -5750,7 +5742,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 28, 5:08 PM';
+  const APP_BUILD = 'Dec 28, 5:20 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
