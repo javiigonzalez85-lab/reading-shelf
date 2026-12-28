@@ -630,7 +630,7 @@ main{max-width:1000px;margin:0 auto;padding:10px 16px 0}
 .case{background:var(--case);border-radius:3px;padding:12px;box-shadow:0 18px 30px rgba(0,0,0,.28),inset 0 0 0 1px rgba(255,255,255,.04)}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 /* every shelf section runs the whole width of the case, one after another */
-#grid>.cub,#lib-grid>.cub{grid-column:1/-1}
+:root:not(.split) #grid>.cub,:root:not(.split) #lib-grid>.cub{grid-column:1/-1}
 @media (max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.case{padding:10px}}
 @media (max-width:420px){.grid{gap:8px}.case{padding:8px}}
 .cub{background:var(--inside);display:flex;flex-direction:column;box-shadow:inset 0 8px 14px rgba(0,0,0,.6);border-radius:1px}
@@ -1204,6 +1204,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       <label class="f">Books in series<input type="number" name="seriesTotal" min="1" step="1" inputmode="numeric" placeholder="e.g. 2"></label>
     </div>
     <datalist id="coll-names"></datalist>
+    <div id="up-row" hidden><label class="f">Release date <small style="color:var(--cardmuted)">(leave it empty if there isn't one yet)</small><input type="date" id="up-date"></label></div>
     <div class="row21" style="grid-template-columns:1fr 1fr">
       <label class="f">Page I'm on<input type="number" name="page" min="0" inputmode="numeric"></label>
       <label class="f">Total pages<input type="number" name="pages" min="0" inputmode="numeric" placeholder="I'll look it up"></label>
@@ -1551,6 +1552,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     <div class="season-row" id="season-row"></div>
     <label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--cardink)"><input type="checkbox" id="scene-on"> Show scenery in the background, like trees and hills</label>
     <label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--cardink)"><input type="checkbox" id="fall-on"> Show falling snow, leaves, petals and bats</label>
+    <div style="font-size:13px;color:var(--cardmuted);margin-top:6px">Bookcase layout</div>
+    <div class="checks" id="layout-row"><label><input type="radio" name="layout" value="full"> Full width, one shelf after another</label><label><input type="radio" name="layout" value="split"> Split in two, side by side</label></div>
     <span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="b" id="deco-clear">Clear everything</button><button type="button" class="b" id="deco-reset">Back to the original look</button></span>
   </div>
 </dialog>
@@ -2592,10 +2595,9 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const waiting = x => { if (x.next) return notOut(x.next); const r = x.rel && x.rel.date; return !!(x.caught && r && daysTo(r) > 0); };
     const all = seriesState().filter(waiting), st = all.filter(x => hid.indexOf(collKey(x.c.name)) < 0 || serShowHidden), nHid = all.length - all.filter(x => hid.indexOf(collKey(x.c.name)) < 0).length;
     st.sort((a, b) => { const d = x => (x.next && (x.next.release || (x.rel && x.rel.date))) || (x.rel && x.rel.date) || '9999'; return d(a).localeCompare(d(b)) || a.c.name.localeCompare(b.c.name); });
-    if (!st.length && !nHid) { box.hidden = true; box.innerHTML = ''; return; }
     box.hidden = false;
     const hideBtn = k => hid.indexOf(k) >= 0 ? '<button type="button" class="ub ux" data-ser-show="' + k + '">Put back</button>' : '<button type="button" class="ub ux" data-ser-hide="' + k + '">Remove</button>';
-    box.innerHTML = '<div class="nlab">Your series · waiting on a new book</div>' + (st.length ? '' : '<p class="hint" style="margin:4px 0">Nothing to wait for right now.</p>') + '<div class="urow">' + st.map(x => {
+    box.innerHTML = '<div class="nlab" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>Your series · waiting on a new book</span><button type="button" class="ub" data-add="upcoming">+ Add upcoming book</button></div>' + (st.length ? '' : '<p class="hint" style="margin:4px 0">Nothing to wait for right now. Add a book that isn\'t out yet and it shows here with a countdown.</p>') + '<div class="urow">' + st.map(x => {
       const k = esc(collKey(x.c.name)), bk = x.next || x.list[x.list.length - 1], src = bk ? coverSrc(coverOf(bk)) : '';
       const cov = '<span class="uc" style="--c:' + esc(bk && bk.color || '#7d5a8c') + '">' + (src ? '<img src="' + esc(src) + '" alt="">' : '') + '</span>';
       const nm = '<b>' + esc(x.c.name) + '</b>';
@@ -2607,7 +2609,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       const r = x.rel && x.rel.date, n = r ? daysTo(r) : null;
       const when = r ? (n > 0 ? 'Next book coming' : n === 0 ? 'Out today!' : 'Out now') : (x.caught ? 'Caught up' : 'Reading now');
       return '<div class="ucard">' + cov + nm + '<small>' + when + (x.rel && x.rel.note ? ' · ' + esc(x.rel.note) : '') + '</small>' + (r && n > 0 ? cdHTML(r) : '')
-        + '<details class="ud"><summary>' + (r ? fmtDay(r) : 'Next book date') + '</summary><button type="button" class="ub" data-rel-find="' + k + '">Look it up</button><input type="date" aria-label="Next book date" data-rel-set="' + k + '" value="' + esc(r || '') + '"></details>' + hideBtn(k) + '</div>';
+        + '<details class="ud"><summary>' + (r ? fmtDay(r) : 'Next book date') + '</summary><button type="button" class="ub" data-rel-find="' + k + '">Look it up</button><input type="date" aria-label="Next book date" data-rel-set="' + k + '" value="' + esc(r || '') + '"></details>' + '<button type="button" class="ub" data-add="upcoming" data-coll="' + esc(x.c.name) + '" data-up-title="' + esc(x.rel && x.rel.title || '') + '" data-up-date="' + esc(r || '') + '">Add it</button>' + hideBtn(k) + '</div>';
     }).join('') + '</div>' + (nHid ? '<button type="button" class="ub ux" data-ser-all="1">' + (serShowHidden ? 'Hide removed series' : nHid + ' removed · show them') + '</button>' : '');
     tickCd();
   }
@@ -2998,12 +3000,13 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     $('ser-row').style.display = k === 'standalone' ? 'none' : '';
   }
   $('bookform').querySelectorAll('[name="kind"]').forEach(r => r.addEventListener('change', () => { if (r.checked) setKind(r.value); }));
-  function openForm(b, preset, coll) {
+  function openForm(b, preset, coll, extra) {
     editing = b ? b.id : null;
     delArmed = false;
     $('del').textContent = 'Delete';
     const f = $('bookform');
-    $('dlg-title').textContent = b ? b.title : (preset === 'coll' && !coll ? 'Start a collection' : 'Add a book');
+    const up = !b && preset === 'upcoming';
+    $('dlg-title').textContent = b ? b.title : up ? 'Add an upcoming book' : (preset === 'coll' && !coll ? 'Start a collection' : 'Add a book');
     $('d-apps').hidden = !b; if (b) try { amazonLookup(b); } catch (e) {}
     f.title.value = b ? b.title : '';
     f.author.value = b ? (b.author || '') : '';
@@ -3012,8 +3015,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     f.seriesTotal.value = seriesTotal(f.collection.value) || '';
     f.page.value = b && b.page ? b.page : '';
     f.pages.value = b && b.pages ? b.pages : '';
-    f.status.value = b ? b.status : (preset === 'coll' || preset === 'standalone' ? 'none' : (preset || 'tbr'));
-    setKind(b ? (b.collection ? 'series' : (b.standalone ? 'standalone' : '')) : (preset === 'coll' ? 'series' : preset === 'standalone' ? 'standalone' : ''));
+    f.status.value = b ? b.status : (preset === 'coll' || preset === 'standalone' ? 'none' : up ? 'tbr' : (preset || 'tbr'));
+    setKind(b ? (b.collection ? 'series' : (b.standalone ? 'standalone' : '')) : (preset === 'coll' || (up && coll) ? 'series' : preset === 'standalone' ? 'standalone' : ''));
     f.physical.checked = b ? !!b.physical : false;
     f.lentTo.value = b && b.lentTo ? b.lentTo : ''; f.lentOn.value = b && b.lentOn ? b.lentOn : ''; paintLent();
     f.audio.checked = b ? !!b.audio : false;
@@ -3031,6 +3034,15 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     f.wish.checked = b ? !!b.wish : false;
     f.release.value = b ? (b.release || '') : '';
     f.unreleased.checked = b ? !!b.unreleased : false;
+    // started from Your series: a book that isn't out yet, with its release date up front
+    $('up-row').hidden = !up; $('up-date').value = '';
+    if (up) {
+      const x = extra || {};
+      if (x.title) f.title.value = x.title;
+      if (coll) { const nums = books.filter(o => collKey(o.collection) === collKey(coll)).map(o => +o.seriesNo || 0); const mx = Math.max(0, ...nums); if (mx) f.seriesNo.value = Math.floor(mx) + 1; }
+      f.unreleased.checked = true;
+      if (x.release) { f.release.value = x.release; $('up-date').value = x.release; f.unreleased.checked = daysUntil(x.release) > 0; }
+    }
     $('q-text').value = ''; $('q-page').value = ''; $('crush-new').value = ''; qPickColor = 0;
     $('more').open = !!(draftQuotes.length || draftCrushes.length || draftEd.length || (b && (b.wish || b.release || b.unreleased)));
     paintMore();
@@ -3051,7 +3063,9 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     paintDialogCover();
     $('dlg').showModal();
     if (preset === 'coll' && !coll) setTimeout(() => f.collection.focus(), 30);
+    if (up && !f.title.value) setTimeout(() => f.title.focus(), 30);
   }
+  $('up-date').addEventListener('input', e => { const f = $('bookform'), v = e.target.value; f.release.value = v; f.unreleased.checked = !v || daysUntil(v) > 0; });
 
   function shrink(file) {
     return new Promise((resolve, reject) => {
@@ -3515,7 +3529,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const cvb = e.target.closest('#cv-grid [data-bid]');
     if (cvb) { const b = find(cvb.getAttribute('data-bid')); $('cv').close(); if (b) openForm(b); return; }
     const add = e.target.closest('[data-add]');
-    if (add) { openForm(null, add.getAttribute('data-add'), add.getAttribute('data-coll') || ''); return; }
+    if (add) { openForm(null, add.getAttribute('data-add'), add.getAttribute('data-coll') || '', {title: add.getAttribute('data-up-title') || '', release: add.getAttribute('data-up-date') || ''}); return; }
     const bk = e.target.closest('.sp[data-id]');
     if (bk) { const b = find(bk.getAttribute('data-id')); if (b) pullOut(bk, b); }
   });
@@ -4337,6 +4351,10 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   let fallOn = localStorage.getItem(KEY + '.fall') !== 'off';
   const applyFall = () => document.documentElement.classList.toggle('nofall', !fallOn);
   applyFall();
+  // bookcase layout: full width (the default) or split in two columns, per person
+  let layoutMode = localStorage.getItem(KEY + '.layout') === 'split' ? 'split' : 'full';
+  const applyLayout = () => document.documentElement.classList.toggle('split', layoutMode === 'split');
+  applyLayout();
   const rnd = s => () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
   const SC = {
     pine: (x, y, s, c, snow) => { let g = '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><rect x="-5" y="-14" width="10" height="16" fill="#5b3a26"/>'; [[0, 46], [-30, 38], [-58, 30]].forEach(([yy, w], i) => { g += '<path d="M0 ' + (yy - 52) + ' L' + w + ' ' + (yy - 6) + ' L-' + w + ' ' + (yy - 6) + 'Z" fill="' + c + '"/>'; if (snow) g += '<path d="M0 ' + (yy - 52) + ' L' + (w * .45) + ' ' + (yy - 30) + ' Q0 ' + (yy - 24) + ' -' + (w * .45) + ' ' + (yy - 30) + 'Z" fill="#fff"/>'; }); return g + '</g>'; },
@@ -4418,6 +4436,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   }
   function paintSeason() { $('season-row').innerHTML = Object.keys(SEASONS).map(k => '<button type="button" data-season="' + k + '"' + (k === season ? ' class="on"' : '') + '>' + SEASONS[k] + '</button>').join(''); }
   $('scene-on').addEventListener('change', e => { sceneOn = e.target.checked; applySeason(season); });
+  $('layout-row').addEventListener('change', e => { if (e.target.name !== 'layout') return; layoutMode = e.target.value === 'split' ? 'split' : 'full'; try { localStorage.setItem(KEY + '.layout', layoutMode); } catch (er) {} applyLayout(); });
   $('fall-on').addEventListener('change', e => { fallOn = e.target.checked; try { localStorage.setItem(KEY + '.fall', fallOn ? 'on' : 'off'); } catch (er) {} applyFall(); });
   $('season-row').addEventListener('click', e => { const b = e.target.closest('[data-season]'); if (!b) return; season = b.getAttribute('data-season'); paintSeason(); applySeason(season); });
   applySeason(season);
@@ -4448,7 +4467,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   let gTimer = null; window.addEventListener('resize', () => { clearTimeout(gTimer); gTimer = setTimeout(() => applySeason(season), 200); });
   let decoSaved = null;
   let sceneSaved = null;
-  function openDeco() { sceneSaved = sceneOn; $('scene-on').checked = sceneOn; $('fall-on').checked = fallOn; decoSaved = JSON.stringify(deco); seasonSaved = season; paintSeason(); paintDeco(); $('deco').showModal(); }
+  function openDeco() { sceneSaved = sceneOn; $('scene-on').checked = sceneOn; $('fall-on').checked = fallOn; $('layout-row').querySelectorAll('input').forEach(i => { i.checked = i.value === layoutMode; }); decoSaved = JSON.stringify(deco); seasonSaved = season; paintSeason(); paintDeco(); $('deco').showModal(); }
   function cancelDeco() { if (decoSaved) { deco = JSON.parse(decoSaved); decoSaved = null; } if (sceneSaved !== null) { sceneOn = sceneSaved; sceneSaved = null; } if (seasonSaved !== null) { season = seasonSaved; seasonSaved = null; } applySeason(season); applyShelf(); $('deco').close(); }
   $('deco-btn').addEventListener('click', openDeco);
   $('deco-quick').addEventListener('click', openDeco);
@@ -4578,12 +4597,12 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('wipe').addEventListener('click', () => {
     if (!confirm('Erase every book, your reading goal and your decorations on this phone? This can\'t be undone. Download a backup first if you want to keep anything.')) return;
     if (!confirm('Are you sure? Your shelf will be empty.')) return;
-    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo', KEY + '.lore', KEY + '.season', KEY + '.sound', KEY + '.pet', KEY + '.badges', KEY + '.room', KEY + '.time', KEY + '.scene', KEY + '.fall', KEY + '.gone', KEY + '.palette', KEY + '.maps', KEY + '.lib', KEY + '.series', KEY + '.release', KEY + '.serhide', KEY + '.chal', KEY + '.buddy', KEY + '.dust', KEY + '.wx', KEY + '.sync', KEY + '.owner', KEY + '.setup'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    [KEY, KEY + '.goals', KEY + '.decor', KEY + '.name', KEY + '.tabs', KEY + '.days', KEY + '.bingo', KEY + '.lore', KEY + '.season', KEY + '.sound', KEY + '.pet', KEY + '.badges', KEY + '.room', KEY + '.time', KEY + '.scene', KEY + '.fall', KEY + '.gone', KEY + '.palette', KEY + '.maps', KEY + '.lib', KEY + '.series', KEY + '.release', KEY + '.serhide', KEY + '.layout', KEY + '.chal', KEY + '.buddy', KEY + '.dust', KEY + '.wx', KEY + '.sync', KEY + '.owner', KEY + '.setup'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
     location.reload();
   });
   $('export').addEventListener('click', () => {
     const extras = {};
-    ['.gone', '.palette', '.maps', '.lib', '.series', '.release', '.serhide', '.chal', '.buddy', '.dust', '.wx', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'].forEach(k => { const v = localStorage.getItem(KEY + k); if (v != null) extras[k] = v; });
+    ['.gone', '.palette', '.maps', '.lib', '.series', '.release', '.serhide', '.layout', '.chal', '.buddy', '.dust', '.wx', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene'].forEach(k => { const v = localStorage.getItem(KEY + k); if (v != null) extras[k] = v; });
     const text = JSON.stringify({app: 'reading-shelf', v: 2, saved: new Date().toISOString(), books, extras}, null, 2), name = 'reading-shelf-backup-' + today() + '.json';
     const url = URL.createObjectURL(new Blob([text], {type: 'application/json'}));
     const a = document.createElement('a'); a.href = url; a.download = name;
@@ -5684,7 +5703,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('fill-covers').addEventListener('click', () => { $('set-dlg') && $('set-dlg').open && $('set-dlg').close(); repairCovers(true); });
   // ---- cloud sync (Supabase) ----
   const SB_URL = 'https://ollrtczogeroxbfcowua.supabase.co', SB_KEY = 'sb_publishable_psyq9w6tbFwKetVOZYQzcA_DQGR0n3K';
-  const SYNC_KEYS = ['', '.gone', '.palette', '.maps', '.lib', '.series', '.release', '.serhide', '.chal', '.buddy', '.dust', '.wx', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene', '.fall', '.shelfwon'];
+  const SYNC_KEYS = ['', '.gone', '.palette', '.maps', '.lib', '.series', '.release', '.serhide', '.layout', '.chal', '.buddy', '.dust', '.wx', '.goals', '.decor', '.name', '.tabs', '.days', '.bingo', '.lore', '.season', '.sound', '.pet', '.badges', '.room', '.time', '.scene', '.fall', '.shelfwon'];
   let sync = {};
   try { sync = JSON.parse(localStorage.getItem(KEY + '.sync')) || {}; } catch (e) {}
   const protoSet = Storage.prototype.setItem, rawSet = (k, v) => protoSet.call(localStorage, k, v);
@@ -5745,14 +5764,14 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 28, 5:24 PM';
+  const APP_BUILD = 'Dec 28, 5:39 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
     b.forEach(x => { if (x && x.id && loc[x.id]) n += fillPics(x, loc[x.id]); });
     return n ? JSON.stringify(b) : null;
   }
-  function applyRemote(data) { applying = true; try { SYNC_KEYS.forEach(k => { if (typeof data[k] === 'string') rawSet(KEY + k, data[k]); }); } finally { applying = false; } }
+  function applyRemote(data) { applying = true; try { SYNC_KEYS.forEach(k => { if (typeof data[k] === 'string') rawSet(KEY + k, data[k]); }); } finally { applying = false; } try { if (typeof data['.layout'] === 'string') { layoutMode = data['.layout'] === 'split' ? 'split' : 'full'; applyLayout(); } } catch (e) {} }
   let lastAct = 0;
   ['pointerdown', 'keydown', 'input', 'scroll', 'touchstart'].forEach(ev => addEventListener(ev, () => { lastAct = Date.now(); }, {passive: true, capture: true}));
   function syncBusyUser() {
