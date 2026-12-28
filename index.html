@@ -629,6 +629,8 @@ main{max-width:1000px;margin:0 auto;padding:10px 16px 0}
 .flat i{display:block;height:9px;border-radius:1px}
 .case{background:var(--case);border-radius:3px;padding:12px;box-shadow:0 18px 30px rgba(0,0,0,.28),inset 0 0 0 1px rgba(255,255,255,.04)}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+/* every shelf section runs the whole width of the case, one after another */
+#grid>.cub{grid-column:1/-1}
 @media (max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.case{padding:10px}}
 @media (max-width:420px){.grid{gap:8px}.case{padding:8px}}
 .cub{background:var(--inside);display:flex;flex-direction:column;box-shadow:inset 0 8px 14px rgba(0,0,0,.6);border-radius:1px}
@@ -2747,12 +2749,13 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
 
     const cols = collections();
     $('coll-names').innerHTML = cols.map(c => '<option value="' + esc(c.name) + '">').join('');
-    const full = [], empty = []; const put = (list, h) => (list.length ? full : empty).push(h);
+    // fixed order down the case: Reading now, TBR, Read, collections, Standalones, DNF, then New collection
+    const full = [], tail = []; const put = (list, h) => full.push(h);
     put(reading, cubby('Reading now', reading.length || '', reading, {add: 'reading', empty: 'Nothing on the go', spine: b => ({num: b.pages > 0 && b.page > 0 ? Math.min(100, Math.round(b.page / b.pages * 100)) + '%' : ''})}));
     put(tbr, cubby('TBR', tbr.length || '', tbr, {add: 'tbr', empty: 'Add what you want to read next', spine: (b, i) => ({num: i + 1})}));
     put(read, cubby('Read', read.length ? readYear + ' this year' : '', read, {add: 'read', empty: 'Finished books go here'}));
     const dnf = books.filter(b => b.status === 'dnf');
-    put(dnf, cubby('DNF', dnf.length || '', dnf, {add: 'dnf', empty: 'Books you stopped reading'}));
+    tail.push(cubby('DNF', dnf.length || '', dnf, {add: 'dnf', empty: 'Books you stopped reading'}));
     cols.forEach(c => {
       const list = c.books.slice().sort((a, b) => (+a.seriesNo || 999) - (+b.seriesNo || 999) || a.title.localeCompare(b.title));
       const done = list.filter(b => b.status === 'read').length;
@@ -2761,7 +2764,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     });
     const solo = books.filter(b => b.standalone && !b.collection).sort((a, b) => a.title.localeCompare(b.title));
     put(solo, cubby('Standalones', solo.length ? solo.filter(b => b.status === 'read').length + ' of ' + solo.length + ' read' : '', solo, {add: 'standalone', empty: 'Books that aren\'t part of a series', spine: () => ({readDot: true})}));
-    let html = full.join('') + empty.join('');
+    let html = full.join('') + tail.join('');
     html += '<section class="cub"><div class="cl"><b class="sign"><i>New collection</i><span class="cdl" aria-hidden="true"></span></b><small></small></div><div class="rows"><button class="sp addsp" data-add="coll" aria-label="Start a new collection"><span class="bk">+</span></button><div class="decor"><span>Start a cubby for a series, like ACOTAR</span></div></div></section>';
     $('grid').innerHTML = html;
     renderFilterBar();
@@ -5742,7 +5745,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 28, 5:20 PM';
+  const APP_BUILD = 'Dec 28, 5:23 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
