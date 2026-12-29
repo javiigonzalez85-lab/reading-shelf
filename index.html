@@ -57,6 +57,8 @@ body.offcase .hero .panel::after,body.offcase .hero .hello,body.offcase .hero h1
 body.offcase .refresh-btn{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:30}
 body.offcase .refresh-btn.gear-btn{right:60px}
 body.offcase .refresh-btn.deco-qbtn{right:108px}
+/* off the Bookcase, keep the first card clear of the round buttons and the scenery at the top */
+body.offcase .view{padding-top:calc(52px + env(safe-area-inset-top))}
 @keyframes rfspin{to{transform:rotate(360deg)}}
 .hero .panel::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,#e0a526 30%,transparent),transparent 70%);pointer-events:none}
 .hero .hello{font-size:14px;color:var(--cardmuted);letter-spacing:.02em}
@@ -5835,7 +5837,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 28, 9:07 PM';
+  const APP_BUILD = 'Dec 28, 9:26 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
