@@ -2653,9 +2653,15 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const waiting = x => { if (x.next) return notOut(x.next); const r = x.rel && x.rel.date; return !!(x.caught && r && daysTo(r) > 0); };
     const all = seriesState().filter(waiting), st = all.filter(x => hid.indexOf(collKey(x.c.name)) < 0 || serShowHidden), nHid = all.length - all.filter(x => hid.indexOf(collKey(x.c.name)) < 0).length;
     st.sort((a, b) => { const d = x => (x.next && (x.next.release || (x.rel && x.rel.date))) || (x.rel && x.rel.date) || '9999'; return d(a).localeCompare(d(b)) || a.c.name.localeCompare(b.c.name); });
+    // every other book marked not out yet gets its own card too: a standalone, a series you haven't started,
+    // or a later book in a series whose card shows another book
+    const shownIds = new Set(all.filter(x => x.next).map(x => x.next.id));
+    const solo = books.filter(b => notOut(b) && b.status !== 'read' && b.status !== 'dnf' && !shownIds.has(b.id)).sort((a, b) => (a.release || '9999').localeCompare(b.release || '9999') || a.title.localeCompare(b.title));
+    const soloShow = solo.filter(b => hid.indexOf('b:' + b.id) < 0 || serShowHidden);
+    const nHidAll = nHid + solo.length - solo.filter(b => hid.indexOf('b:' + b.id) < 0).length;
     box.hidden = false;
     const hideBtn = k => hid.indexOf(k) >= 0 ? '<button type="button" class="ub ux" data-ser-show="' + k + '">Put back</button>' : '<button type="button" class="ub ux" data-ser-hide="' + k + '">Remove</button>';
-    box.innerHTML = '<div class="nlab">Your series · waiting on a new book</div>' + (st.length ? '' : '<p class="hint" style="margin:4px 0">Nothing to wait for right now. Add a book that isn\'t out yet and it shows here with a countdown.</p>') + '<div class="urow">' + st.map(x => {
+    box.innerHTML = '<div class="nlab">Waiting on a new book</div>' + (st.length || soloShow.length ? '' : '<p class="hint" style="margin:4px 0">Nothing to wait for right now. Add a book that isn\'t out yet and it shows here with a countdown.</p>') + '<div class="urow">' + st.map(x => {
       const k = esc(collKey(x.c.name)), bk = x.next || x.list[x.list.length - 1], src = bk ? coverSrc(coverOf(bk)) : '';
       const cov = '<span class="uc" style="--c:' + esc(bk && bk.color || '#7d5a8c') + '">' + (src ? '<img src="' + esc(src) + '" alt="">' : '') + '</span>';
       const nm = '<b>' + esc(x.c.name) + '</b>';
@@ -2668,7 +2674,13 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       const when = r ? (n > 0 ? 'Next book coming' : n === 0 ? 'Out today!' : 'Out now') : (x.caught ? 'Caught up' : 'Reading now');
       return '<div class="ucard">' + cov + nm + '<small>' + when + (x.rel && x.rel.note && !(r && n > 0) ? ' · ' + esc(x.rel.note) : '') + '</small>' + (r && n > 0 ? cdHTML(r) : '')
         + '<details class="ud"><summary>' + (r ? fmtDay(r) : 'Next book date') + '</summary><button type="button" class="ub" data-rel-find="' + k + '">Look it up</button><input type="date" aria-label="Next book date" data-rel-set="' + k + '" value="' + esc(r || '') + '"></details>' + '<button type="button" class="ub" data-add="upcoming" data-coll="' + esc(x.c.name) + '" data-up-title="' + esc(x.rel && x.rel.title || '') + '" data-up-date="' + esc(r || '') + '">Add it</button>' + hideBtn(k) + '</div>';
-    }).join('') + '<button type="button" class="ucard uadd" data-add="upcoming"><span class="uc">+</span><b>Add upcoming book</b><small>Not out yet? Add it with its date</small></button></div>' + (nHid ? '<button type="button" class="ub ux" data-ser-all="1">' + (serShowHidden ? 'Hide removed series' : nHid + ' removed · show them') + '</button>' : '');
+    }).join('') + soloShow.map(b => {
+      const k = esc('b:' + b.id), src = coverSrc(coverOf(b)), r = b.release || '', n = r ? daysTo(r) : null;
+      const cov = '<span class="uc" style="--c:' + esc(b.color || '#7d5a8c') + '">' + (src ? '<img src="' + esc(src) + '" alt="">' : '') + '</span>';
+      const sub = (b.collection ? esc(b.collection) + (b.seriesNo ? ' · Book ' + esc(String(b.seriesNo)) : '') + ' · ' : '') + 'not out yet';
+      return '<div class="ucard">' + cov + '<b>' + esc(b.title) + '</b><small>' + sub + '</small>' + (r && n > 0 ? cdHTML(r) : '')
+        + '<details class="ud"><summary>' + (r ? fmtDay(r) : 'Release date') + '</summary><input type="date" aria-label="Release date" data-brel-set="' + esc(b.id) + '" value="' + esc(r) + '"><button type="button" class="ub ux" data-unrel="' + esc(b.id) + '">It\'s out now</button></details>' + hideBtn(k) + '</div>';
+    }).join('') + '<button type="button" class="ucard uadd" data-add="upcoming"><span class="uc">+</span><b>Add upcoming book</b><small>Not out yet? Add it with its date</small></button></div>' + (nHidAll ? '<button type="button" class="ub ux" data-ser-all="1">' + (serShowHidden ? 'Hide removed ones' : nHidAll + ' removed · show them') + '</button>' : '');
     tickCd();
   }
   async function findRelease(key) {
@@ -5837,7 +5849,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 28, 9:26 PM';
+  const APP_BUILD = 'Dec 29, 11:09 AM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
