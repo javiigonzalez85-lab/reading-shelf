@@ -597,6 +597,8 @@ main{max-width:1000px;margin:0 auto;padding:10px 16px 0}
 #deco .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}
 #deco .dgrid button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:12px;border:2px solid var(--line);font-size:11px;text-align:center;color:var(--cardink);position:relative}
 #deco .dgrid button svg{height:46px;width:auto}
+#deco .dgrid .dgh{grid-column:1/-1;font:600 12px Inter,system-ui,sans-serif;color:var(--cardmuted);margin-top:6px}
+.decor>svg:not([width]){height:58px;width:auto;flex:none}
 #deco .dgrid button.on{border-color:#b8475d;background:rgba(184,71,93,.08)}
 #deco .dgrid button .ord{position:absolute;top:3px;right:6px;font:700 11px Inter,system-ui,sans-serif;color:#b8475d}
 #deco .crow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;font-size:14px}
@@ -774,6 +776,7 @@ details.more[open] summary{margin-bottom:10px}
 .filters{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
 .filters button{font:500 14px Inter,system-ui,sans-serif;border:1px solid rgba(0,0,0,.18);background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
 .filters button.on{background:var(--case);color:#fff;border-color:var(--case)}
+#case-search{width:100%;max-width:360px;font:16px Inter,system-ui,sans-serif;padding:10px 12px;border-radius:12px;border:1px solid rgba(0,0,0,.18);background:var(--field);color:var(--ink);margin:0 0 10px;box-sizing:border-box}
 #lib-search{width:100%;max-width:360px;font:16px Inter,system-ui,sans-serif;padding:10px 12px;border-radius:12px;border:1px solid rgba(0,0,0,.18);background:var(--field);color:var(--ink);margin-bottom:10px}
 .hint{font-size:13px;color:var(--muted);margin:10px 0 0}
 .foot{max-width:1000px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:18px 16px 50px;font-size:13px;color:var(--muted)}
@@ -818,6 +821,7 @@ details.more[open] summary{margin-bottom:10px}
 </style>
 <main>
   <div class="view" id="v-case">
+    <input type="search" id="case-search" list="coll-names" placeholder="Search your shelf: title, author or collection" autocomplete="off">
     <div class="ffbar" id="ffbar"></div>
     <div class="qwall" id="qwall"></div>
     <div class="top" id="top"></div>
@@ -1632,8 +1636,56 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     console: ['Retro console', '<svg viewBox="0 0 54 30"><rect x="2" y="10" width="50" height="18" rx="2" fill="#d8d3cb"/><rect x="2" y="22" width="50" height="6" rx="1" fill="#8e8a84"/><rect x="12" y="4" width="22" height="10" rx="1" fill="#7d5a8c"/><rect x="14" y="5" width="18" height="4" fill="#e5c07b"/><rect x="40" y="14" width="8" height="3" rx="1" fill="#b8475d"/><rect x="40" y="19" width="8" height="2" rx="1" fill="#555"/></svg>'],
     arcade: ['Mini arcade cabinet', '<svg class="rgb" viewBox="0 0 30 50"><path d="M4 2 H26 V20 L28 26 V48 H2 V26 L4 20 Z" fill="#3a2a5c"/><rect x="4" y="2" width="22" height="5" fill="#ff3b9d"/><rect x="6" y="9" width="18" height="12" rx="1" fill="#0f1a2a"/><path d="M9 17 L12 13 L15 16 L19 11" stroke="#3ddc84" stroke-width="1.5" fill="none"/><rect x="4" y="25" width="22" height="5" fill="#2b2b33"/><circle cx="10" cy="27.5" r="1.6" fill="#ff3b6b"/><circle cx="16" cy="27.5" r="1.4" fill="#2ec5ff"/><circle cx="20" cy="27.5" r="1.4" fill="#ffe14d"/></svg>'],
     d20: ['D20 dice', '<svg viewBox="0 0 34 36"><polygon points="17,2 32,11 32,26 17,34 2,26 2,11" fill="#a55cff"/><polygon points="17,9 27,25 7,25" fill="#c49bff"/><path d="M17 2 L17 9 M2 11 L7 25 M32 11 L27 25 M17 34 L7 25 M17 34 L27 25 M2 26 L7 25 M32 26 L27 25 M2 11 L17 9 L32 11" stroke="#6b3fbf" stroke-width="1" fill="none"/><path d="M14 15 C14 12 20 12 19 16 L14 21 H20" stroke="#3a1f7a" stroke-width="1.4" fill="none"/></svg>'],
-    mushroom: ['Power-up mushroom', '<svg viewBox="0 0 36 36"><path d="M2 20 C2 6 34 6 34 20 Z" fill="#e0453a"/><circle cx="11" cy="13" r="4" fill="#fff"/><circle cx="25" cy="13" r="4" fill="#fff"/><circle cx="18" cy="8" r="2.5" fill="#fff"/><path d="M8 20 H28 V30 C28 34 8 34 8 30 Z" fill="#f4e3c7"/><rect x="13" y="23" width="2.5" height="5" rx="1" fill="#2a2420"/><rect x="20.5" y="23" width="2.5" height="5" rx="1" fill="#2a2420"/></svg>']
+    mushroom: ['Power-up mushroom', '<svg viewBox="0 0 36 36"><path d="M2 20 C2 6 34 6 34 20 Z" fill="#e0453a"/><circle cx="11" cy="13" r="4" fill="#fff"/><circle cx="25" cy="13" r="4" fill="#fff"/><circle cx="18" cy="8" r="2.5" fill="#fff"/><path d="M8 20 H28 V30 C28 34 8 34 8 30 Z" fill="#f4e3c7"/><rect x="13" y="23" width="2.5" height="5" rx="1" fill="#2a2420"/><rect x="20.5" y="23" width="2.5" height="5" rx="1" fill="#2a2420"/></svg>'],
+    // painted genre figures (art/deco), placed like any other decoration
+    g_romantasy_1: ['Dragon with roses', '<svg viewBox="0 0 62.5 56"><image href="art/deco/romantasy-1.webp" width="62.5" height="56"/></svg>'],
+    g_romantasy_2: ['Fairy moon', '<svg viewBox="0 0 45.7 56"><image href="art/deco/romantasy-2.webp" width="45.7" height="56"/></svg>'],
+    g_romantasy_3: ['Golden heart mirror', '<svg viewBox="0 0 52.0 56"><image href="art/deco/romantasy-3.webp" width="52.0" height="56"/></svg>'],
+    g_fantasy_1: ['Wizard tower', '<svg viewBox="0 0 35.8 56"><image href="art/deco/fantasy-1.webp" width="35.8" height="56"/></svg>'],
+    g_fantasy_2: ['Sword in the stone', '<svg viewBox="0 0 44.8 56"><image href="art/deco/fantasy-2.webp" width="44.8" height="56"/></svg>'],
+    g_fantasy_3: ['Crystal cluster', '<svg viewBox="0 0 37.3 56"><image href="art/deco/fantasy-3.webp" width="37.3" height="56"/></svg>'],
+    g_darkfantasy_1: ['Dark castle', '<svg viewBox="0 0 44.2 56"><image href="art/deco/darkfantasy-1.webp" width="44.2" height="56"/></svg>'],
+    g_darkfantasy_2: ['Raven on a skull', '<svg viewBox="0 0 47.0 56"><image href="art/deco/darkfantasy-2.webp" width="47.0" height="56"/></svg>'],
+    g_darkfantasy_3: ['Rune stone', '<svg viewBox="0 0 48.8 56"><image href="art/deco/darkfantasy-3.webp" width="48.8" height="56"/></svg>'],
+    g_spicy_1: ['Lips and chili', '<svg viewBox="0 0 50.1 56"><image href="art/deco/spicy-1.webp" width="50.1" height="56"/></svg>'],
+    g_spicy_2: ['Lace heart', '<svg viewBox="0 0 49.8 56"><image href="art/deco/spicy-2.webp" width="49.8" height="56"/></svg>'],
+    g_spicy_3: ['Roses and quill', '<svg viewBox="0 0 48.8 56"><image href="art/deco/spicy-3.webp" width="48.8" height="56"/></svg>'],
+    g_romance_1: ['Heart and love letter', '<svg viewBox="0 0 56.3 56"><image href="art/deco/romance-1.webp" width="56.3" height="56"/></svg>'],
+    g_romance_2: ['Swans', '<svg viewBox="0 0 57.9 56"><image href="art/deco/romance-2.webp" width="57.9" height="56"/></svg>'],
+    g_romance_3: ['Rose vase', '<svg viewBox="0 0 53.5 56"><image href="art/deco/romance-3.webp" width="53.5" height="56"/></svg>'],
+    g_comedy_1: ['Laughing mask', '<svg viewBox="0 0 56.6 56"><image href="art/deco/comedy-1.webp" width="56.6" height="56"/></svg>'],
+    g_comedy_2: ['Duck in glasses', '<svg viewBox="0 0 56.6 56"><image href="art/deco/comedy-2.webp" width="56.6" height="56"/></svg>'],
+    g_comedy_3: ['Banana on a pedestal', '<svg viewBox="0 0 53.5 56"><image href="art/deco/comedy-3.webp" width="53.5" height="56"/></svg>'],
+    g_rpg_1: ['Dice tower', '<svg viewBox="0 0 39.5 56"><image href="art/deco/rpg-1.webp" width="39.5" height="56"/></svg>'],
+    g_rpg_2: ['Treasure chest', '<svg viewBox="0 0 57.9 56"><image href="art/deco/rpg-2.webp" width="57.9" height="56"/></svg>'],
+    g_rpg_3: ['Shield and swords', '<svg viewBox="0 0 45.4 56"><image href="art/deco/rpg-3.webp" width="45.4" height="56"/></svg>'],
+    g_litrpg_1: ['Status screen', '<svg viewBox="0 0 55.7 56"><image href="art/deco/litrpg-1.webp" width="55.7" height="56"/></svg>'],
+    g_litrpg_2: ['Level up badge', '<svg viewBox="0 0 50.1 56"><image href="art/deco/litrpg-2.webp" width="50.1" height="56"/></svg>'],
+    g_litrpg_3: ['Pixel controller', '<svg viewBox="0 0 39.8 56"><image href="art/deco/litrpg-3.webp" width="39.8" height="56"/></svg>'],
+    g_spacefantasy_1: ['Dragon planet', '<svg viewBox="0 0 57.2 56"><image href="art/deco/spacefantasy-1.webp" width="57.2" height="56"/></svg>'],
+    g_spacefantasy_2: ['Starship and sword', '<svg viewBox="0 0 56.0 56"><image href="art/deco/spacefantasy-2.webp" width="56.0" height="56"/></svg>'],
+    g_spacefantasy_3: ['Moon castle', '<svg viewBox="0 0 56.6 56"><image href="art/deco/spacefantasy-3.webp" width="56.6" height="56"/></svg>'],
+    g_scifi_1: ['Rocket', '<svg viewBox="0 0 52.6 56"><image href="art/deco/scifi-1.webp" width="52.6" height="56"/></svg>'],
+    g_scifi_2: ['Robot', '<svg viewBox="0 0 52.0 56"><image href="art/deco/scifi-2.webp" width="52.0" height="56"/></svg>'],
+    g_scifi_3: ['Astronaut helmet', '<svg viewBox="0 0 56.9 56"><image href="art/deco/scifi-3.webp" width="56.9" height="56"/></svg>'],
+    g_fiction_1: ['Typewriter', '<svg viewBox="0 0 57.2 56"><image href="art/deco/fiction-1.webp" width="57.2" height="56"/></svg>'],
+    g_fiction_2: ['Books and quill', '<svg viewBox="0 0 52.9 56"><image href="art/deco/fiction-2.webp" width="52.9" height="56"/></svg>'],
+    g_fiction_3: ['Lantern', '<svg viewBox="0 0 53.2 56"><image href="art/deco/fiction-3.webp" width="53.2" height="56"/></svg>'],
   };
+  // the painted figures, grouped by genre in Decorate
+  const DECOR_GROUPS = [
+    ['Romantasy', ['g_romantasy_1', 'g_romantasy_2', 'g_romantasy_3']],
+    ['Fantasy', ['g_fantasy_1', 'g_fantasy_2', 'g_fantasy_3']],
+    ['Dark fantasy', ['g_darkfantasy_1', 'g_darkfantasy_2', 'g_darkfantasy_3']],
+    ['Spicy', ['g_spicy_1', 'g_spicy_2', 'g_spicy_3']],
+    ['Romance', ['g_romance_1', 'g_romance_2', 'g_romance_3']],
+    ['Comedy', ['g_comedy_1', 'g_comedy_2', 'g_comedy_3']],
+    ['RPG', ['g_rpg_1', 'g_rpg_2', 'g_rpg_3']],
+    ['LitRPG', ['g_litrpg_1', 'g_litrpg_2', 'g_litrpg_3']],
+    ['Space fantasy', ['g_spacefantasy_1', 'g_spacefantasy_2', 'g_spacefantasy_3']],
+    ['Sci-fi', ['g_scifi_1', 'g_scifi_2', 'g_scifi_3']],
+    ['Fiction', ['g_fiction_1', 'g_fiction_2', 'g_fiction_3']],
+  ];
   const DEF_TOP = ['plant', 'books', 'clock', 'vase'];
   let deco = {top: DEF_TOP.slice(), cub: {}, ends: {}, gend: {}};
   try { const d = JSON.parse(localStorage.getItem(KEY + '.decor')); if (d && Array.isArray(d.top)) deco = {top: d.top.filter(k => DECOR[k]).slice(0, 8), cub: d.cub || {}, ends: d.ends || {}, gend: d.gend || {}}; if (d && typeof d.shelf === 'string') deco.shelf = d.shelf; } catch (e) {}
@@ -2752,28 +2804,34 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     const cols = collections();
     $('coll-names').innerHTML = cols.map(c => '<option value="' + esc(c.name) + '">').join('');
     // fixed order down the case: Reading now, TBR, Read, collections, Standalones, DNF, then New collection
-    const full = [], tail = []; const put = (list, h) => full.push(h);
-    put(reading, cubby('Reading now', reading.length || '', reading, {add: 'reading', empty: 'Nothing on the go', spine: b => ({num: b.pages > 0 && b.page > 0 ? Math.min(100, Math.round(b.page / b.pages * 100)) + '%' : ''})}));
-    put(tbr, cubby('TBR', tbr.length || '', tbr, {add: 'tbr', empty: 'Add what you want to read next', spine: (b, i) => ({num: i + 1})}));
-    put(read, cubby('Read', read.length ? readYear + ' this year' : '', read, {add: 'read', empty: 'Finished books go here'}));
-    const dnf = books.filter(b => b.status === 'dnf');
-    tail.push(cubby('DNF', dnf.length || '', dnf, {add: 'dnf', empty: 'Books you stopped reading'}));
+    // the Bookcase search keeps only matching books and the sections that have any
+    const cq = (($('case-search') || {}).value || '').trim().toLowerCase();
+    const fl = list => cq ? list.filter(b => (b.title + ' ' + (b.author || '') + ' ' + (b.collection || '')).toLowerCase().indexOf(cq) >= 0) : list;
+    const full = [], tail = []; const put = (list, h) => { if (!cq || list.length) full.push(h); };
+    const rN = fl(reading), tN = fl(tbr), rdN = fl(read);
+    put(rN, cubby('Reading now', rN.length || '', rN, {add: 'reading', empty: 'Nothing on the go', spine: b => ({num: b.pages > 0 && b.page > 0 ? Math.min(100, Math.round(b.page / b.pages * 100)) + '%' : ''})}));
+    put(tN, cubby('TBR', tN.length || '', tN, {add: 'tbr', empty: 'Add what you want to read next', spine: b => ({num: tbr.indexOf(b) + 1})}));
+    put(rdN, cubby('Read', cq ? rdN.length : read.length ? readYear + ' this year' : '', rdN, {add: 'read', empty: 'Finished books go here'}));
+    const dnf = fl(books.filter(b => b.status === 'dnf'));
+    if (!cq || dnf.length) tail.push(cubby('DNF', dnf.length || '', dnf, {add: 'dnf', empty: 'Books you stopped reading'}));
     cols.forEach(c => {
-      const list = c.books.slice().sort((a, b) => (+a.seriesNo || 999) - (+b.seriesNo || 999) || a.title.localeCompare(b.title));
+      const list = fl(c.books.slice().sort((a, b) => (+a.seriesNo || 999) - (+b.seriesNo || 999) || a.title.localeCompare(b.title)));
+      if (cq && !list.length) return;
       const done = list.filter(b => b.status === 'read').length;
       const tot = seriesTotal(c.name), cfull = tot > 0 && list.length >= tot;
       put(list, cubby(c.name, done + ' of ' + (tot > list.length ? tot : list.length) + ' read' + (cfull ? ' · complete' : ''), list, {add: cfull ? '' : 'coll', coll: c.name, spine: b => ({num: b.seriesNo ? String(b.seriesNo) : '', readDot: true})}));
     });
-    const solo = books.filter(b => b.standalone && !b.collection).sort((a, b) => a.title.localeCompare(b.title));
+    const solo = fl(books.filter(b => b.standalone && !b.collection).sort((a, b) => a.title.localeCompare(b.title)));
     put(solo, cubby('Standalones', solo.length ? solo.filter(b => b.status === 'read').length + ' of ' + solo.length + ' read' : '', solo, {add: 'standalone', empty: 'Books that aren\'t part of a series', spine: () => ({readDot: true})}));
     let html = full.join('') + tail.join('');
-    html += '<section class="cub"><div class="cl"><b class="sign"><i>New collection</i><span class="cdl" aria-hidden="true"></span></b><small></small></div><div class="rows"><button class="sp addsp" data-add="coll" aria-label="Start a new collection"><span class="bk">+</span></button><div class="decor"><span>Start a cubby for a series, like ACOTAR</span></div></div></section>';
+    if (cq && !html) html = '<p class="hint" style="grid-column:1/-1;color:#cfc6b8;margin:10px">No books match "' + esc(cq) + '".</p>';
+    if (!cq) html += '<section class="cub"><div class="cl"><b class="sign"><i>New collection</i><span class="cdl" aria-hidden="true"></span></b><small></small></div><div class="rows"><button class="sp addsp" data-add="coll" aria-label="Start a new collection"><span class="bk">+</span></button><div class="decor"><span>Start a cubby for a series, like ACOTAR</span></div></div></section>';
     $('grid').innerHTML = html;
     renderFilterBar();
 
     const q = ($('lib-search').value || '').toLowerCase();
     // All books and Read also take in books you don't own a copy of, and so does a search under All owned
-    const wide = libFilter === 'allbooks' || libFilter === 'read' || (q && libFilter === 'all');
+    const wide = libFilter === 'allbooks' || libFilter === 'read' || (q && (libFilter === 'all' || libFilter === 'unread'));
     const lib = (wide ? books : owned).filter(b => {
       if (libFilter === 'read' && b.status !== 'read') return false;
       if (libFilter === 'physical' && !b.physical) return false;
@@ -4320,9 +4378,11 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   // ---- decorating ----
   function paintDeco() {
     paintShelfPick();
-    $('deco-top').innerHTML = Object.keys(DECOR).map(k => { const n = deco.top.filter(x => x === k).length; return '<button type="button" data-dk="' + k + '"' + (n ? ' class="on"' : '') + '>' + (n ? '<span class="ord">' + (n > 1 ? '×' + n : '✓') + '</span><span class="rm" data-rm="' + k + '" role="button" aria-label="Remove one">−</span>' : '') + DECOR[k][1] + '<span>' + DECOR[k][0] + '</span></button>'; }).join('');
+    const decBtn = k => { const n = deco.top.filter(x => x === k).length; return '<button type="button" data-dk="' + k + '"' + (n ? ' class="on"' : '') + '>' + (n ? '<span class="ord">' + (n > 1 ? '×' + n : '✓') + '</span><span class="rm" data-rm="' + k + '" role="button" aria-label="Remove one">−</span>' : '') + DECOR[k][1] + '<span>' + DECOR[k][0] + '</span></button>'; };
+    $('deco-top').innerHTML = Object.keys(DECOR).filter(k => k.indexOf('g_') !== 0).map(decBtn).join('') + DECOR_GROUPS.map(g => '<div class="dgh">' + esc(g[0]) + '</div>' + g[1].map(decBtn).join('')).join('');
     const names = [...new Set(cubLists.map(c => c.name))].filter(n => n !== 'Physical copies' && n !== 'Digital copies' && n !== 'Audiobooks');
-    const opts = '<option value="">Plant if empty</option><option value="none">Nothing</option>' + Object.keys(DECOR).map(k => '<option value="' + k + '">' + DECOR[k][0] + '</option>').join('');
+    const opts = '<option value="">Plant if empty</option><option value="none">Nothing</option>' + Object.keys(DECOR).filter(k => k.indexOf('g_') !== 0).map(k => '<option value="' + k + '">' + DECOR[k][0] + '</option>').join('')
+      + DECOR_GROUPS.map(g => '<optgroup label="' + esc(g[0]) + '">' + g[1].map(k => '<option value="' + k + '">' + DECOR[k][0] + '</option>').join('') + '</optgroup>').join('');
     $('deco-cubs').innerHTML = names.map(n => '<div class="crow"><span class="cl"><span class="cprev" data-cp="' + esc(n) + '"></span><span>' + esc(n) + '</span></span><select data-cn="' + esc(n) + '">' + opts + '</select></div>').join('');
     $('deco-cubs').querySelectorAll('select').forEach(sel => { sel.value = deco.cub[sel.getAttribute('data-cn')] || ''; });
     deco.ends = deco.ends || {};
@@ -4599,6 +4659,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     render();
   });
   $('lib-search').addEventListener('input', render);
+  $('case-search').addEventListener('input', render);
 
   $('wipe').addEventListener('click', () => {
     if (!confirm('Erase every book, your reading goal and your decorations on this phone? This can\'t be undone. Download a backup first if you want to keep anything.')) return;
@@ -5770,7 +5831,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 28, 5:46 PM';
+  const APP_BUILD = 'Dec 28, 6:07 PM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
