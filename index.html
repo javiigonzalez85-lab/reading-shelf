@@ -90,6 +90,7 @@ body.offcase .view{padding-top:calc(52px + env(safe-area-inset-top))}
 .upn .uadd .uc{display:flex;align-items:center;justify-content:center;background:transparent;border:2px dashed color-mix(in srgb,var(--accent) 60%,transparent);box-shadow:none;color:var(--accent);font:600 22px Inter,system-ui,sans-serif;box-sizing:border-box}
 .upn .uadd b{color:var(--accent)}
 .upn .uadd small{text-transform:none}
+.upn .ucard .tbd{font-weight:700;color:var(--accent);letter-spacing:.02em}
 .upn .ucard .ux{font-size:10px;color:var(--cardmuted);font-weight:500}
 .upn .cd{display:flex;gap:3px;margin:3px 0 2px}
 .upn .cd span{display:flex;flex-direction:column;align-items:center;min-width:22px;padding:3px 2px 2px;border-radius:6px;background:color-mix(in srgb,var(--accent) 22%,transparent);box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--accent) 35%,transparent)}
@@ -1973,9 +1974,9 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     h += '<div class="jsec">Book crush hall of fame 💘</div>';
     h += crushes.length ? '<div class="crushes">' + crushes.map(x => '<button type="button" class="crush" data-jb="' + esc(x.b.id) + '"><b>' + esc(x.n) + '</b><small>' + esc(x.b.title) + '</small></button>').join('') + '</div>' : '<div class="jempty">Add your favorite characters to a book and they will show up here.</div>';
     const row = (b, right) => '<button type="button" class="jrow" data-jb="' + esc(b.id) + '">' + jCover(b) + '<span><b>' + esc(b.title) + '</b><small>' + esc(b.author || '') + '</small></span><span class="jd">' + right + '</span></button>';
-    const soon = books.filter(b => b.release && daysUntil(b.release) >= 0).sort((a, b) => a.release.localeCompare(b.release));
+    const soon = books.filter(b => (b.release && daysUntil(b.release) >= 0) || (!b.release && b.unreleased && b.status !== 'read')).sort((a, b) => (a.release || '9999').localeCompare(b.release || '9999'));
     h += '<div class="jsec">Coming soon and pre-orders</div>';
-    h += soon.length ? '<div class="jlist">' + soon.map(b => { const d = daysUntil(b.release); return row(b, d === 0 ? 'Out today!' : d === 1 ? 'Tomorrow' : d + ' days'); }).join('') + '</div>' : '<div class="jempty">Add a release date to a book to count down to it here.</div>';
+    h += soon.length ? '<div class="jlist">' + soon.map(b => { if (!b.release) return row(b, 'TBD'); const d = daysUntil(b.release); return row(b, d === 0 ? 'Out today!' : d === 1 ? 'Tomorrow' : d + ' days'); }).join('') + '</div>' : '<div class="jempty">Add a release date to a book to count down to it here.</div>';
     const wish = books.filter(b => b.wish).sort((a, b) => a.title.localeCompare(b.title));
     h += '<div class="jsec">Wishlist to buy</div>';
     h += wish.length ? '<div class="jlist">' + wish.map(b => row(b, (b.editions || []).map(esc).join(', '))).join('') + '</div>' : '<div class="jempty">Tick On my wishlist to buy on a book.</div>';
@@ -2668,8 +2669,8 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       const bl = x.next ? (x.next.seriesNo ? 'Book ' + esc(String(x.next.seriesNo)) : esc(x.next.title)) : '';
       if (x.next && !notOut(x.next)) return '<div class="ucard">' + cov + nm + '<small>' + bl + ' next · out now ✓</small><button type="button" class="ub" data-start="' + esc(x.next.id) + '">Start</button><button type="button" class="ub ux" data-unrel="' + esc(x.next.id) + '">Not out yet?</button></div>';
       if (x.next) { const r = x.next.release || (x.rel && x.rel.date) || '', n = r ? daysTo(r) : null;
-        return '<div class="ucard">' + cov + nm + '<small>' + bl + ' · not out yet' + (x.rel && x.rel.note && !r ? ' · ' + esc(x.rel.note) : '') + '</small>' + (r && n > 0 ? cdHTML(r) : '')
-          + '<details class="ud"><summary>' + (r ? fmtDay(r) : 'Release date') + '</summary><button type="button" class="ub" data-rel-find="' + k + '">Look it up</button><input type="date" aria-label="Release date" data-brel-set="' + esc(x.next.id) + '" value="' + esc(r) + '"><button type="button" class="ub ux" data-unrel="' + esc(x.next.id) + '">It\'s out now</button></details>' + hideBtn(k) + '</div>'; }
+        return '<div class="ucard">' + cov + nm + '<small>' + bl + ' · not out yet' + (x.rel && x.rel.note && !r ? ' · ' + esc(x.rel.note) : '') + '</small>' + (r && n > 0 ? cdHTML(r) : '<small class="tbd">Release date: TBD</small>')
+          + '<details class="ud"><summary>' + (r ? fmtDay(r) : 'Set the date') + '</summary><button type="button" class="ub" data-rel-find="' + k + '">Look it up</button><input type="date" aria-label="Release date" data-brel-set="' + esc(x.next.id) + '" value="' + esc(r) + '"><button type="button" class="ub ux" data-unrel="' + esc(x.next.id) + '">It\'s out now</button></details>' + hideBtn(k) + '</div>'; }
       const r = x.rel && x.rel.date, n = r ? daysTo(r) : null;
       const when = r ? (n > 0 ? 'Next book coming' : n === 0 ? 'Out today!' : 'Out now') : (x.caught ? 'Caught up' : 'Reading now');
       return '<div class="ucard">' + cov + nm + '<small>' + when + (x.rel && x.rel.note && !(r && n > 0) ? ' · ' + esc(x.rel.note) : '') + '</small>' + (r && n > 0 ? cdHTML(r) : '')
@@ -2678,11 +2679,49 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
       const k = esc('b:' + b.id), src = coverSrc(coverOf(b)), r = b.release || '', n = r ? daysTo(r) : null;
       const cov = '<span class="uc" style="--c:' + esc(b.color || '#7d5a8c') + '">' + (src ? '<img src="' + esc(src) + '" alt="">' : '') + '</span>';
       const sub = (b.collection ? esc(b.collection) + (b.seriesNo ? ' · Book ' + esc(String(b.seriesNo)) : '') + ' · ' : '') + 'not out yet';
-      return '<div class="ucard">' + cov + '<b>' + esc(b.title) + '</b><small>' + sub + '</small>' + (r && n > 0 ? cdHTML(r) : '')
-        + '<details class="ud"><summary>' + (r ? fmtDay(r) : 'Release date') + '</summary><input type="date" aria-label="Release date" data-brel-set="' + esc(b.id) + '" value="' + esc(r) + '"><button type="button" class="ub ux" data-unrel="' + esc(b.id) + '">It\'s out now</button></details>' + hideBtn(k) + '</div>';
+      return '<div class="ucard">' + cov + '<b>' + esc(b.title) + '</b><small>' + sub + '</small>' + (r && n > 0 ? cdHTML(r) : '<small class="tbd">Release date: TBD</small>' + (b.relNote ? '<small>' + esc(b.relNote) + '</small>' : ''))
+        + '<details class="ud"><summary>' + (r ? fmtDay(r) : 'Set the date') + '</summary><button type="button" class="ub" data-book-find="' + esc(b.id) + '">Look it up</button><input type="date" aria-label="Release date" data-brel-set="' + esc(b.id) + '" value="' + esc(r) + '"><button type="button" class="ub ux" data-unrel="' + esc(b.id) + '">It\'s out now</button></details>' + hideBtn(k) + '</div>';
     }).join('') + '<button type="button" class="ucard uadd" data-add="upcoming"><span class="uc">+</span><b>Add upcoming book</b><small>Not out yet? Add it with its date</small></button></div>' + (nHidAll ? '<button type="button" class="ub ux" data-ser-all="1">' + (serShowHidden ? 'Hide removed ones' : nHidAll + ' removed · show them') + '</button>' : '');
     tickCd();
   }
+  // ---- release date for one book that isn't out yet: looked up by hand or on its own once a day ----
+  async function bookDate(title, au) {
+    const want = relNorm(title), day = d => (d.length === 4 ? d + '-12-31' : d.length === 7 ? d + '-28' : d).slice(0, 10);
+    let date = '', failed = false;
+    try {
+      const r = await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=20&printType=books&q=' + encodeURIComponent('intitle:"' + title + '"' + (au ? ' inauthor:"' + au + '"' : '')));
+      if (!r.ok) throw new Error('http ' + r.status);
+      const j = await r.json();
+      const hits = (j.items || []).map(it => it.volumeInfo || {}).filter(v => v.publishedDate && v.title && (relNorm(v.title) === want || relNorm(v.title + ' ' + (v.subtitle || '')).indexOf(want) >= 0 || want.indexOf(relNorm(v.title)) === 0 && relNorm(v.title).length > 8) && (!au || !(v.authors || []).length || (v.authors || []).some(a => relNorm(a).split(' ').pop() === relNorm(au).split(' ').pop())));
+      const ds = hits.map(v => day(v.publishedDate)).filter(d => d.length === 10).sort();
+      date = ds[0] || '';
+    } catch (e) { failed = true; }
+    if (!date && !failed) {
+      try {
+        const r = await fetch('https://openlibrary.org/search.json?limit=10&fields=title,publish_date&title=' + encodeURIComponent(title) + (au ? '&author=' + encodeURIComponent(au) : ''));
+        const j = await r.json(); const doc = (j.docs || []).find(d => relNorm(d.title) === want);
+        if (doc && doc.publish_date) { const t = doc.publish_date.filter(d => /[a-z]{3}.* \d{1,2},? \d{4}|\d{4}-\d{2}-\d{2}/i.test(d)).map(d => new Date(/^\d{4}-\d{2}-\d{2}$/.test(d) ? d + 'T12:00:00' : d)).filter(d => !isNaN(d)).map(d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')).sort(); date = t[t.length - 1] || ''; }
+      } catch (e) {}
+    }
+    return {date, failed};
+  }
+  // only a date still to come is filled in by itself; a past date may be another edition, so it is only shown as a note
+  async function lookBookRelease(b) {
+    if (!b) return;
+    b.relNote = 'Looking…'; renderUpNext();
+    const {date, failed} = await bookDate(b.title, b.author || '');
+    b.relChecked = new Date().toISOString().slice(0, 10);
+    if (date && daysUntil(date) > 0) { b.release = date; b.unreleased = true; b.relNote = ''; }
+    else b.relNote = failed ? 'Couldn\'t look it up just now' : date ? 'Listed as out ' + fmtDay(date) + '. Tap It\'s out now if it is.' : 'No date listed yet';
+    save([b]);
+  }
+  function autoReleaseDates() {
+    const today = new Date().toISOString().slice(0, 10);
+    const todo = books.filter(b => notOut(b) && !b.release && b.status !== 'read' && b.status !== 'dnf' && b.relChecked !== today).slice(0, 6);
+    let i = 0; const next = () => { if (i >= todo.length || (typeof navigator !== 'undefined' && navigator.onLine === false)) return; const b = todo[i++]; lookBookRelease(b).catch(() => {}).then(() => setTimeout(next, 1500)); };
+    next();
+  }
+  setTimeout(autoReleaseDates, 5000);
   async function findRelease(key) {
     const x = seriesState().find(s => collKey(s.c.name) === key); if (!x) return;
     const have = new Set(x.list.map(b => relNorm(b.title)));
@@ -2730,10 +2769,11 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
   $('upnext').addEventListener('click', e => {
     const st = e.target.closest('[data-start]'); if (st) { const b = find(st.getAttribute('data-start')); if (b) { b.status = 'reading'; save([b]); } return; }
     const fd = e.target.closest('[data-rel-find]'); if (fd) findRelease(fd.getAttribute('data-rel-find'));
+    const bf = e.target.closest('[data-book-find]'); if (bf) { lookBookRelease(find(bf.getAttribute('data-book-find'))); return; }
     const ur = e.target.closest('[data-unrel]'); if (ur) { const b = find(ur.getAttribute('data-unrel')); if (b) { const out = notOut(b); b.unreleased = !out; if (out) b.release = b.release && daysUntil(b.release) > 0 ? '' : b.release; save([b]); } }
   });
   $('upnext').addEventListener('change', e => {
-    const bi = e.target.closest('[data-brel-set]'); if (bi) { const b = find(bi.getAttribute('data-brel-set')); if (b) { b.release = bi.value; b.unreleased = !(bi.value && daysUntil(bi.value) <= 0); save([b]); } return; }
+    const bi = e.target.closest('[data-brel-set]'); if (bi) { const b = find(bi.getAttribute('data-brel-set')); if (b) { b.relNote = ''; b.release = bi.value; b.unreleased = !(bi.value && daysUntil(bi.value) <= 0); save([b]); } return; }
     const inp = e.target.closest('[data-rel-set]'); if (!inp) return;
     const k = inp.getAttribute('data-rel-set');
     if (inp.value) releases[k] = Object.assign({}, releases[k], {date: inp.value, note: ''}); else delete releases[k];
@@ -3569,6 +3609,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     if (!editing) books.push(b);
     $('dlg').close();
     save([b]); if (b.place && !b.geo && typeof placeBook === "function") placeBook(b);
+    if (notOut(b) && !b.release && b.status !== 'read' && b.status !== 'dnf' && b.relChecked !== new Date().toISOString().slice(0, 10)) setTimeout(() => lookBookRelease(find(b.id)).catch(() => {}), 800);
     if (scanIsbn) { if (!b.isbn) b.isbn = scanIsbn; scanIsbn = ''; }
     if (!b.coverData && !b.coverUrl && !b.coverOff) autoCover(b);
     if (!b.pages) fillPages(b);
@@ -5849,7 +5890,7 @@ dialog input[type=text],dialog input[type=number],dialog input[type=date],dialog
     return JSON.stringify(Object.values(byId));
   }
   const picCount = raw => { const a = parseBooks(raw); return [a.length, a.filter(x => x && (x.coverData || x.coverUrl || x.spineData)).length]; };
-  const APP_BUILD = 'Dec 29, 11:09 AM';
+  const APP_BUILD = 'Dec 29, 11:16 AM';
   function keepLocalPics(remoteRaw, localRaw) {
     const loc = {}; parseBooks(localRaw).forEach(x => { if (x && x.id) loc[x.id] = x; });
     const b = parseBooks(remoteRaw); let n = 0;
